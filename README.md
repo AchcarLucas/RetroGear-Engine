@@ -9,12 +9,18 @@ This project includes the following pixel art assets:
 - `assets/board.png` — final image of the `board` object
 - `assets/raw/board.pxo` — editable RAW file for Pixelorama
 
-#### Pixel Art Gallery
+#### Objects Pixel Art Gallery
+
+
 ![Sign Pixel Art](assets/sign.png)
 ![Stone Pixel Art](assets/stone.png)
 ![Tree Model 1 Pixel Art](assets/tree_model_1.png)
 ![Glass Model 1 Pixel Art](assets/glass_model_1.png)
 ![Glass Model 1 Pixel Art](assets/cactu.png)
+
+#### Landscape Pixel Art Gallery
+
+![Glass Model 1 Pixel Art](assets/landscape_1.png)
 
 - Recommended software: Pixelorama v1.1.10
 - Editable RAW files are available in `assets/raw`

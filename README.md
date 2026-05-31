@@ -16,11 +16,12 @@ This project includes the following pixel art assets:
 ![Stone Pixel Art](assets/stone.png)
 ![Tree Model 1 Pixel Art](assets/tree_model_1.png)
 ![Glass Model 1 Pixel Art](assets/glass_model_1.png)
-![Glass Model 1 Pixel Art](assets/cactu.png)
+![Cactu Pixel Art](assets/cactu.png)
 
 #### Landscape Pixel Art Gallery
 
-![Glass Model 1 Pixel Art](assets/landscape_1.png)
+![Landscape Model 1 Pixel Art](assets/landscape_1.png)
+![Landscape Model 2 Pixel Art](assets/landscape_2.png)
 
 - Recommended software: Pixelorama v1.1.10
 - Editable RAW files are available in `assets/raw`

@@ -6,8 +6,8 @@
 ### Pixel Art Assets
 This project includes the following pixel art assets:
 
-- `assets/board.png` — final image of the `board` object
-- `assets/raw/board.pxo` — editable RAW file for Pixelorama
+- `assets/*.png` — final image used in the game.
+- `assets/raw/*.pxo` — editable RAW file for Pixelorama
 
 #### Objects Pixel Art Gallery
 
@@ -24,7 +24,7 @@ This project includes the following pixel art assets:
 ![Landscape Model 2 Pixel Art](assets/landscape_2.png)
 
 - Recommended software: Pixelorama v1.1.10
-- Editable RAW files are available in `assets/raw`
+- Editable RAW files are available in `assets/raw/*.pxo`
 - Edit the `.pxo` files directly with Pixelorama and export the final images (`.png`) to the parent folder of `raw` (`assets`)
 
 ### Configuration and Installation

@@ -12,6 +12,8 @@ This project includes the following pixel art assets:
 #### Pixel Art Gallery
 ![Sign Pixel Art](assets/sign.png)
 ![Stone Pixel Art](assets/stone.png)
+![Tree Model 1 Pixel Art](assets/tree_model_1.png)
+
 
 - Recommended software: Pixelorama v1.1.10
 - Editable RAW files are available in `assets/raw`

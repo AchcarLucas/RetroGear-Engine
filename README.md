@@ -10,7 +10,8 @@ This project includes the following pixel art assets:
 - `assets/raw/board.pxo` — editable RAW file for Pixelorama
 
 #### Pixel Art Gallery
-![Board Pixel Art](assets/board.png)
+![Sign Pixel Art](assets/sign.png)
+![Stone Pixel Art](assets/stone.png)
 
 - Recommended software: Pixelorama v1.1.10
 - Editable RAW files are available in `assets/raw`

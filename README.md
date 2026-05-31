@@ -12,6 +12,7 @@ This project includes the following pixel art assets:
 #### Pixel Art Gallery
 ![Sign Pixel Art](assets/sign.png)
 ![Stone Pixel Art](assets/stone.png)
+![Glass Model 1 Pixel Art](assets/glass_model_1.png)
 ![Tree Model 1 Pixel Art](assets/tree_model_1.png)
 
 

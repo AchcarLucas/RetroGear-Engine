@@ -14,7 +14,7 @@ This project includes the following pixel art assets:
 
 - Recommended software: Pixelorama v1.1.10
 - Editable RAW files are available in `assets/raw`
-- Edit the `.pxo` files directly with Pixelorama and save your changes in the same directory
+- Edit the `.pxo` files directly with Pixelorama and export the final images (`.png`) to the parent folder of `raw` (`assets`)
 
 ### Configuration and Installation
 

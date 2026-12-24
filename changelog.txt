@@ -2,6 +2,116 @@
 
 ### 2026-12-24
 
+- Wider road and equal lanes (tracks/green_hills.json, racing_render.py)
+  * green_hills.json: road width 1.35 -> 1.55 on all 17 segments (+15%,
+    asked by the user; 1.5525 rounded, about 0.2 px on screen).
+    tracks/README.md updated to match;
+  * racing_render.py: render_stribe_track_line splits the road into equal
+    lanes, with two lines per whole unit of width (n_lines = 2 *
+    max(1, int(width_factor))) spaced road_width / (n_lines + 1) from the
+    left edge. The old fixed offsets from the center (0.65 of the base half
+    width) bunched the white lines together on wide roads. n_lanes renamed
+    n_lines. The dash thickness is unchanged, and at width 1.0 the lines
+    barely move.
+  Approved by the user after running it. All 13 capture scripts pass and
+  all 31 expects PASS; the frames change on purpose.
+
+- CLAUDE.md and README.md: track files, asset folders and the commit skill
+  Pointers added during the work, then refreshed by this /update-docs run:
+  * CLAUDE.md: tracks/ and TRACK in the summary, the architecture and the
+    conventions (tracks and prop types are data, distances in slices), the
+    capture command with --track/--tour, the asset category folders and
+    the unique-name rule; stale spots refreshed: the status table (equal
+    lanes, LAP n/<laps>, laps from the track file), the skills line, and
+    the commit rule (no trailer, the /commit skill);
+  * README.md: TRACK and the link to the track tutorial, the --track/--tour
+    command, the new plan in the plan list, the gallery paths and raw/
+    notes for the asset category folders, laps set per track, the /commit
+    skill, and two notes: a .pxo remembers its export folder, and a track
+    file with mistakes lists every problem instead of starting the race.
+
+- Tracks from JSON files (tracks/, src/, .env.example, capture driver)
+  The stage 1 track moved from code to a data file and builds the same
+  track (17 segments, 3250 slices, 278 props in the same order). JSON needs
+  only the standard library, is already used by src/json/logging/ and
+  reports errors with line and column (TOML needs Python 3.11+, a TXT
+  format its own parser, YAML a new dependency).
+  * tracks/ (new folder): green_hills.json (stage 1, format version 1),
+    props.json (the prop catalog, scale and solid; it replaces
+    SettingsRacing.PROP_TYPES) and README.md, a tutorial (concepts, a
+    first track step by step, key reference, the catalog, themes, testing,
+    common errors, tips, format versions). Every example was run with the
+    capture driver on scratch tracks;
+  * format: props sit inside each segment, with "at" counted from the
+    segment start, plus a track-wide "rows" list for repeating scenery
+    (decided by the user). Keys: version, id, name, stage, laps, theme
+    (backdrop, sky, grass/road/kerb color pairs), start.gantry,
+    curve_signs, segments (length in slices, width, curve, hill, props,
+    colors, curve_signs: false) and rows (sprite, from, to, every, x,
+    flip). A "note" is allowed anywhere;
+  * track_library_racing.py: TrackLibraryRacing is now the loader. load()
+    takes an id from tracks/ or a .json path. validate() lists every
+    problem with its place (segments, props and rows counted from 1, the
+    note in brackets), and reject() logs them and raises one ValueError, so
+    nothing starts. Unknown keys are logged and ignored; a version newer
+    than FORMAT_VERSION = 1 is refused. The hard-coded track is gone
+    (GREEN_HILLS_SEGMENTS, make_green_hills, add_trees, add_grass,
+    add_obstacles, CHEVRON_MIN_CURVE), and add_chevrons became
+    add_curve_signs, driven by the file. Fixed while writing the tutorial:
+    the default curve sign sprite (sign) is checked against the catalog;
+  * track_racing.py: new name, laps and sky fields and segment_slices().
+    racing_length (slices / 10) may be fractional, so a segment can have
+    any number of slices;
+  * settings_racing.py: PROP_TYPES removed; RACE_LAPS is the default for a
+    track file without laps;
+  * env_manager.py and .env.example: new TRACK key (default green_hills; an
+    id from tracks/ or a path to a .json file), in a new "RACE SETTINGS"
+    block;
+  * retrogear_engine.py: setup_race() loads env.TRACK, and the race takes
+    its laps from the track;
+  * racing_render.py: the sky uses the track color (ColorPalette.SKY by
+    default);
+  * .claude/scripts/capture_frames.py: --track <id | path> and --tour (after
+    the countdown, one capture at the start of every segment, labels seg01,
+    seg02...). A track error prints TRACK ERROR and exits with 2; broken
+    JSON names the file.
+  Before the width change all 13 capture scripts gave the same frames
+  (0.00% changed). A scratch desert track outside the repo (landscape_2,
+  cactus, sand colors, 2 laps) ran with no code change, and seven broken
+  files each gave a clear message.
+
+- assets/: category folders (asset_manager.py, skills)
+  The assets are grouped by category, each with its own raw/ folder for
+  the .pxo/.pvx sources (decided by the user): car/, effects/, hud/,
+  props/ and landscapes/. 35 PNGs and 38 sources moved with their names
+  unchanged; the flat assets/raw/ is gone.
+  * src/manager/asset_manager.py: AssetManager builds a name -> path index
+    at start-up from every PNG under assets/ outside the raw/ folders
+    (build_index, SOURCE_DIR_NAME), so the code still loads bare names
+    ('cone') and no other code changed. A name used twice is logged and
+    the first path in sorted order wins. An unknown name keeps the old flat
+    path, so the load error names the missing file;
+  * paths updated in the pixel-art skill (SKILL.md, project-art-style.md,
+    the inspect_sprite.py docstring examples), in the update-docs gallery
+    check (find assets -name '*.png' -not -path '*/raw/*') and in the
+    commit skill asset rule;
+  * each .pxo keeps its own export folder (stone and landscape_2 still point
+    at the old assets/raw, sign outside the repo). They were not edited:
+    re-point the folder in Pixelorama when exporting.
+  All 13 capture scripts gave the same frames (0.00% changed).
+
+- .claude/plans/assets_and_track_files.md
+  The approved plan: assets in category folders and tracks loaded from
+  JSON files.
+
+- .claude/skills/commit/SKILL.md
+  "commit" skill, started only by the user with /commit:
+  * groups the changes into small commits in the CLAUDE.md format (whole
+    files, renames staged together; assets and code first, then tools,
+    plans and skills, docs last);
+  * backs up the index with git write-tree before regrouping;
+  * never pushes and adds no trailer.
+
 - Lower camera (settings_racing.py, racing_render.py, backdrop_render.py)
   Camera matched to a Top Gear (SNES) screenshot, used as a reference for
   camera feel only:

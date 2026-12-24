@@ -27,6 +27,9 @@ class EnvManager(metaclass=SingletonMeta):
         # folder for debug captures (F12) and input recordings (F11), outside the repo by default
         self.CAPTURE_DIR = self.get_env("CAPTURE_DIR", "") or os.path.join(tempfile.gettempdir(), "retrogear_captures")
 
+        # track to race: an id from tracks/ ('green_hills') or a path to a .json file
+        self.TRACK = self.get_env("TRACK", "") or "green_hills"
+
     def get_env(self, key, otherwise=None):
         return os.getenv(key, otherwise)
     

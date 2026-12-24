@@ -101,9 +101,9 @@ class RetroGearEngine(IEngine):
 
     def setup_race(self):
         '''
-            Build the stage 1 track and start a race.
+            Load the track named in .env TRACK and start a race.
         '''
-        self.racing_track: TrackRacing = TrackLibraryRacing.make_green_hills()
+        self.racing_track: TrackRacing = TrackLibraryRacing.load(env.TRACK)
         self.restart_race()
 
     def restart_race(self):
@@ -111,7 +111,7 @@ class RetroGearEngine(IEngine):
             Fresh player, race and renderers on the same track (same state as a new engine).
         '''
         self.player_racing = PlayerRacing(self.racing_track)
-        self.race_racing = RaceRacing()
+        self.race_racing = RaceRacing(laps=self.racing_track.laps)
 
         self.racing_render = RacingRender(self.racing_track)
         self.car_render = CarRender(self.player_racing)

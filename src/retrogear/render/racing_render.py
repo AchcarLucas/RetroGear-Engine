@@ -214,8 +214,8 @@ class RacingRender(IEngine):
         self.p_road = p_road
         self.clip_y = self.build_clip(p_road)
 
-        # draw sky
-        screen.fill(ColorPalette.SKY)
+        # draw sky (track color, ColorPalette.SKY by default)
+        screen.fill(self.racing_track.sky)
 
         # draw backdrop, flush on the farthest road row
         if len(r_road) > 0:
@@ -429,37 +429,21 @@ class RacingRender(IEngine):
         else:
             stribe_color = colors.road_color_b
 
-        n_lanes = max(1, int(road.width_factor))
+        # two lines per whole unit of width, splitting the road into equal lanes
+        n_lines = 2 * max(1, int(road.width_factor))
+        lane_spacing = road.road_width / (n_lines + 1)
 
         road_width_normalized = MathTools.normalize(road.road_width / road.width_factor, 0.0, 1.0) * 0.5
         lane_width_factor = road_width_normalized * SettingsRacing.LANE_TRACK_WIDTH_FACTOR
 
-        line_left = line_right = road.center_road
+        for i in range(1, n_lines + 1):
+            line_x = road.left_road + lane_spacing * i
 
-        offset = road_width_normalized * 0.65
-
-        for i in range(0, n_lanes):
-            if i == 0:
-                line_left += offset / 2
-                line_right -= offset / 2
-            else:
-                line_left += offset
-                line_right -= offset
-
-            # Left Line
             pygame.draw.line(
-                screen, 
-                stribe_color, 
-                (line_left - lane_width_factor, road.relative_z),
-                (line_left + lane_width_factor, road.relative_z)
-            )
-
-            # Right Line
-            pygame.draw.line(
-                screen, 
-                stribe_color, 
-                (line_right - lane_width_factor, road.relative_z),
-                (line_right + lane_width_factor, road.relative_z)
+                screen,
+                stribe_color,
+                (line_x - lane_width_factor, road.relative_z),
+                (line_x + lane_width_factor, road.relative_z)
             )
 
     def render_stribe_border_line(self,

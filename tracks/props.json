@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "note": "Prop types the tracks can place. scale: size multiplier of the sprite. solid: the car crashes into it.",
+  "props": {
+    "tree_model_1":  { "scale": 2.4, "solid": true },
+    "grass_model_1": { "scale": 1.4, "solid": false },
+    "sign":          { "scale": 2.2, "solid": true },
+    "sign_warning":  { "scale": 2.2, "solid": true },
+    "cone":          { "scale": 1.8, "solid": true },
+    "stone":         { "scale": 1.8, "solid": true },
+    "cactus":        { "scale": 2.0, "solid": true }
+  }
+}

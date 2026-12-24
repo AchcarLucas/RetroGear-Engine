@@ -1,0 +1,181 @@
+# RetroGear-Engine
+
+A proof of concept (POC) of a **pseudo-3D scanline racing engine**, in the style of the classic Top Gear, written in Python with pygame. The road, grass, lanes and kerbs are drawn procedurally line by line. Pixel art props and landscapes exist in `assets/`, but **no code loads them yet**.
+
+## Reference game: Top Gear (SNES, 1992)
+The engine is based on *Top Gear* (Gremlin Graphics / Kemco, 1992; *Top Racer* in Japan). Use it as the reference for **mechanics, camera and feel only**. Everything shipped must be original:
+- no names, car or driver designs, logos, track layouts, music, text lines or sprites copied from Top Gear;
+- no recreation of a specific screen or track.
+
+**How it looks and plays** (from SNES screenshots and the Wikipedia and MoeGamer articles):
+- **Camera and road:** a "vanishing point" racer. The camera sits behind the car. You never truly turn: you control speed and horizontal position, and curves push the car toward the outside edge unless you steer.
+- **Rendering:** the road is drawn by scanline. It does not use Mode 7 scaling or rotation, except on the title screen. Scenery and cars are scaled sprites with several frames (rear view, and angled frames when the car turns).
+- **Road composition:**
+  - dark asphalt in alternating light and dark bands
+  - white dashed lane lines, with 2 or more lanes
+  - red and white kerbs at the edges
+  - grass or sand in alternating bands
+  - curves, strong hills and dips, and changes of road surface
+- **Horizon:** a themed backdrop strip under the sky (desert dunes, green hills, a city skyline at night) identifies each location.
+- **Roadside props:** red and white chevron curve signs, bushes, cacti, cones and warning signs, a start/finish gantry. Some obstacles sit on the road and slow the car a lot on collision.
+- **Screen layout:** the original SNES resolution is 256×224. The screen is **always split horizontally**: the player on top, and the rival (player 2 or the AI) on the bottom, even in single player.
+- **HUD in each half:**
+  - top left: track minimap (white outline, colored position dots)
+  - top right: curved segmented tachometer (green → yellow → red), red seven-segment speed readout (mph or km/h), lap timer `00'00"00`
+  - right edge: vertical fuel gauge from F to E (green → red)
+  - bottom left: nitro count `N×3` and transmission `AUTO:n` or `GEAR:n`
+  - bottom right: race position (`1ST`…`20TH`)
+  - occasionally: a speech bubble from the car, or a turn-warning arrow
+- **Race rules:**
+  - 20 cars per race (19 opponents plus 1 designated rival)
+  - 4 cars to choose from, differing in top speed, grip and fuel use
+  - manual or automatic gearbox
+  - **3 nitro boosts per race**
+  - **fuel runs out**: an empty tank ends the race, so you need pit stops; the pit stop is a separate top-down screen, and refuelling costs time
+  - multi-lap races
+  - points by finishing position, with a top 5 needed to qualify
+  - championship in groups of 4 races per country or region, with a password between groups
+- **Night races:** night stages darken the scene and fade the far road into fog or black, with simple headlights. There is no weather.
+
+**Where the engine stands against this reference**
+
+| Feature | Status in RetroGear |
+|---|---|
+| Scanline road, curves, hills, hill clipping | Implemented (`SegmentRacing` factors, `RacingRender.project_road` / `lerp_road`) |
+| Alternating bands, lane dashes, red and white kerbs | Implemented (`stribe_mod`, `ColorPalette`, `SettingsRacing`) |
+| Variable road width and multiple lanes | Implemented (`racing_width_factor`, `n_lanes`) |
+| Horizon backdrop | Art only (`landscape_1`, `landscape_2`), not rendered |
+| Roadside props scaled by perspective | Art only (sign, stone, tree, cactus, grass). `SegmentObjectsRacing` is an unused placeholder |
+| Player car sprite with steering frames, opponents, collisions | Not started. There is no player input, and the camera is auto-driven |
+| HUD, menus | Stubs only (`hud_render.py`, `menu_render.py`, both broken) |
+| Speed, gears, fuel, nitro, laps, timer, position, pit stop | Not started |
+| Split screen | Not started. `render(screen)` takes a surface, so drawing into subsurfaces is a possible route, but this is not decided |
+| Night and fog | Not started. Could build on `SegmentColorsRacing` |
+
+**When evolving the project:**
+- Build new features as new modules that follow the existing conventions. Examples:
+  - a player or car model in `racing/`
+  - `HudRender` and `MenuRender` implementing `IEngine`
+  - tuning values in `SettingsRacing`
+- Ask before choosing among options the reference leaves open:
+  - internal low resolution with integer upscale, or native 1280×720
+  - always-on split screen, or not
+  - the number of cars and laps
+- Make roadside props and backgrounds with the `pixel-art` skill, in the project's own style.
+
+## Stack
+- Python 3. No version is pinned.
+- Pinned in `requirements.txt`: `pygame==2.6.1`, `loguru==0.7.3`, `python-dotenv==1.2.1`.
+- There are **no tests, no linter or formatter config, no CI and no pyproject**. Do not invent them.
+- **Art is made in one of two editors:**
+  - **Pixelorama v1.1.10** (`.pxo`), used by the user and for all existing assets.
+  - **Pivxel**, a local pixel editor exposed as the `pivxel` MCP server in `.mcp.json` (`http://127.0.0.1:3847/mcp`), which Claude can draw with directly. It saves `.pvx` and cannot open `.pxo`.
+  - Both source formats live in `assets/raw/`, and the PNG exports go in `assets/`.
+
+## Commands (from README.md)
+```
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+python3 -m src.main        # needs a display; ESC or closing the window quits
+```
+- Always run as the module `src.main` from the repo root, never as a single file.
+- There is no automated test command. Validate a change by running the app and checking the result visually.
+- Assets can be checked with `.claude/skills/pixel-art/scripts/inspect_sprite.py`.
+
+## Architecture
+```
+src/main.py                       entry: load_dotenv → managers → locator → engine.run()
+src/manager/                      EnvManager (.env → UPPER_CASE attrs), LoggingManager (loguru), LocatorManager (service locator)
+src/utils/singleton_meta.py       SingletonMeta metaclass
+src/json/logging/                 loguru config (level/format; no file path → stdout only)
+src/retrogear/engine/             RetroGearEngine: pygame init, test() hardcoded track, main loop event → update(dt) → render
+src/retrogear/interface/          IEngine(ABC): event / update / render
+src/retrogear/racing/             data model: SegmentRacing → SubSegmentRacing (×DISTANCE_PER_LENGTH), TrackRacing,
+                                  RoadRacing (one projected scanline), SettingsRacing (tuning), Segment{Colors,Objects}Racing
+src/retrogear/render/             RacingRender: project_road → lerp_road → draw sky/road/grass/lanes/kerbs (stribe_mod)
+                                  hud_render.py / menu_render.py: broken copied stubs, not imported
+src/retrogear/utils/              ColorPalette (RGB constants), MathTools (static math helpers)
+assets/  assets/raw/  preview/    PNG exports, editable sources (.pxo / .pvx), README gif
+```
+- **Import order is critical.** `main.py` registers `'env'` and `'logging'` in the `LocatorManager` **before** it imports the engine, because the domain modules read the locator at import time. For example, `SettingsRacing.MAX_VISIBLE_SLICE_Z` uses `env.SCREEN_HEIGHT`. A new module must never be imported before that registration.
+- Camera movement (`camera_offset = 300*sin(t)`, `SPEED_TEST`) is demo auto-drive. There is no player input yet.
+
+## Code conventions (follow the predominant pattern)
+- **Files and classes:**
+  - Files are `snake_case` named `<concept>_<domain>.py`, and the class is `<Concept><Domain>`. Examples: `track_racing.py` → `TrackRacing`, `*_manager.py` → `*Manager`, `*_render.py` → `*Render`.
+  - Interfaces take an `I` prefix.
+  - Classes are declared as `class Name():` with empty parentheses.
+- **Constants:** UPPER_CASE class attributes:
+  - tuning in `SettingsRacing` (or a new `Settings<Domain>`)
+  - colors in `ColorPalette`
+  - environment config in `EnvManager` + `.env.example`
+- **Math helpers:** go in `MathTools` as `@staticmethod`, not as ad-hoc inline helpers.
+- **Module header** for domain modules in `src/retrogear` that need env or logging:
+  ```python
+  from src.manager.locator_manager import LocatorManager
+
+  locator = LocatorManager()
+
+  # getting configuration manager
+  env = locator.get_locator('env')
+
+  # getting logging manager
+  logging = locator.get_locator('logging')
+  ```
+- **Imports:** absolute (`from src.retrogear...`).
+- **Methods:** small and single-purpose. Split rendering into `render_<thing>` methods.
+- **Arguments:** prefer keyword arguments in calls that have many parameters.
+- **Renderers and systems** implement `IEngine` (`event`, `update(delta_time)`, `render(screen)`), and the engine delegates to them.
+- **Data objects** use read-only `@property` (`RoadRacing`) or plain attributes. Use `@classmethod` constructors for derived instances (`from_parent`, `avarage`, `join`).
+- **Type hints** are partial. Add them to new signatures without enforcing them elsewhere.
+- **Docstrings and comments:**
+  - Docstrings are short, in English, with an indented body (`'''` or `"""`).
+  - Comments are short and in English. The history shows a deliberate move of comments from Portuguese to English.
+- **Errors:** keep handling minimal and defensive, like the existing code:
+  - defaults in `get_env`
+  - guard clauses (`if x is None: return`)
+  - divide-by-zero guards
+  - no try/except in `src/retrogear`
+- **Logging:** `logging.info(f"...")` through the locator logger. Never use `print`.
+- **Commits** (only when asked): a single subject line ` - <short description>`, mostly Portuguese and lowercase, with no body. Keep commits small and focused.
+
+## Implementation rules
+- Extend the existing architecture. Do not introduce new frameworks, patterns or folders without a reason, and **add no dependencies without asking**.
+- Do not refactor, rename or "fix" unrelated code. Known quirks are intentional or pending, so leave them unless asked:
+  - **Misspelled names:**
+    - `LOGGEING_CONFIG_JSON` is an `.env` key, so renaming it breaks configs.
+    - `glass_color_*` (meaning grass), `stribe`, `avarage`, `factor_tupla` and `elevator_accumulator`.
+  - **`MathTools.clamp` is defined twice.** The second definition breaks `smoothstep` and `smootherstep`, which are unused.
+  - **`MathTools` methods without `@staticmethod`:** `ceil`, `discrete_lerp_float` and `factor_tupla`.
+  - **Mutable default arguments** in `SegmentRacing` and `SegmentObjectsRacing`.
+  - **Repeated work per frame:** the screen is flipped twice, filled three times, and the FPS text is drawn twice.
+  - **Broken stubs:** `hud_render.py` and `menu_render.py`, both with an IndentationError and a class named `RacingRender`.
+  - **Leftover config:** `uvicorn.access` in `LoggingManager`.
+  - **Caption mismatch:** `.env.example` and the `EnvManager` default set CAPTION="RetroGame - Engine" (Game, not Gear), but the project name is RetroGear.
+  - **Unused code:** `DEBUG_MODE`, `objects` parameters, `avarage`/`join` helpers.
+- If you touch a quirk, mention it and ask first.
+- Render with nearest-neighbor only. When sprites get loaded, use `pygame.transform.scale` and never `smoothscale`.
+- Keep the scanline approach. New road features go through `SegmentRacing` factors, `SegmentColorsRacing` and `SettingsRacing`.
+
+## Assets and visual identity
+- **Before any art task, use the `pixel-art` skill** (`.claude/skills/pixel-art/`). It holds the measured style reference.
+- Summary:
+  - Small palettes: 3–8 colors per prop.
+  - Binary alpha, no anti-aliasing against transparency.
+  - Flat 2–3 tone shading.
+  - Checker dithering for transitions, noise for organic texture.
+  - Dark outline on hard props, none or selective on organic props.
+  - Canvas by category: 32×32 (small ground props), 64×128 (tall props), or 1024×64 for landscapes (which are mirror-tiled). `sign.png` (36×42) is the only exception.
+- **Naming:** snake_case. Some props use `<object>_model_<n>` (`tree_model_1`, `glass_model_1`), others a bare name (`sign`, `stone`, `cactu`), and landscapes use `landscape_<n>`. There is no fixed rule, so ask which form to use when it is unclear.
+- Each `assets/<name>.png` has a matching source with the same name in `assets/raw/`:
+  - `<name>.pxo` from Pixelorama, or `<name>.pvx` from Pivxel. Both formats coexist.
+  - Exception: `glass_model_1.png`, whose source is `grass_model_1.pxo` (a known mismatch; do not rename it).
+- List new assets in the README galleries.
+- If the `pivxel` MCP tools are missing from the session, ask the user to open the Pivxel app and enable the server in `/mcp`. Do not silently switch to another method.
+- **Never modify or overwrite existing assets** unless explicitly asked.
+
+## Restrictions
+- Do not read or edit git-ignored files (`.env`, `.venv/`, `__pycache__/`).
+- Do not delete files. Do not change `.gitignore`.
+- Do not invent run or test commands. Only the commands listed above exist.

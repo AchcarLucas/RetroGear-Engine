@@ -11,13 +11,16 @@
         python3 .claude/scripts/capture_frames.py .claude/scripts/capture_scripts --out <folder>
         python3 .claude/scripts/capture_frames.py --inline "hold accelerate; wait 3; capture a" --out <folder>
         python3 .claude/scripts/capture_frames.py <record_file.txt> --out <folder>     (replay an F11 recording)
+        python3 .claude/scripts/capture_frames.py --track <id | file.json> --tour --out <folder>
 
     Options:
+        --track <track>    track to run: an id from tracks/ or a path to a .json file (default green_hills)
+        --tour             capture the start of every segment of the track (script 'tour', labels seg01, seg02...)
         --keep-frames      also save every capture as its own PNG (frames/<script>/)
         --baseline <dir>   compare with an earlier --out folder (share of changed pixels)
-        --verbose          show the engine's info log
+        --verbose          show the engine's info log (also lists unknown keys ignored in a track file)
 
-    It does not read .env: it sets its own window, render size and DEBUG_MODE=true.
+    It does not read .env: it sets its own window, render size, track and DEBUG_MODE=true.
     --out must be outside the repository.
 
     Input script: one command per line, '#' starts a comment, time is simulated.
@@ -31,7 +34,7 @@
     Actions: accelerate, brake, left, right, nitro, restart, plus record (F11) and snapshot (F12).
     Operators: >= <= == != > <. Variables: the keys of engine.debug_state().
 
-    Exit code: 0 = ok, 1 = a failed expect or a timeout, 2 = script error or refused --out.
+    Exit code: 0 = ok, 1 = a failed expect or a timeout, 2 = script error, track error or refused --out.
 """
 import argparse
 import json
@@ -53,6 +56,10 @@ DEFAULT_TAP_FRAMES = 3
 MAX_CAPTURES_PER_SHEET = 8
 
 DEBUG_ACTIONS = ('record', 'snapshot')
+
+DEFAULT_TRACK = "green_hills"
+# --tour waits out the countdown and the GO sign before its first capture
+TOUR_WAIT = 4.5
 
 EXPRESSION = re.compile(r"^([a-z_]+)\s*(>=|<=|==|!=|>|<)\s*(-?\d+(?:\.\d+)?)$")
 ASSIGNMENT = re.compile(r"^([a-z_]+)\s*=\s*(-?\d+(?:\.\d+)?)$")
@@ -82,6 +89,8 @@ def parse_args():
     parser.add_argument("inputs", nargs="*", help="input script files or folders of *.txt scripts")
     parser.add_argument("--inline", help="script text with ';' between commands")
     parser.add_argument("--out", required=True, help="output folder (outside the repository)")
+    parser.add_argument("--track", default=DEFAULT_TRACK, help="track id from tracks/ or path to a .json file")
+    parser.add_argument("--tour", action="store_true", help="capture the start of every segment of the track")
     parser.add_argument("--keep-frames", action="store_true", help="also save each capture as a PNG")
     parser.add_argument("--baseline", help="earlier --out folder to compare with")
     parser.add_argument("--verbose", action="store_true", help="show the engine's info log")
@@ -98,6 +107,9 @@ def collect_scripts(args) -> list:
         (name, text) for every script, in order.
     """
     scripts = []
+    if args.tour:
+        # the text is built from the track once the engine has loaded it
+        scripts.append(("tour", None))
     if args.inline:
         scripts.append(("inline", args.inline.replace(";", "\n")))
 
@@ -115,7 +127,7 @@ def collect_scripts(args) -> list:
     return scripts
 
 
-def setup_environment(out_dir: Path, verbose: bool):
+def setup_environment(out_dir: Path, verbose: bool, track: str):
     """
         Environment for EnvManager and SDL, set before anything from src is imported.
     """
@@ -141,6 +153,7 @@ def setup_environment(out_dir: Path, verbose: bool):
         "RENDER_HEIGHT": str(RENDER_SIZE[1]),
         "FPS": str(FPS),
         "CAPTURE_DIR": str(out_dir / "captures"),
+        "TRACK": track,
     })
 
 
@@ -266,6 +279,30 @@ def parse_script(text: str, actions, variables, settable) -> list:
             raise ScriptError(line_number, f"unknown command '{command}'")
 
     return commands
+
+
+def broken_json_file(track: str, track_library) -> str:
+    """
+        Which file failed to parse: the prop catalog or the track itself.
+    """
+    paths = (track_library.TRACKS_DIR / track_library.CATALOG_FILE, track_library.track_path(track))
+    for path in paths:
+        try:
+            json.loads(path.read_text(encoding="utf-8"))
+        except ValueError:
+            return str(path)
+    return track
+
+
+def tour_script(engine, track_library) -> str:
+    """
+        Script for --tour: wait out the countdown, then one capture at the start of each segment.
+    """
+    lines = [f"wait {TOUR_WAIT}"]
+    for number, (start, _) in enumerate(track_library.segment_starts(engine.racing_track), start=1):
+        lines.append(f"set camera_z={start}")
+        lines.append(f"capture seg{number:02d}")
+    return "\n".join(lines)
 
 
 # -------------------------
@@ -483,20 +520,35 @@ def main():
         return 2
 
     out_dir.mkdir(parents=True, exist_ok=True)
-    setup_environment(out_dir, args.verbose)
+    setup_environment(out_dir, args.verbose, args.track)
     env, RetroGearEngine = boot()
 
     import pygame
     from src.retrogear.racing.settings_racing import SettingsRacing
+    from src.retrogear.racing.track_library_racing import TrackLibraryRacing
     from src.retrogear.utils.capture_tools import CaptureTools
 
     actions = list(SettingsRacing.KEY_ACTIONS.keys()) + list(DEBUG_ACTIONS)
     exit_code = 0
 
+    if args.track != DEFAULT_TRACK:
+        print(f"track: {args.track}")
+
     for name, text in scripts:
         print(f"== {name}")
-        engine = RetroGearEngine(env.CAPTION, env.SCREEN_WIDTH, env.SCREEN_HEIGHT, env.FPS)
+        try:
+            engine = RetroGearEngine(env.CAPTION, env.SCREEN_WIDTH, env.SCREEN_HEIGHT, env.FPS)
+        except json.JSONDecodeError as error:
+            print(f"TRACK ERROR: broken JSON in {broken_json_file(args.track, TrackLibraryRacing)}: {error}")
+            return 2
+        except ValueError as error:
+            # a track file with problems: the message names the file and each problem
+            print(f"TRACK ERROR: {error}")
+            return 2
         variables = engine.debug_state().keys()
+
+        if text is None:
+            text = tour_script(engine, TrackLibraryRacing)
 
         try:
             commands = parse_script(text, actions, variables, RetroGearEngine.DEBUG_SET_KEYS)

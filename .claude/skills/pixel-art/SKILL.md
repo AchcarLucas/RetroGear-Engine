@@ -26,14 +26,16 @@ Reference files (read them when the task needs them):
 7. **Never blur or smooth.** No bilinear or bicubic resizing, no `smoothscale`, no soft brushes, no semi-transparent AA against transparency, no JPEG.
 8. **Consider the final in-game use.** Props are scaled down by perspective against the procedural sky, grass and road (`ColorPalette`). Landscapes tile horizontally.
 9. **Organize files like the project.**
-   - The editable source goes in `assets/raw/<name>.<ext>`: `.pxo` from Pixelorama or `.pvx` from Pivxel. Both formats coexist.
-   - The PNG export goes in `assets/<name>.png`, with the same snake_case name as the source.
+   - Assets are grouped by category: `assets/car/`, `assets/effects/`, `assets/hud/`, `assets/props/` and `assets/landscapes/`. Put a new asset in the category that fits it. When nothing fits, create a new category folder with its own `raw/`.
+   - The editable source goes in `assets/<category>/raw/<name>.<ext>`: `.pxo` from Pixelorama or `.pvx` from Pivxel. Both formats coexist.
+   - The PNG export goes in `assets/<category>/<name>.png` (the parent of `raw/`), with the same snake_case name as the source.
+   - **Names must be unique across categories.** The code loads a PNG by its bare file name, wherever it sits under `assets/`.
    - Props are named `<object>_model_<n>` or with a bare name. There is no fixed rule, so ask. Backgrounds are `landscape_<n>`.
    - An asset with several states of one object is **one sprite sheet** named `<name>_sprite.png`. See "Sprite sheets for multi-state assets" below.
    - Add the asset to the README gallery.
 10. **Validate visually and objectively.** Run `inspect_sprite.py` for the metrics, and view an upscaled preview before you call the asset done. In Pivxel, use `lint` and `preview` too.
 
-Never overwrite or modify an existing asset (`assets/*.png`, `assets/raw/*.pxo`, `assets/raw/*.pvx`) unless the user explicitly asks. Write drafts to the session scratchpad, and only write to `assets/` after the user approves.
+Never overwrite or modify an existing asset (`assets/<category>/*.png`, `assets/<category>/raw/*.pxo`, `assets/<category>/raw/*.pvx`) unless the user explicitly asks. Write drafts to the session scratchpad, and only write to `assets/` after the user approves.
 
 ## Workflow
 
@@ -41,12 +43,12 @@ Never overwrite or modify an existing asset (`assets/*.png`, `assets/raw/*.pxo`,
 - Read `references/project-art-style.md`.
 - Pick the 1–3 existing assets that are closest to the request (same category or material). Inspect them and preview them:
   ```
-  python3 .claude/skills/pixel-art/scripts/inspect_sprite.py assets/tree_model_1.png assets/cactus.png --preview <scratchpad>/ref
+  python3 .claude/skills/pixel-art/scripts/inspect_sprite.py assets/props/tree_model_1.png assets/props/cactus.png --preview <scratchpad>/ref
   ```
   Then view the preview PNGs with the Read tool.
 
 ### 2. Plan (state the plan to the user for anything non-trivial)
-- **Category, canvas size and baseline.** Ask about the baseline if it is unclear, because there is no shared convention.
+- **Category (and its `assets/<category>/` folder), canvas size and baseline.** Ask about the baseline if it is unclear, because there is no shared convention.
 - **Palette:** list the hex colors, reused colors first, and justify every new color.
 - **Edge treatment by category:** hard or man-made props get a dark outline, as on stone and sign. Organic props get selective or no outline, as on tree, cactus and grass.
 - **Texture:** checker dithering for material transitions and ground, noise for foliage and sand.
@@ -62,7 +64,7 @@ Never overwrite or modify an existing asset (`assets/*.png`, `assets/raw/*.pxo`,
    - Use `load_reference` with a sibling PNG to compare scale and colors. It is never exported.
 2. **Start from an existing asset (for a variant)**
    - Pivxel **cannot open `.pxo`**.
-   - Use `import_image` on the exported `assets/<name>.png`, which is pixel-identical to its `.pxo` layer.
+   - Use `import_image` on the exported `assets/<category>/<name>.png`, which is pixel-identical to its `.pxo` layer.
 3. **Draw**
    - **Shapes:** `draw_map` for exact pixel shapes (one character per pixel, with a legend of the plan's colors), plus `draw_line`, `draw_rect`, `draw_ellipse`, `fill_rect` and `flood_fill`.
    - **Texture:**
@@ -120,8 +122,9 @@ python3 .claude/skills/pixel-art/scripts/inspect_sprite.py <landscape.png> --bac
 
 ### 6. Deliver
 - Only after the user approves, write:
-  - the source to `assets/raw/<name>.pvx` (Pivxel `save_project`) or `assets/raw/<name>.pxo` (Pixelorama);
-  - the export to `assets/<name>.png` (Pivxel `export_png` with `scale` 1);
+  - the source to `assets/<category>/raw/<name>.pvx` (Pivxel `save_project`) or `assets/<category>/raw/<name>.pxo` (Pixelorama);
+  - the export to `assets/<category>/<name>.png` (Pivxel `export_png` with `scale` 1);
+  - check first that no PNG under `assets/` already uses that name, in any category;
   - the asset to the README gallery section.
 - Commit only if asked. Commit messages use the project style: ` - <short Portuguese subject>`, for example ` - criado pixel art da ponte`.
 
@@ -134,7 +137,7 @@ When one object has several states that the code picks by index, deliver **one P
 Make every intermediate state when a single "on/off" pair is not enough. Do not leave the in-between states to code.
 
 Layout and naming:
-- Name it `<name>_sprite.png`, with the source `assets/raw/<name>_sprite.pvx`.
+- Name it `<name>_sprite.png`, with the source `assets/<category>/raw/<name>_sprite.pvx`.
 - Use **one horizontal row**. Every frame has the same size, and that size is even.
 - Frame `k` is state `k`, ordered from empty or zero to full or max: frame 0 is "all off", and the last frame is "all on".
 - When telling the user about the sheet, state the frame size, the frame count and what frame `k` means. The code needs them.
@@ -144,7 +147,7 @@ Producing it:
 - Verify that frame 0 equals the off state and that the last frame equals the on state, then run `inspect_sprite.py`.
 - **Pivxel limit:** a Pivxel sprite can be at most 512×512, so a wider sheet cannot be opened with `load_project`. Store the `.pvx` as animation frames instead:
   1. `import_sprite_sheet` with `frame_width` and `frame_height`, `json: "none"` and `skip_empty: false`;
-  2. `save_project` to `assets/raw/<name>_sprite.pvx`;
+  2. `save_project` to `assets/<category>/raw/<name>_sprite.pvx`;
   3. `export_sprite_sheet` to the scratchpad with `columns` equal to the frame count, and check that it is pixel-identical to the PNG.
 - Never call `save_project` after a failed `load_project` or import. It saves whatever document was open before.
 

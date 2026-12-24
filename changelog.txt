@@ -2,50 +2,163 @@
 
 ### 2026-12-24
 
-- .claude/plan.md
-  Initial plan with the requirements for the analysis and the Claude Code setup.
+- .claude/skills/update-docs/SKILL.md
+  "update-docs" skill, started only by the user with /update-docs:
+  * collects the changes since the last changelog update (commits, staged
+    and unstaged work, decisions from the conversation, new plans);
+  * launches three agents in parallel, one per file: CLAUDE.md (only where
+    stale), README.md and changelog.txt, each keeping its structure;
+  * checks the diffs and the README gallery, and never commits.
+  Listed in the CLAUDE.md architecture and in the README. This file is now
+  ordered newest first (the entries above were reversed, unchanged).
 
-- CLAUDE.md (repo root)
-  Permanent project instructions:
-  * description, stack and commands (only those that exist in the README);
-  * architecture, startup flow and the import-order rule
-    (env/logging are registered in the LocatorManager before the engine is imported);
-  * observed code conventions and implementation rules;
-  * list of existing quirks that must not be "fixed" unless requested;
-  * asset rules and a summary of the visual identity.
+- preview/preview.gif
+  New README preview recorded from the phase 1 game (586x516): HUD, curves,
+  roadside props and the car on the green hills track.
 
-- .claude/skills/pixel-art/SKILL.md
-  Pixel Art skill: 10 fundamental rules and the workflow
-  study -> plan -> produce -> post-process -> validate -> deliver.
-  Production paths: Pixelorama (manual) and image-generation MCP
-  (with mandatory post-processing).
+- CLAUDE.md and README.md: plans and changelog
+  * README.md: a section listing the plans and pointing to changelog.txt;
+  * CLAUDE.md: plans and changelog in the architecture, the rule to save
+    approved plans, notes on the two asset editors and an updated summary
+    of the canvas sizes (car, effects, HUD, gantry).
 
-- .claude/skills/pixel-art/references/project-art-style.md
-  Visual identity measured from the real assets: sizes, hex palettes,
-  outlines, dithering, mirrored landscapes, ColorPalette colors and
-  naming conventions, including known inconsistencies.
+- .claude/plan.md -> .claude/plans/initial_setup.md
+  Moved into the new plans folder, unchanged.
 
-- .claude/skills/pixel-art/references/pixel-art-fundamentals.md
-  Pixel art fundamentals and guidance per asset type.
+- .claude/plans/ (new folder)
+  The project's plans, one file per plan, final approved version only:
+  * claude_code_setup.md: the Claude Code setup (CLAUDE.md, pixel-art skill);
+  * phase_1_sprites.md: the sprites still missing for phase 1;
+  * phase_1.md: the phase 1 code, a playable time trial.
 
-- .claude/skills/pixel-art/references/animation-guide.md
-  Sprite sheets, frame-by-frame, idle/walk/run/attack/jump/death, effects,
-  timing and spacing. Marked as generic (the project has no animations yet).
+- README.md: later updates
+  * .pvx sources, and Pivxel listed as an editor;
+  * cone added to the gallery;
+  * note on sprite sheets;
+  * note that the .pxo files of cactus, grass_model_1 and tree_model_1 hold
+    the earlier drawings;
+  * RENDER_* keys;
+  * debug mode is on in .env.example;
+  * paragraph on the input scripts.
 
-- .claude/skills/pixel-art/scripts/inspect_sprite.py
-  Read-only validator (uses pygame, already in requirements): dimensions,
-  bounding box, colors, binary alpha, colors outside a reference palette,
-  landscape mirroring, checker-dither count and nearest-neighbor upscaled
-  preview. Refuses to write previews inside assets/.
+- CLAUDE.md and README.md: phase 1
+  * CLAUDE.md: status table, architecture, the new "Dev tools" section and
+    the capture command;
+  * README.md: controls, the phase 1 description and the debug tools
+    (F11/F12 and replay).
 
-- CLAUDE.md: "Reference game: Top Gear (SNES, 1992)" section
-  Camera, rendering, HUD, race rules, comparison with the current state of
-  the engine, and originality limits (reference for mechanics only, no
-  copied content).
+- .claude/scripts/capture_frames.py and .claude/scripts/capture_scripts/*.txt
+  Headless capture driver: runs the real engine without a window, injects
+  key events from input scripts (hold, release, tap, wait, wait_frames,
+  wait_until, set, capture, expect) and writes contact sheets. One script
+  per feature, 13 in total.
+
+- src/retrogear/utils/
+  * capture_tools.py (new): size-capped PNGs and contact sheets; refuses to
+    write inside the repository;
+  * color_palette.py: HUD colors;
+  * math_tools.py: clamp_range, approach and sign.
+
+- src/retrogear/render/: phase 1 drawing
+  * racing_render.py: view size from RENDER_*, camera set by the engine,
+    props with hill clipping, start gantry and backdrop; the demo
+    auto-drive was removed;
+  * backdrop_render.py (new): landscape strip scrolled by curves;
+  * car_render.py (new): car drawn at 64x36, shadow, brake lights, nitro
+    flames, tire smoke and sparks;
+  * hud_render.py: replaces the broken stub. Minimap, lap timer, tachometer,
+    speed, fuel gauge, nitro, AUTO:n, LAP n/3, turn arrow, speech bubble,
+    countdown and results;
+  * bitmap_font_render.py (new): text with font_main and font_speed.
+
+- src/retrogear/racing/: phase 1 game model
+  * player_racing.py (new): speed, steering, centrifugal push in curves,
+    off-road slowdown, fuel, nitro, automatic gears and prop collisions;
+  * race_racing.py (new): countdown, racing, finished and out of fuel
+    states, laps and timers;
+  * input_racing.py (new): key events -> actions;
+  * input_recorder_racing.py (new): F11 recordings saved as input scripts;
+  * prop_racing.py (new): a roadside object;
+  * track_library_racing.py (new): stage 1 green hills track, with 17
+    segments, 3250 subsegments, 278 props and the start gantry;
+  * track_racing.py: props stored per position;
+  * settings_racing.py: all the tuning constants; SPEED_TEST removed.
+
+- src/retrogear/engine/retrogear_engine.py
+  * draws into a 256x224 canvas, upscaled by an integer factor and centered
+    in the window;
+  * update() runs a fixed 1/60 s step(), so the simulation is deterministic;
+  * setup_race()/restart_race() build stage 1 and replace the old test();
+  * the camera follows the player;
+  * with DEBUG_MODE: F12 saves a screenshot and F11 records the inputs;
+  * debug_state()/debug_set() for the capture driver.
+
+- src/manager/env_manager.py and .env.example
+  New keys: RENDER_WIDTH/RENDER_HEIGHT (internal resolution, 256x224) and
+  CAPTURE_DIR (F12 screenshots and F11 recordings; empty means the system
+  temp folder, retrogear_captures).
+
+- src/manager/asset_manager.py (new) and src/main.py
+  AssetManager: lazy PNG loading from assets/, sprite sheet frames, sprite
+  bounds and a nearest-neighbor scaled cache. Registered in the
+  LocatorManager as 'assets', after 'env' and 'logging' and before the
+  engine is imported.
+
+- assets/car_shadow.png, sign_warning.png and gantry_start.png (+ .pvx)
+  Car shadow (128x16), roadside warning sign (36x42, the same canvas as
+  sign) and start/finish gantry (64x64). Listed in the README gallery.
+
+- Sprite sheets (CLAUDE.md, SKILL.md, project-art-style.md)
+  New rule: an asset with several states of one object (gauge levels,
+  animation frames) is one horizontal sprite sheet named <name>_sprite.png,
+  ordered from empty (frame 0) to full (last frame) and split in code.
+  The skill explains how to build the in-between frames, and how to keep a
+  sheet wider than 512 px (the Pivxel limit) as frames in the .pvx.
+
+- assets/tacho_sprite.png and assets/fuel_gauge_sprite.png (+ .pvx)
+  Horizontal sprite sheets of the gauge levels, split into frames in code:
+  * tacho_sprite: 13 frames of 48x24, frame k has k segments lit (0-12);
+  * fuel_gauge_sprite: 11 frames of 8x40, fill levels 0-10.
+  Built from the off/on images, which stay in assets/. Added to the README
+  HUD gallery.
+
+- Renames: glass_model_1 -> grass_model_1, cactu -> cactus
+  * glass_model_1.png and .pvx renamed (the .pxo already had the new name);
+  * cactu.png, .pvx and .pxo renamed;
+  * the export names stored in grass_model_1.pxo and cactus.pxo were fixed
+    to match, so the "glass_model_1.png from grass_model_1.pxo" mismatch is
+    gone;
+  * CLAUDE.md, the pixel-art skill and the README gallery use the new names.
+
+- assets/tree_model_1, glass_model_1 (now grass_model_1), cactu (now cactus)
+  Redrawn in Pivxel, with new .pvx sources. The old .pxo files were kept
+  and now hold the earlier drawings. sign, stone, landscape_1 and
+  landscape_2 were kept as they were.
+
+- assets/: phase 1 car, effects and HUD sprites (.png + .pvx)
+  Drawn through the Pivxel MCP, each with a .pvx source in assets/raw/:
+  * car: car_straight and car_brake_lights (128x72);
+  * effects: nitro_flame_1-3 and spark_1-3 (24x24), tire_smoke_1-3 (32x24);
+  * HUD: font_main, font_speed, tacho_off, tacho_on, fuel_gauge_off,
+    fuel_gauge_on, nitro_icon, fuel_warning, minimap_frame, turn_arrow and
+    speech_bubble.
+  Listed in the README in new "Effects" and "HUD" galleries.
 
 - .mcp.json
-  "pivxel" MCP server (http://127.0.0.1:3847/mcp, v1.1.1), a pixel art editor
-  that can be driven through tools.
+  A second "pivxel-mcp" server entry was added and then removed again.
+  No net change: the server is still named "pivxel".
+
+- Canvas sizes (CLAUDE.md, SKILL.md, project-art-style.md, inspect_sprite.py)
+  New canvases are no longer limited to the existing category sizes
+  (32x32, 64x128, 1024x64): they fit the content, but width and height must
+  both be even. inspect_sprite.py reports a canvas with an odd dimension.
+
+- changelog.txt
+  This file.
+
+- assets/cone.png and assets/raw/cone.pvx
+  32x32 traffic cone created through the Pivxel MCP as a test of the workflow.
+  Palette reused from the sign, 1px black outline. First asset with a .pvx source.
 
 - Pivxel support in the existing docs (CLAUDE.md, SKILL.md, project-art-style.md,
   animation-guide.md)
@@ -56,9 +169,47 @@
   Pivxel cannot open .pxo files; variants of existing assets start from the
   exported PNG.
 
-- assets/cone.png and assets/raw/cone.pvx
-  32x32 traffic cone created through the Pivxel MCP as a test of the workflow.
-  Palette reused from the sign, 1px black outline. First asset with a .pvx source.
+- .mcp.json
+  "pivxel" MCP server (http://127.0.0.1:3847/mcp, v1.1.1), a pixel art editor
+  that can be driven through tools.
 
-- changelog.txt
-  This file.
+- CLAUDE.md: "Reference game: Top Gear (SNES, 1992)" section
+  Camera, rendering, HUD, race rules, comparison with the current state of
+  the engine, and originality limits (reference for mechanics only, no
+  copied content).
+
+- .claude/skills/pixel-art/scripts/inspect_sprite.py
+  Read-only validator (uses pygame, already in requirements): dimensions,
+  bounding box, colors, binary alpha, colors outside a reference palette,
+  landscape mirroring, checker-dither count and nearest-neighbor upscaled
+  preview. Refuses to write previews inside assets/.
+
+- .claude/skills/pixel-art/references/animation-guide.md
+  Sprite sheets, frame-by-frame, idle/walk/run/attack/jump/death, effects,
+  timing and spacing. Marked as generic (the project has no animations yet).
+
+- .claude/skills/pixel-art/references/pixel-art-fundamentals.md
+  Pixel art fundamentals and guidance per asset type.
+
+- .claude/skills/pixel-art/references/project-art-style.md
+  Visual identity measured from the real assets: sizes, hex palettes,
+  outlines, dithering, mirrored landscapes, ColorPalette colors and
+  naming conventions, including known inconsistencies.
+
+- .claude/skills/pixel-art/SKILL.md
+  Pixel Art skill: 10 fundamental rules and the workflow
+  study -> plan -> produce -> post-process -> validate -> deliver.
+  Production paths: Pixelorama (manual) and image-generation MCP
+  (with mandatory post-processing).
+
+- CLAUDE.md (repo root)
+  Permanent project instructions:
+  * description, stack and commands (only those that exist in the README);
+  * architecture, startup flow and the import-order rule
+    (env/logging are registered in the LocatorManager before the engine is imported);
+  * observed code conventions and implementation rules;
+  * list of existing quirks that must not be "fixed" unless requested;
+  * asset rules and a summary of the visual identity.
+
+- .claude/plan.md
+  Initial plan with the requirements for the analysis and the Claude Code setup.

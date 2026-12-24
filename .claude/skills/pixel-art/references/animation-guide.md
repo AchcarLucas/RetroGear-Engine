@@ -7,7 +7,11 @@
 - **One fixed cell size per animation set.** Every frame uses the same canvas, so the pivot (the anchor point, usually the feet or base center) stays at the same pixel.
 - **Layout:** one row per animation, one column per frame, read left to right. Keep empty cells transparent.
 - **No padding inside cells unless needed.** If padding is used, it must be uniform.
-- In Pixelorama, keep the animation in the `.pxo` as frames plus **tags** (one tag per animation: `idle`, `walk`, ...). Export the sheet with consistent rows and columns, or as one strip per tag.
+- Keep the animation in the source file (`.pxo` in Pixelorama, `.pvx` in Pivxel) as frames plus **tags**, one tag per animation (`idle`, `walk`, ...). Export the sheet with consistent rows and columns, or as one strip per tag.
+- In Pivxel, the steps are:
+  - `add_frame` or `duplicate_frame`, then `set_tag` and `set_frame_duration`;
+  - `preview` with `onion` to compare neighboring frames;
+  - `export_sprite_sheet` (with `json=true` for frame rectangles) and `export_gif` for review.
 - Naming should follow the project's snake_case pattern, for example `<object>_<animation>.png`. Confirm the scheme with the user, because no animation naming exists yet.
 
 ## Frame-by-frame principles

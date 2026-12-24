@@ -67,7 +67,10 @@ The engine is based on *Top Gear* (Gremlin Graphics / Kemco, 1992; *Top Racer* i
 - Python 3. No version is pinned.
 - Pinned in `requirements.txt`: `pygame==2.6.1`, `loguru==0.7.3`, `python-dotenv==1.2.1`.
 - There are **no tests, no linter or formatter config, no CI and no pyproject**. Do not invent them.
-- Art is made in **Pixelorama v1.1.10**. The `.pxo` sources are in `assets/raw/` and the PNG exports in `assets/`.
+- **Art is made in one of two editors:**
+  - **Pixelorama v1.1.10** (`.pxo`), used by the user and for all existing assets.
+  - **Pivxel**, a local pixel editor exposed as the `pivxel` MCP server in `.mcp.json` (`http://127.0.0.1:3847/mcp`), which Claude can draw with directly. It saves `.pvx` and cannot open `.pxo`.
+  - Both source formats live in `assets/raw/`, and the PNG exports go in `assets/`.
 
 ## Commands (from README.md)
 ```
@@ -93,7 +96,7 @@ src/retrogear/racing/             data model: SegmentRacing → SubSegmentRacing
 src/retrogear/render/             RacingRender: project_road → lerp_road → draw sky/road/grass/lanes/kerbs (stribe_mod)
                                   hud_render.py / menu_render.py: broken copied stubs, not imported
 src/retrogear/utils/              ColorPalette (RGB constants), MathTools (static math helpers)
-assets/  assets/raw/  preview/    PNG exports, Pixelorama sources, README gif
+assets/  assets/raw/  preview/    PNG exports, editable sources (.pxo / .pvx), README gif
 ```
 - **Import order is critical.** `main.py` registers `'env'` and `'logging'` in the `LocatorManager` **before** it imports the engine, because the domain modules read the locator at import time. For example, `SettingsRacing.MAX_VISIBLE_SLICE_Z` uses `env.SCREEN_HEIGHT`. A new module must never be imported before that registration.
 - Camera movement (`camera_offset = 300*sin(t)`, `SPEED_TEST`) is demo auto-drive. There is no player input yet.
@@ -165,7 +168,11 @@ assets/  assets/raw/  preview/    PNG exports, Pixelorama sources, README gif
   - Dark outline on hard props, none or selective on organic props.
   - Canvas by category: 32×32 (small ground props), 64×128 (tall props), or 1024×64 for landscapes (which are mirror-tiled). `sign.png` (36×42) is the only exception.
 - **Naming:** snake_case. Some props use `<object>_model_<n>` (`tree_model_1`, `glass_model_1`), others a bare name (`sign`, `stone`, `cactu`), and landscapes use `landscape_<n>`. There is no fixed rule, so ask which form to use when it is unclear.
-- Each `assets/<name>.png` has a matching `assets/raw/<name>.pxo`, except `glass_model_1.png`, whose source is `grass_model_1.pxo` (a known mismatch; do not rename it). List new assets in the README galleries.
+- Each `assets/<name>.png` has a matching source with the same name in `assets/raw/`:
+  - `<name>.pxo` from Pixelorama, or `<name>.pvx` from Pivxel. Both formats coexist.
+  - Exception: `glass_model_1.png`, whose source is `grass_model_1.pxo` (a known mismatch; do not rename it).
+- List new assets in the README galleries.
+- If the `pivxel` MCP tools are missing from the session, ask the user to open the Pivxel app and enable the server in `/mcp`. Do not silently switch to another method.
 - **Never modify or overwrite existing assets** unless explicitly asked.
 
 ## Restrictions

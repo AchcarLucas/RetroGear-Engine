@@ -13,7 +13,7 @@ Everything here was **measured** from the tracked files in `assets/` (PNG export
 | Fact | Value |
 |---|---|
 | Editor | Pixelorama `v1.1.10-stable` (from `pixelorama_version` in every `.pxo`; README recommends it too) |
-| Source format | `.pxo` (pxo_version 6, color_mode RGBA8) in `assets/raw/` |
+| Source format | `.pxo` (pxo_version 6, color_mode RGBA8) in `assets/raw/`. From now on, `.pvx` sources from Pivxel are also accepted in `assets/raw/`, with the same naming. None exist yet |
 | Export | `.png` in `assets/` (the parent of `raw/`), pixel-identical to the `.pxo` layer |
 | Structure | 1 frame, 1 layer named "Camada 1", fps 6, no tags, no tilesets |
 | Animations | **None exist** |
@@ -115,7 +115,7 @@ The road is rendered procedurally, not from sprites. Sprites must read well agai
 
 - `snake_case`, English nouns: `stone`, `sign`, `tree_model_1`, `landscape_2`.
 - Backgrounds use `landscape_<n>`.
-- Every PNG in `assets/` has a `.pxo` with the same name in `assets/raw/`, except `glass_model_1.png`, whose source is `grass_model_1.pxo` (see below).
+- Every PNG in `assets/` has a source with the same name in `assets/raw/`: today always a `.pxo`, and a `.pvx` for assets made in Pivxel. The exception is `glass_model_1.png`, whose source is `grass_model_1.pxo` (see below).
 - Some props use `<object>_model_<n>` (`tree_model_1`, `glass_model_1`), others a bare name (`sign`, `stone`, `cactu`). The two forms were used interchangeably (`cactu` came after `tree_model_1`), so there is no fixed rule.
 - New assets must also be added to the README galleries. The README lists every asset in "Objects Pixel Art Gallery" or "Landscape Pixel Art Gallery".
 

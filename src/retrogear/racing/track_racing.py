@@ -4,6 +4,7 @@ from typing import List
 
 from src.retrogear.racing.segment_racing import SegmentRacing, SubSegmentRacing
 from src.retrogear.racing.settings_racing import SettingsRacing
+from src.retrogear.racing.prop_racing import PropRacing
 
 from src.manager.locator_manager import LocatorManager
 
@@ -24,10 +25,36 @@ class TrackRacing():
         self.segments_racing = []
         self.subsegments_racing = []
 
+        # roadside props by subsegment index (kept here, not in SegmentObjectsRacing)
+        self.props_racing = {}
+
+        # horizon backdrop asset name (None = sky only)
+        self.backdrop = None
+
     def append(self, segment_racing: SegmentRacing):
         self.segments_racing.append(segment_racing)
         for _ in range(segment_racing.racing_length * SettingsRacing.DISTANCE_PER_LENGTH):
             self.subsegments_racing.append(SubSegmentRacing.from_parent(segment_racing))
+
+    def append_prop(self, prop_racing: PropRacing):
+        """
+            Add a prop; its z wraps around the track length.
+        """
+        if len(self.subsegments_racing) == 0:
+            return
+        prop_racing.z = int(prop_racing.z) % len(self.subsegments_racing)
+        self.props_racing.setdefault(prop_racing.z, []).append(prop_racing)
+
+    def get_props_at(self, distance) -> List[PropRacing]:
+        """
+            Props on the subsegment at this distance (with lap wrap).
+        """
+        if len(self.subsegments_racing) == 0:
+            return []
+        return self.props_racing.get(MathTools.floor(distance) % len(self.subsegments_racing), [])
+
+    def count_props(self) -> int:
+        return sum(len(props) for props in self.props_racing.values())
 
     def get_list_racing_segments(self) -> List[SegmentRacing]:
         return self.segments_racing

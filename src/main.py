@@ -22,6 +22,11 @@ locator = LocatorManager()
 locator.add_locator('env', env)
 locator.add_locator('logging', logging)
 
+# the asset manager reads the logger from the locator, so it comes after it
+from src.manager.asset_manager import AssetManager
+
+locator.add_locator('assets', AssetManager())
+
 #################################################
 
 from src.retrogear.engine.retrogear_engine import RetroGearEngine

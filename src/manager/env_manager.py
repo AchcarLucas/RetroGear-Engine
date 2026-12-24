@@ -1,4 +1,5 @@
 import os
+import tempfile
 
 from src.utils.singleton_meta import SingletonMeta
 
@@ -18,6 +19,13 @@ class EnvManager(metaclass=SingletonMeta):
         self.SCREEN_HEIGHT = int(self.get_env("SCREEN_HEIGHT", 600))
 
         self.FPS = int(self.get_env("FPS", 60))
+
+        # internal pixel art resolution, upscaled by an integer factor to the window
+        self.RENDER_WIDTH = int(self.get_env("RENDER_WIDTH", 256))
+        self.RENDER_HEIGHT = int(self.get_env("RENDER_HEIGHT", 224))
+
+        # folder for debug captures (F12) and input recordings (F11), outside the repo by default
+        self.CAPTURE_DIR = self.get_env("CAPTURE_DIR", "") or os.path.join(tempfile.gettempdir(), "retrogear_captures")
 
     def get_env(self, key, otherwise=None):
         return os.getenv(key, otherwise)

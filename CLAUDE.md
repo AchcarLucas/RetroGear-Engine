@@ -2,6 +2,67 @@
 
 A proof of concept (POC) of a **pseudo-3D scanline racing engine**, in the style of the classic Top Gear, written in Python with pygame. The road, grass, lanes and kerbs are drawn procedurally line by line. Pixel art props and landscapes exist in `assets/`, but **no code loads them yet**.
 
+## Reference game: Top Gear (SNES, 1992)
+The engine is based on *Top Gear* (Gremlin Graphics / Kemco, 1992; *Top Racer* in Japan). Use it as the reference for **mechanics, camera and feel only**. Everything shipped must be original:
+- no names, car or driver designs, logos, track layouts, music, text lines or sprites copied from Top Gear;
+- no recreation of a specific screen or track.
+
+**How it looks and plays** (from SNES screenshots and the Wikipedia and MoeGamer articles):
+- **Camera and road:** a "vanishing point" racer. The camera sits behind the car. You never truly turn: you control speed and horizontal position, and curves push the car toward the outside edge unless you steer.
+- **Rendering:** the road is drawn by scanline. It does not use Mode 7 scaling or rotation, except on the title screen. Scenery and cars are scaled sprites with several frames (rear view, and angled frames when the car turns).
+- **Road composition:**
+  - dark asphalt in alternating light and dark bands
+  - white dashed lane lines, with 2 or more lanes
+  - red and white kerbs at the edges
+  - grass or sand in alternating bands
+  - curves, strong hills and dips, and changes of road surface
+- **Horizon:** a themed backdrop strip under the sky (desert dunes, green hills, a city skyline at night) identifies each location.
+- **Roadside props:** red and white chevron curve signs, bushes, cacti, cones and warning signs, a start/finish gantry. Some obstacles sit on the road and slow the car a lot on collision.
+- **Screen layout:** the original SNES resolution is 256×224. The screen is **always split horizontally**: the player on top, and the rival (player 2 or the AI) on the bottom, even in single player.
+- **HUD in each half:**
+  - top left: track minimap (white outline, colored position dots)
+  - top right: curved segmented tachometer (green → yellow → red), red seven-segment speed readout (mph or km/h), lap timer `00'00"00`
+  - right edge: vertical fuel gauge from F to E (green → red)
+  - bottom left: nitro count `N×3` and transmission `AUTO:n` or `GEAR:n`
+  - bottom right: race position (`1ST`…`20TH`)
+  - occasionally: a speech bubble from the car, or a turn-warning arrow
+- **Race rules:**
+  - 20 cars per race (19 opponents plus 1 designated rival)
+  - 4 cars to choose from, differing in top speed, grip and fuel use
+  - manual or automatic gearbox
+  - **3 nitro boosts per race**
+  - **fuel runs out**: an empty tank ends the race, so you need pit stops; the pit stop is a separate top-down screen, and refuelling costs time
+  - multi-lap races
+  - points by finishing position, with a top 5 needed to qualify
+  - championship in groups of 4 races per country or region, with a password between groups
+- **Night races:** night stages darken the scene and fade the far road into fog or black, with simple headlights. There is no weather.
+
+**Where the engine stands against this reference**
+
+| Feature | Status in RetroGear |
+|---|---|
+| Scanline road, curves, hills, hill clipping | Implemented (`SegmentRacing` factors, `RacingRender.project_road` / `lerp_road`) |
+| Alternating bands, lane dashes, red and white kerbs | Implemented (`stribe_mod`, `ColorPalette`, `SettingsRacing`) |
+| Variable road width and multiple lanes | Implemented (`racing_width_factor`, `n_lanes`) |
+| Horizon backdrop | Art only (`landscape_1`, `landscape_2`), not rendered |
+| Roadside props scaled by perspective | Art only (sign, stone, tree, cactus, grass). `SegmentObjectsRacing` is an unused placeholder |
+| Player car sprite with steering frames, opponents, collisions | Not started. There is no player input, and the camera is auto-driven |
+| HUD, menus | Stubs only (`hud_render.py`, `menu_render.py`, both broken) |
+| Speed, gears, fuel, nitro, laps, timer, position, pit stop | Not started |
+| Split screen | Not started. `render(screen)` takes a surface, so drawing into subsurfaces is a possible route, but this is not decided |
+| Night and fog | Not started. Could build on `SegmentColorsRacing` |
+
+**When evolving the project:**
+- Build new features as new modules that follow the existing conventions. Examples:
+  - a player or car model in `racing/`
+  - `HudRender` and `MenuRender` implementing `IEngine`
+  - tuning values in `SettingsRacing`
+- Ask before choosing among options the reference leaves open:
+  - internal low resolution with integer upscale, or native 1280×720
+  - always-on split screen, or not
+  - the number of cars and laps
+- Make roadside props and backgrounds with the `pixel-art` skill, in the project's own style.
+
 ## Stack
 - Python 3. No version is pinned.
 - Pinned in `requirements.txt`: `pygame==2.6.1`, `loguru==0.7.3`, `python-dotenv==1.2.1`.

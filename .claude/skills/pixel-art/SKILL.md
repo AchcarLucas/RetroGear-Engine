@@ -19,7 +19,9 @@ Reference files (read them when the task needs them):
 2. **Analyze existing assets before creating new ones.** Run `inspect_sprite.py` on the closest existing siblings and look at their upscaled previews.
 3. **Reuse palettes and proportions** when appropriate. Pick colors from the existing assets first, especially the shared darks and greens. Add a new color only for a new material.
 4. **Do not mix art styles.** Keep flat 2–3 tone shading, clustered highlights, checker dithering for transitions and noise for organic texture. No painterly gradients and no vector look.
-5. **Do not use inconsistent scales.** Use the category canvas (32×32 small prop, 64×128 tall prop, 1024×64 landscape) and the pixel density of the siblings.
+5. **Do not use inconsistent scales.** Keep the pixel density of the siblings.
+   - The canvas does not have to use the fixed category sizes (32×32, 64×128, 1024×64). Fit it to the content.
+   - **Width and height must both be even numbers** (multiples of 2). This is a user rule.
 6. **Keep pixels crisp.** Each art pixel is one hard-edged square. Alpha is **binary (0 or 255)**.
 7. **Never blur or smooth.** No bilinear or bicubic resizing, no `smoothscale`, no soft brushes, no semi-transparent AA against transparency, no JPEG.
 8. **Consider the final in-game use.** Props are scaled down by perspective against the procedural sky, grass and road (`ColorPalette`). Landscapes tile horizontally.

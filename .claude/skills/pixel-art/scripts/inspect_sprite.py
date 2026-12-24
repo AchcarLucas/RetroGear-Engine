@@ -89,6 +89,10 @@ def analyze(path, palette=None, background=False):
 
     report = [f"=== {path}", f"  canvas: {width}x{height}"]
 
+    # project rule: canvas width and height must be even
+    if width % 2 or height % 2:
+        problems.append(f"canvas {width}x{height} has an odd dimension (must be multiples of 2)")
+
     if max_x < 0:
         report.append("  (fully transparent)")
         return report, problems

@@ -33,7 +33,8 @@ Everything here was **measured** from the tracked files in `assets/` (PNG export
 | `landscape_2.png` | `landscape_2.pxo` | 1024×64 | (0,6)-(1023,63) | 0 | 10 |
 
 Observations:
-- Canvas sizes follow categories: **32×32** for small ground props, **64×128** for tall props, **1024×64** for landscapes. `sign` (36×42) is the only canvas that is not a power of two.
+- Canvas sizes follow categories: **32×32** for small ground props, **64×128** for tall props, **1024×64** for landscapes. `sign` (36×42) is the only canvas that is not a power of two. All existing canvases have even dimensions.
+- **Rule for new assets (user decision):** the canvas size is free and should fit the content, but width and height must be **even** (multiples of 2).
 - There is **no shared baseline**. Bottom padding ranges from 0 to 12 rows. When a new prop is made, ask whether it should sit on the canvas bottom, or match the nearest existing sibling.
 - Content usually keeps a 1px margin from the canvas sides.
 

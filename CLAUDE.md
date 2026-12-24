@@ -166,7 +166,8 @@ assets/  assets/raw/  preview/    PNG exports, editable sources (.pxo / .pvx), R
   - Flat 2–3 tone shading.
   - Checker dithering for transitions, noise for organic texture.
   - Dark outline on hard props, none or selective on organic props.
-  - Canvas by category: 32×32 (small ground props), 64×128 (tall props), or 1024×64 for landscapes (which are mirror-tiled). `sign.png` (36×42) is the only exception.
+  - Existing canvases: 32×32 (small ground props), 64×128 (tall props), 1024×64 for landscapes (which are mirror-tiled), and 36×42 for `sign.png`.
+  - New canvases can take any size that fits the content, but **width and height must be even (multiples of 2)**.
 - **Naming:** snake_case. Some props use `<object>_model_<n>` (`tree_model_1`, `glass_model_1`), others a bare name (`sign`, `stone`, `cactu`), and landscapes use `landscape_<n>`. There is no fixed rule, so ask which form to use when it is unclear.
 - Each `assets/<name>.png` has a matching source with the same name in `assets/raw/`:
   - `<name>.pxo` from Pixelorama, or `<name>.pvx` from Pivxel. Both formats coexist.

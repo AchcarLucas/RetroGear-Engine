@@ -1,0 +1,17 @@
+# hills: the crest hides the road and the props behind it
+wait_until state==1 timeout=5
+hold accelerate
+set z=1840
+set speed=50
+wait 0.1
+capture climbing
+wait_until z>=1950 timeout=5
+capture crest
+capture crest_zoom crop=64,90,128,48 zoom=3
+wait 0.6
+capture downhill
+set z=500
+wait 0.1
+capture first_hill
+wait_until z>=630 timeout=5
+capture first_crest

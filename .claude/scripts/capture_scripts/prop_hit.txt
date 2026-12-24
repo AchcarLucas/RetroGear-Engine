@@ -1,0 +1,18 @@
+# drive into the cones on the left lane: hard slowdown, sparks, OUCH bubble
+wait_until state==1 timeout=5
+hold accelerate
+wait 1
+set z=1080
+set speed=45
+set x=-0.45
+wait 0.3
+capture warning_sign
+wait_until z>=1140 timeout=5
+capture cones_ahead
+wait_until hits>=1 timeout=5
+expect speed<20
+wait_frames 4
+capture hit_sparks
+capture hit_car crop=72,150,112,74 zoom=4
+wait 1
+expect hits>=1

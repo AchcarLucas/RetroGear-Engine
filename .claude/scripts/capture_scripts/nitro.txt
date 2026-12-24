@@ -1,0 +1,27 @@
+# nitro: three boosts with flames and a higher top speed; a press during a boost is ignored
+wait_until state==1 timeout=5
+set z=3000
+set speed=58
+hold accelerate
+wait 1
+tap nitro
+wait 0.5
+expect nitro==2
+expect nitro_active==1
+capture flames
+capture flames_car crop=80,160,96,64 zoom=4
+wait 1.8
+expect speed_kmh>260
+capture boosted
+wait 1
+expect nitro_active==0
+tap nitro
+tap nitro
+expect nitro==1
+wait 3
+tap nitro
+wait 3
+tap nitro
+expect nitro==0
+expect nitro_active==0
+capture empty_nitro crop=0,192,64,32 zoom=4

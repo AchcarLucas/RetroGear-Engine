@@ -1,0 +1,18 @@
+# top speed on the long straight, then coasting and braking to a stop
+wait_until state==1 timeout=5
+set z=3000
+hold accelerate
+wait_until speed_kmh>=235 timeout=20
+expect gear==5
+expect offroad==0
+capture top_speed
+release accelerate
+wait 1
+expect speed_kmh<235
+hold brake
+wait 0.3
+capture braking
+capture braking_car crop=80,160,96,64 zoom=4
+wait_until speed==0 timeout=10
+capture stopped
+release brake

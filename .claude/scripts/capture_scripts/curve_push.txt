@@ -1,0 +1,19 @@
+# the sharp right curve pushes the car to the outside (left); steering right holds the line
+wait_until state==1 timeout=5
+hold accelerate
+set z=1240
+set speed=55
+set x=0
+wait 1
+capture pushed
+expect x<-0.3
+hold right
+wait 1.5
+capture steering_right
+expect x>-0.3
+release right
+set z=800
+set x=0
+wait 1.2
+capture left_curve
+expect x>0.2

@@ -1,0 +1,16 @@
+# empty tank: the car coasts to a stop and the race ends; ENTER restarts
+wait_until state==1 timeout=5
+hold accelerate
+wait 2
+set fuel=0.001
+wait_until fuel==0 timeout=5
+capture empty
+wait_until state==3 timeout=20
+expect speed<0.5
+capture out_of_fuel
+release accelerate
+tap restart
+wait_frames 2
+expect state==0
+expect fuel==1
+capture restarted

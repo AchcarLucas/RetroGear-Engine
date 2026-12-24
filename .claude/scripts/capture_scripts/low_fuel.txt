@@ -1,0 +1,13 @@
+# low fuel: blinking warning lamp and a FUEL bubble
+wait_until state==1 timeout=5
+hold accelerate
+set fuel=0.25
+wait 1
+capture gauge_quarter crop=236,40,20,84 zoom=4
+set fuel=0.19
+wait_frames 2
+capture warning_on
+capture gauge_low crop=236,40,20,84 zoom=4
+wait 0.25
+capture warning_blink crop=236,40,20,84 zoom=4
+expect fuel<0.2

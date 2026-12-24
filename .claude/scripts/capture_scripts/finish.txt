@@ -1,0 +1,18 @@
+# last lap: crossing the line ends the race, the car brakes and the results show; ENTER restarts
+wait_until state==1 timeout=5
+hold accelerate
+wait 3
+set lap=3
+set z=3180
+wait_until state==2 timeout=10
+capture finish_line
+wait 2
+capture results
+expect speed<40
+wait_until speed==0 timeout=20
+capture stopped
+release accelerate
+tap restart
+wait_frames 2
+expect state==0
+expect lap==1

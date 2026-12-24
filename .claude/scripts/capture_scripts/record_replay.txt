@@ -1,0 +1,15 @@
+# F11 recording (restarts the race), a short drive with an F12, then F11 again.
+# Replay the written record_*.txt (in <out>/captures) with this driver: final state must match "state at stop".
+wait 0.5
+tap record
+wait_until state==1 timeout=5
+hold accelerate
+wait 4
+hold left
+wait 0.5
+release left
+tap snapshot
+wait 1
+tap nitro
+wait 1
+tap record

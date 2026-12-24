@@ -1,0 +1,523 @@
+"""
+    Headless capture driver for RetroGear-Engine.
+
+    Runs the real engine without a window (SDL dummy driver), injects keyboard
+    events from an input script, steps the simulation at a fixed 1/60 s and saves
+    size-capped contact sheets of the internal 256x224 canvas, plus one line of
+    engine.debug_state() per capture.
+
+    Usage (from anywhere, with the project venv):
+        python3 .claude/scripts/capture_frames.py <script.txt> --out <folder>
+        python3 .claude/scripts/capture_frames.py .claude/scripts/capture_scripts --out <folder>
+        python3 .claude/scripts/capture_frames.py --inline "hold accelerate; wait 3; capture a" --out <folder>
+        python3 .claude/scripts/capture_frames.py <record_file.txt> --out <folder>     (replay an F11 recording)
+
+    Options:
+        --keep-frames      also save every capture as its own PNG (frames/<script>/)
+        --baseline <dir>   compare with an earlier --out folder (share of changed pixels)
+        --verbose          show the engine's info log
+
+    It does not read .env: it sets its own window, render size and DEBUG_MODE=true.
+    --out must be outside the repository.
+
+    Input script: one command per line, '#' starts a comment, time is simulated.
+        hold <action> / release <action>       key down / key up
+        tap <action> [frames]                  press, wait (default 3 frames), release
+        wait <seconds> / wait_frames <n>       advance the simulation
+        wait_until <var><op><number> [timeout=<s>]   advance until true (default timeout 30 s)
+        set <var>=<number>                     teleport/prepare (z, camera_z, x, speed, fuel, nitro, lap)
+        capture <label> [crop=x,y,w,h] [zoom=N]
+        expect <var><op><number>
+    Actions: accelerate, brake, left, right, nitro, restart, plus record (F11) and snapshot (F12).
+    Operators: >= <= == != > <. Variables: the keys of engine.debug_state().
+
+    Exit code: 0 = ok, 1 = a failed expect or a timeout, 2 = script error or refused --out.
+"""
+import argparse
+import json
+import os
+import re
+import sys
+
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+WINDOW_SIZE = (768, 672)
+RENDER_SIZE = (256, 224)
+FPS = 60
+
+SIM_LIMIT_SECONDS = 600
+DEFAULT_TIMEOUT = 30.0
+DEFAULT_TAP_FRAMES = 3
+MAX_CAPTURES_PER_SHEET = 8
+
+DEBUG_ACTIONS = ('record', 'snapshot')
+
+EXPRESSION = re.compile(r"^([a-z_]+)\s*(>=|<=|==|!=|>|<)\s*(-?\d+(?:\.\d+)?)$")
+ASSIGNMENT = re.compile(r"^([a-z_]+)\s*=\s*(-?\d+(?:\.\d+)?)$")
+LABEL = re.compile(r"^[A-Za-z0-9_\-]+$")
+
+OPERATORS = {
+    '>=': lambda a, b: a >= b,
+    '<=': lambda a, b: a <= b,
+    '==': lambda a, b: a == b,
+    '!=': lambda a, b: a != b,
+    '>': lambda a, b: a > b,
+    '<': lambda a, b: a < b,
+}
+
+
+class ScriptError(Exception):
+    def __init__(self, line_number, message):
+        super().__init__(f"line {line_number}: {message}")
+
+
+class ScriptFailed(Exception):
+    pass
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(description="RetroGear headless capture driver")
+    parser.add_argument("inputs", nargs="*", help="input script files or folders of *.txt scripts")
+    parser.add_argument("--inline", help="script text with ';' between commands")
+    parser.add_argument("--out", required=True, help="output folder (outside the repository)")
+    parser.add_argument("--keep-frames", action="store_true", help="also save each capture as a PNG")
+    parser.add_argument("--baseline", help="earlier --out folder to compare with")
+    parser.add_argument("--verbose", action="store_true", help="show the engine's info log")
+    return parser.parse_args()
+
+
+def is_inside_repo(path) -> bool:
+    resolved = Path(path).resolve()
+    return resolved == REPO_ROOT or REPO_ROOT in resolved.parents
+
+
+def collect_scripts(args) -> list:
+    """
+        (name, text) for every script, in order.
+    """
+    scripts = []
+    if args.inline:
+        scripts.append(("inline", args.inline.replace(";", "\n")))
+
+    for item in args.inputs:
+        path = Path(item)
+        if path.is_dir():
+            for file in sorted(path.glob("*.txt")):
+                scripts.append((file.stem, file.read_text()))
+        elif path.is_file():
+            scripts.append((path.stem, path.read_text()))
+        else:
+            print(f"ERROR: not found: {item}")
+            sys.exit(2)
+
+    return scripts
+
+
+def setup_environment(out_dir: Path, verbose: bool):
+    """
+        Environment for EnvManager and SDL, set before anything from src is imported.
+    """
+    os.environ["SDL_VIDEODRIVER"] = "dummy"
+    os.environ["SDL_AUDIODRIVER"] = "dummy"
+    os.environ["PYGAME_HIDE_SUPPORT_PROMPT"] = "1"
+
+    logging_config = out_dir / "logging_capture.json"
+    logging_config.write_text(json.dumps({
+        "logger": {
+            "level": "info" if verbose else "warning",
+            "format": "<level>{level}</level>: {message}"
+        }
+    }))
+
+    os.environ.update({
+        "CAPTION": "RetroGear - capture",
+        "DEBUG_MODE": "true",
+        "LOGGEING_CONFIG_JSON": str(logging_config),
+        "SCREEN_WIDTH": str(WINDOW_SIZE[0]),
+        "SCREEN_HEIGHT": str(WINDOW_SIZE[1]),
+        "RENDER_WIDTH": str(RENDER_SIZE[0]),
+        "RENDER_HEIGHT": str(RENDER_SIZE[1]),
+        "FPS": str(FPS),
+        "CAPTURE_DIR": str(out_dir / "captures"),
+    })
+
+
+def boot():
+    """
+        Same registration order as src/main.py, then the engine module.
+    """
+    sys.path.insert(0, str(REPO_ROOT))
+
+    from src.manager.locator_manager import LocatorManager
+    from src.manager.logging_manager import LoggingManager
+    from src.manager.env_manager import EnvManager
+
+    env = EnvManager()
+    logging = LoggingManager().make_logger(env.LOGGEING_CONFIG_JSON)
+
+    locator = LocatorManager()
+    locator.add_locator('env', env)
+    locator.add_locator('logging', logging)
+
+    from src.manager.asset_manager import AssetManager
+    locator.add_locator('assets', AssetManager())
+
+    from src.retrogear.engine.retrogear_engine import RetroGearEngine
+    return env, RetroGearEngine
+
+
+# -------------------------
+# parsing
+# -------------------------
+
+def parse_expression(text: str, line_number: int, variables) -> tuple:
+    match = EXPRESSION.match(text.strip())
+    if match is None:
+        raise ScriptError(line_number, f"bad condition '{text}' (expected <var><op><number>)")
+    name, operator, value = match.groups()
+    if name not in variables:
+        raise ScriptError(line_number, f"unknown variable '{name}' (known: {', '.join(sorted(variables))})")
+    return name, operator, float(value)
+
+
+def parse_script(text: str, actions, variables, settable) -> list:
+    """
+        List of (line number, command, arguments). Raises ScriptError.
+    """
+    commands = []
+    for line_number, raw in enumerate(text.splitlines(), start=1):
+        line = raw.split("#", 1)[0].strip()
+        if not line:
+            continue
+
+        tokens = line.split()
+        command, rest = tokens[0], tokens[1:]
+
+        if command in ('hold', 'release', 'tap'):
+            if len(rest) == 0 or rest[0] not in actions:
+                raise ScriptError(line_number, f"unknown action in '{line}' (known: {', '.join(actions)})")
+            frames = DEFAULT_TAP_FRAMES
+            if command == 'tap' and len(rest) > 1:
+                if not rest[1].isdigit():
+                    raise ScriptError(line_number, f"bad frame count in '{line}'")
+                frames = int(rest[1])
+            commands.append((line_number, command, {'action': rest[0], 'frames': frames}))
+
+        elif command == 'wait':
+            if len(rest) != 1 or not re.match(r"^\d+(\.\d+)?$", rest[0]):
+                raise ScriptError(line_number, f"bad wait '{line}' (expected seconds)")
+            commands.append((line_number, 'wait_frames', {'frames': int(round(float(rest[0]) * FPS))}))
+
+        elif command == 'wait_frames':
+            if len(rest) != 1 or not rest[0].isdigit():
+                raise ScriptError(line_number, f"bad wait_frames '{line}'")
+            commands.append((line_number, 'wait_frames', {'frames': int(rest[0])}))
+
+        elif command == 'wait_until':
+            timeout = DEFAULT_TIMEOUT
+            condition = []
+            for token in rest:
+                if token.startswith("timeout="):
+                    value = token.split("=", 1)[1]
+                    if not re.match(r"^\d+(\.\d+)?$", value):
+                        raise ScriptError(line_number, f"bad timeout in '{line}'")
+                    timeout = float(value)
+                else:
+                    condition.append(token)
+            expression = parse_expression(" ".join(condition), line_number, variables)
+            commands.append((line_number, 'wait_until', {'expression': expression, 'timeout': timeout}))
+
+        elif command == 'expect':
+            expression = parse_expression(" ".join(rest), line_number, variables)
+            commands.append((line_number, 'expect', {'expression': expression}))
+
+        elif command == 'set':
+            match = ASSIGNMENT.match(" ".join(rest))
+            if match is None:
+                raise ScriptError(line_number, f"bad set '{line}' (expected <var>=<number>)")
+            name, value = match.groups()
+            if name not in settable:
+                raise ScriptError(line_number, f"'{name}' cannot be set (settable: {', '.join(settable)})")
+            commands.append((line_number, 'set', {'name': name, 'value': float(value)}))
+
+        elif command == 'capture':
+            if len(rest) == 0 or not LABEL.match(rest[0]):
+                raise ScriptError(line_number, f"capture needs a label of letters, digits, '_' or '-': '{line}'")
+            crop = None
+            zoom = 1
+            for token in rest[1:]:
+                if token.startswith("crop="):
+                    parts = token.split("=", 1)[1].split(",")
+                    if len(parts) != 4 or not all(part.isdigit() for part in parts):
+                        raise ScriptError(line_number, f"bad crop in '{line}' (expected crop=x,y,w,h)")
+                    crop = tuple(int(part) for part in parts)
+                elif token.startswith("zoom="):
+                    value = token.split("=", 1)[1]
+                    if not value.isdigit() or int(value) < 1:
+                        raise ScriptError(line_number, f"bad zoom in '{line}'")
+                    zoom = int(value)
+                else:
+                    raise ScriptError(line_number, f"unknown capture option '{token}'")
+            commands.append((line_number, 'capture', {'label': rest[0], 'crop': crop, 'zoom': zoom}))
+
+        else:
+            raise ScriptError(line_number, f"unknown command '{command}'")
+
+    return commands
+
+
+# -------------------------
+# running
+# -------------------------
+
+class ScriptRunner():
+    def __init__(self, name, engine, pygame, settings, capture_tools):
+        self.name = name
+        self.engine = engine
+        self.pygame = pygame
+        self.settings = settings
+        self.capture_tools = capture_tools
+
+        self.frames = []
+        self.state_lines = []
+        self.held = []
+        self.steps = 0
+        self.failed = False
+
+    def state_text(self, state=None) -> str:
+        state = state or self.engine.debug_state()
+        names = ('countdown', 'racing', 'finished', 'out_of_fuel')
+        text = " ".join(f"{key}={value}" for key, value in state.items())
+        return f"{text} ({names[state['state']]})"
+
+    def advance(self, frames: int):
+        limit = SIM_LIMIT_SECONDS * FPS
+        for _ in range(frames):
+            if self.steps >= limit:
+                raise ScriptFailed(f"simulation limit of {SIM_LIMIT_SECONDS}s reached")
+            self.engine.step(self.settings.FIXED_STEP)
+            self.steps += 1
+
+    def key_of(self, action: str) -> int:
+        if action == 'record':
+            return self.settings.KEY_RECORD
+        if action == 'snapshot':
+            return self.settings.KEY_CAPTURE
+        return self.settings.KEY_ACTIONS[action][0]
+
+    def post_key(self, action: str, down: bool):
+        pygame = self.pygame
+        event_type = pygame.KEYDOWN if down else pygame.KEYUP
+        was_recording = self.engine.input_recorder.active
+
+        self.engine.event(pygame.event.Event(event_type, key=self.key_of(action), mod=0, unicode="", scancode=0))
+
+        if down and action == 'snapshot':
+            # the game saves F12 captures when it renders
+            self.engine.render()
+            print(f"  [{self.name}] F12 saved: {self.engine.last_capture_path}")
+
+        if down and action == 'record':
+            if was_recording and not self.engine.input_recorder.active:
+                print(f"  [{self.name}] recording saved: {self.engine.input_recorder.last_path}")
+                print(f"  [{self.name}] state at stop: {self.state_text()}")
+            elif not was_recording:
+                print(f"  [{self.name}] recording started (race restarted)")
+
+        if action in DEBUG_ACTIONS:
+            return
+        if down and action not in self.held:
+            self.held.append(action)
+        if not down and action in self.held:
+            self.held.remove(action)
+
+    def check(self, expression) -> tuple:
+        name, operator, value = expression
+        current = self.engine.debug_state()[name]
+        return OPERATORS[operator](current, value), current
+
+    def run_command(self, line_number, command, arguments):
+        if command == 'hold':
+            self.post_key(arguments['action'], True)
+        elif command == 'release':
+            self.post_key(arguments['action'], False)
+        elif command == 'tap':
+            self.post_key(arguments['action'], True)
+            self.advance(arguments['frames'])
+            self.post_key(arguments['action'], False)
+        elif command == 'wait_frames':
+            self.advance(arguments['frames'])
+        elif command == 'wait_until':
+            self.wait_until(line_number, arguments)
+        elif command == 'set':
+            if not self.engine.debug_set(arguments['name'], arguments['value']):
+                raise ScriptFailed(f"line {line_number}: set {arguments['name']} refused (DEBUG_MODE off?)")
+        elif command == 'expect':
+            name, operator, value = arguments['expression']
+            ok, current = self.check(arguments['expression'])
+            verdict = "PASS" if ok else "FAIL"
+            print(f"  [{self.name}] line {line_number}: expect {name}{operator}{value:g} -> {verdict} ({name}={current})")
+            if not ok:
+                self.failed = True
+        elif command == 'capture':
+            self.capture(arguments)
+
+    def wait_until(self, line_number, arguments):
+        name, operator, value = arguments['expression']
+        frames = int(round(arguments['timeout'] * FPS))
+        for _ in range(frames + 1):
+            ok, current = self.check(arguments['expression'])
+            if ok:
+                return
+            self.advance(1)
+        raise ScriptFailed(
+            f"line {line_number}: wait_until {name}{operator}{value:g} timed out after {arguments['timeout']:g}s "
+            f"({name}={current})"
+        )
+
+    def capture(self, arguments):
+        self.engine.render_canvas()
+        frame = self.engine.canvas.copy()
+        zoomed = arguments['crop'] is not None or arguments['zoom'] > 1
+        if zoomed:
+            rect = arguments['crop'] or (0, 0, frame.get_width(), frame.get_height())
+            frame = self.capture_tools.crop_zoom(frame, self.pygame.Rect(rect), arguments['zoom'])
+
+        label = arguments['label']
+        line = f"{len(self.frames) + 1:02d} {label}: {self.state_text()}"
+        self.frames.append((label, frame, zoomed))
+        self.state_lines.append(line)
+        print(f"  [{self.name}] capture {line}")
+
+    def run(self, commands) -> int:
+        code = 0
+        try:
+            for line_number, command, arguments in commands:
+                self.run_command(line_number, command, arguments)
+        except ScriptFailed as failure:
+            print(f"  [{self.name}] FAIL: {failure}")
+            print(f"  [{self.name}] last state: {self.state_text()}")
+            code = 1
+
+        # keys still held are released
+        if len(self.held) > 0:
+            print(f"  [{self.name}] released at the end: {', '.join(self.held)}")
+        for action in list(self.held):
+            self.post_key(action, False)
+        if len(self.engine.input_racing.held_actions()) > 0:
+            print(f"  [{self.name}] WARNING: still held: {self.engine.input_racing.held_actions()}")
+
+        if self.failed:
+            code = 1
+        return code
+
+
+def save_outputs(runner, out_dir: Path, keep_frames: bool, capture_tools) -> list:
+    """
+        Contact sheets (full frames and zoomed crops apart), state lines, optional frames.
+    """
+    written = []
+    groups = (
+        ("sheet", [(label, frame) for label, frame, zoomed in runner.frames if not zoomed]),
+        ("zoom", [(label, frame) for label, frame, zoomed in runner.frames if zoomed]),
+    )
+
+    for kind, frames in groups:
+        if len(frames) == 0:
+            continue
+        sheets = []
+        for start in range(0, len(frames), MAX_CAPTURES_PER_SHEET):
+            sheets.extend(capture_tools.contact_sheets(frames[start:start + MAX_CAPTURES_PER_SHEET]))
+        for index, sheet in enumerate(sheets, start=1):
+            path = capture_tools.save_surface(sheet, out_dir, f"{runner.name}_{kind}_{index}.png")
+            if path is not None:
+                written.append(Path(path))
+                print(f"  [{runner.name}] {Path(path).name} {sheet.get_width()}x{sheet.get_height()}")
+
+    (out_dir / f"{runner.name}_state.txt").write_text("\n".join(runner.state_lines) + "\n")
+
+    if keep_frames:
+        frames_dir = out_dir / "frames" / runner.name
+        for index, (label, frame, _) in enumerate(runner.frames, start=1):
+            capture_tools.save_surface(frame, frames_dir, f"{index:02d}_{label}.png")
+
+    return written
+
+
+def compare_baseline(runner, written, out_dir: Path, baseline: Path, pygame, capture_tools):
+    frames_dir = out_dir / "frames" / runner.name
+    base_frames_dir = baseline / "frames" / runner.name
+
+    if frames_dir.is_dir() and base_frames_dir.is_dir():
+        for path in sorted(frames_dir.glob("*.png")):
+            base_path = base_frames_dir / path.name
+            if not base_path.is_file():
+                print(f"  [{runner.name}] baseline {path.name}: new")
+                continue
+            ratio = capture_tools.diff_ratio(pygame.image.load(str(path)), pygame.image.load(str(base_path)))
+            print(f"  [{runner.name}] baseline {path.name}: {ratio * 100:.2f}% changed")
+        return
+
+    for path in written:
+        base_path = baseline / path.name
+        if not base_path.is_file():
+            print(f"  [{runner.name}] baseline {path.name}: new")
+            continue
+        ratio = capture_tools.diff_ratio(pygame.image.load(str(path)), pygame.image.load(str(base_path)))
+        print(f"  [{runner.name}] baseline {path.name}: {ratio * 100:.2f}% changed")
+
+
+def main():
+    args = parse_args()
+
+    out_dir = Path(args.out).resolve()
+    if is_inside_repo(out_dir):
+        print(f"ERROR: --out must be outside the repository: {out_dir}")
+        return 2
+
+    scripts = collect_scripts(args)
+    if len(scripts) == 0:
+        print("ERROR: no script given (files, a folder or --inline)")
+        return 2
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    setup_environment(out_dir, args.verbose)
+    env, RetroGearEngine = boot()
+
+    import pygame
+    from src.retrogear.racing.settings_racing import SettingsRacing
+    from src.retrogear.utils.capture_tools import CaptureTools
+
+    actions = list(SettingsRacing.KEY_ACTIONS.keys()) + list(DEBUG_ACTIONS)
+    exit_code = 0
+
+    for name, text in scripts:
+        print(f"== {name}")
+        engine = RetroGearEngine(env.CAPTION, env.SCREEN_WIDTH, env.SCREEN_HEIGHT, env.FPS)
+        variables = engine.debug_state().keys()
+
+        try:
+            commands = parse_script(text, actions, variables, RetroGearEngine.DEBUG_SET_KEYS)
+        except ScriptError as error:
+            print(f"  [{name}] SCRIPT ERROR: {error}")
+            exit_code = max(exit_code, 2)
+            continue
+
+        runner = ScriptRunner(name, engine, pygame, SettingsRacing, CaptureTools)
+        code = runner.run(commands)
+        written = save_outputs(runner, out_dir, args.keep_frames, CaptureTools)
+
+        if args.baseline:
+            compare_baseline(runner, written, out_dir, Path(args.baseline).resolve(), pygame, CaptureTools)
+
+        print(f"  [{name}] final: {runner.state_text()}")
+        print(f"  [{name}] {'OK' if code == 0 else 'FAILED'} ({runner.steps} steps, {runner.steps / FPS:.2f}s simulated)")
+        exit_code = max(exit_code, code)
+
+    return exit_code
+
+
+if __name__ == "__main__":
+    sys.exit(main())

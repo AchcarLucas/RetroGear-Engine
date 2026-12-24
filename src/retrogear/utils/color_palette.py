@@ -16,3 +16,16 @@ class ColorPalette():
 
     LANE_BORDER_A = (210, 210, 210)
     LANE_BORDER_B = (210, 0, 0)
+
+    BLACK = (0, 0, 0)
+
+    # window bars around the upscaled canvas
+    WINDOW_BARS = (0, 0, 0)
+
+    # hud
+    HUD_SHADOW = (0, 0, 0)
+    HUD_PANEL = (16, 16, 24)
+    HUD_PANEL_BORDER = (255, 255, 255)
+    HUD_PLAYER_DOT = (255, 64, 64)
+    HUD_REC = (255, 64, 64)
+    HUD_WARNING = (255, 236, 39)

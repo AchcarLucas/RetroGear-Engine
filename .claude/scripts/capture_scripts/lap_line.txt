@@ -1,0 +1,14 @@
+# a lap counts once per crossing of the gantry line; the start crossing does not count
+wait_until state==1 timeout=5
+hold accelerate
+wait_until z<100 timeout=5
+expect lap==1
+set z=3150
+wait_until lap==2 timeout=10
+expect lap_time<1
+capture lap_2
+set z=3150
+wait_until lap==3 timeout=10
+wait 0.1
+capture lap_3_last
+expect state==1

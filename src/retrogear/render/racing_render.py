@@ -1,5 +1,4 @@
 import pygame
-import math
 
 from src.retrogear.interface.engine_interface import IEngine
 
@@ -7,6 +6,9 @@ from src.retrogear.racing.track_racing import TrackRacing
 from src.retrogear.racing.segment_racing import SubSegmentRacing, SegmentColorsRacing, SegmentObjectsRacing
 from src.retrogear.racing.settings_racing import SettingsRacing
 from src.retrogear.racing.road_racing import RoadRacing, ColorsRacing, ObjectsRacing
+from src.retrogear.racing.prop_racing import PropRacing
+
+from src.retrogear.render.backdrop_render import BackdropRender
 
 from src.retrogear.utils.color_palette import ColorPalette
 from src.retrogear.utils.math_tools import MathTools
@@ -21,22 +23,31 @@ env = locator.get_locator('env')
 # getting logging manager
 logging = locator.get_locator('logging')
 
+# getting asset manager
+assets = locator.get_locator('assets')
+
 class RacingRender(IEngine):
     def __init__(self, racing_track: TrackRacing=None):
         self.racing_track = racing_track
 
-        self.center_screen_x: int = env.SCREEN_WIDTH // 2
-        self.center_screen_y: int = env.SCREEN_HEIGHT // 2
+        # internal canvas size (pixel art resolution)
+        self.view_width: int = env.RENDER_WIDTH
+        self.view_height: int = env.RENDER_HEIGHT
+
+        self.center_screen_x: int = self.view_width // 2
+        self.center_screen_y: int = self.view_height // 2
 
         self.depth: float = SettingsRacing.MAX_VISIBLE_SLICE_Z * SettingsRacing.DEPTH_FACTOR
 
-        self.dt_accumulator: float = 0.0
-
-        self.laps: int = 0
+        # camera, set from outside (it follows the player)
         self.camera_z: float = 0.0
         self.camera_offset: float = 0.0
 
-        self.speed = SettingsRacing.SPEED_TEST
+        # projected slices of the last render, and the hill clip line for each slice
+        self.p_road = []
+        self.clip_y = []
+
+        self.backdrop_render = BackdropRender(racing_track.backdrop if racing_track is not None else None)
 
     def set_racing_track(self,
                          racing_track: TrackRacing
@@ -45,6 +56,14 @@ class RacingRender(IEngine):
             Set the racing track to be rendered.
         """
         self.racing_track = racing_track
+        self.backdrop_render.backdrop = racing_track.backdrop
+
+    def follow(self, camera_z: float, camera_offset: float):
+        """
+            Place the camera (distance along the track, lateral offset in world units).
+        """
+        self.camera_z = camera_z
+        self.camera_offset = camera_offset
 
     def perspective(self, distance: float):
         return self.depth / (distance + 0.1)
@@ -62,7 +81,7 @@ class RacingRender(IEngine):
         relative_z = self.center_screen_y - elevator_accumulator + (SettingsRacing.CAMERA_HEIGHT * perspective)
         relative_x = self.center_screen_x + (curve_accumulator + x_offset) * perspective
 
-        road_width = env.SCREEN_WIDTH * (width_factor * perspective) * SettingsRacing.ROAD_WIDTH_PERSPECTIVE
+        road_width = self.view_width * (width_factor * perspective) * SettingsRacing.ROAD_WIDTH_PERSPECTIVE
         left_road = int(relative_x - road_width)
         right_road = int(relative_x + road_width)
 
@@ -124,7 +143,7 @@ class RacingRender(IEngine):
 
             # ignore everything outside the screen.
             if  relative_current <= 0.0 or \
-                relative_current >= env.SCREEN_HEIGHT * 1.2:
+                relative_current >= self.view_height * 1.2:
                 continue
 
             # lerp road with current road and next road
@@ -169,25 +188,22 @@ class RacingRender(IEngine):
 
     def update(self, delta_time: float):
         """
-            Update the renderer state.
+            Update the renderer state (the camera is set by follow()).
         """
-        previous_camera_z = self.camera_z
+        pass
 
-        self.dt_accumulator += delta_time
-
-        self.camera_z += (delta_time * self.speed)
-        self.camera_z %= self.racing_track.get_max_distance()
-
-        self.camera_offset = 300.0 * math.sin(self.dt_accumulator)
-
-        # a reset occurred, reset the accumulators and the camera distance to remove any residue.
-        if previous_camera_z > self.camera_z:
-            self.laps += 1
-            self.camera_z = 0.0
+    def build_clip(self, p_road):
+        """
+            clip_y[k]: highest screen row of the road nearer than slice k (hill clipping for props).
+        """
+        clip_y = [float(self.view_height)]
+        for road, _ in p_road:
+            clip_y.append(min(clip_y[-1], road.relative_z))
+        return clip_y
 
     def render(self, screen):
         """
-            Render the racing method.
+            Render sky, backdrop, road and the props farther than the car.
         """
         if self.racing_track is None:
             return
@@ -195,8 +211,18 @@ class RacingRender(IEngine):
         p_road = self.project_road()
         r_road = self.lerp_road(p_road)
 
-        # draw sky        
+        self.p_road = p_road
+        self.clip_y = self.build_clip(p_road)
+
+        # draw sky
         screen.fill(ColorPalette.SKY)
+
+        # draw backdrop, flush on the farthest road row
+        if len(r_road) > 0:
+            self.backdrop_render.horizon_y = min(road.relative_z for road, _ in r_road)
+        else:
+            self.backdrop_render.horizon_y = self.center_screen_y
+        self.backdrop_render.render(screen)
 
         # draw road line
         for road, segment in reversed(r_road):
@@ -220,6 +246,134 @@ class RacingRender(IEngine):
                 colors=segment.racing_colors,
                 objects=segment.racing_objects
             )
+
+        self.render_props(screen, near=False)
+
+    def render_near_props(self, screen):
+        """
+            Props nearer than the car, drawn after it.
+        """
+        if self.racing_track is None or len(self.p_road) == 0:
+            return
+        self.render_props(screen, near=True)
+
+    def render_props(self, screen, near: bool):
+        """
+            Props from far to near. A prop on world index j sits between slices k and k-1
+            (k = j - floor(camera_z)), interpolated by the camera's fractional distance.
+        """
+        base_z = MathTools.floor(self.camera_z)
+        fraction = self.camera_z - base_z
+
+        for slice_z in range(len(self.p_road) - 1, 0, -1):
+            depth = slice_z - fraction
+            if (depth <= SettingsRacing.CAR_Z_OFFSET) != near:
+                continue
+
+            props = self.racing_track.get_props_at(base_z + slice_z)
+            if len(props) == 0:
+                continue
+
+            road_far = self.p_road[slice_z][0]
+            road_near = self.p_road[slice_z - 1][0]
+
+            base_y = MathTools.lerp(road_far.relative_z, road_near.relative_z, fraction)
+            center_x = MathTools.lerp(road_far.center_road, road_near.center_road, fraction)
+            half_width = MathTools.lerp(road_far.road_width, road_near.road_width, fraction) / 2
+            perspective = MathTools.lerp(self.perspective(slice_z), self.perspective(slice_z - 1), fraction)
+            clip_y = self.clip_y[slice_z]
+
+            for prop in props:
+                if prop.kind == PropRacing.KIND_GANTRY:
+                    self.render_gantry(
+                        screen=screen,
+                        prop=prop,
+                        center_x=center_x,
+                        base_y=base_y,
+                        half_width=half_width,
+                        clip_y=clip_y
+                    )
+                else:
+                    self.render_prop(
+                        screen=screen,
+                        prop=prop,
+                        center_x=center_x,
+                        base_y=base_y,
+                        half_width=half_width,
+                        perspective=perspective,
+                        clip_y=clip_y
+                    )
+
+    def render_prop(self,
+                    screen,
+                    prop: PropRacing,
+                    center_x: float,
+                    base_y: float,
+                    half_width: float,
+                    perspective: float,
+                    clip_y: float
+        ):
+        """
+            One sprite, bottom-center anchored on the road row, scaled by perspective.
+        """
+        image = assets.get(prop.sprite)
+        bounds = assets.get_bounds(prop.sprite)
+
+        scale = perspective * SettingsRacing.PROP_WORLD_SCALE * prop.scale
+        width = int(round(image.get_width() * scale))
+        height = int(round(image.get_height() * scale))
+        if width < 1 or height < 1 or height > SettingsRacing.MAX_PROP_HEIGHT:
+            return
+
+        x = center_x + prop.x * half_width
+        left = int(x - width / 2)
+        top = int(round(base_y - bounds.bottom * scale))
+
+        surface = assets.get_scaled(prop.sprite, width, height, flip=prop.flip)
+        self.blit_clipped(screen, surface, left, top, clip_y)
+
+    def render_gantry(self,
+                      screen,
+                      prop: PropRacing,
+                      center_x: float,
+                      base_y: float,
+                      half_width: float,
+                      clip_y: float
+        ):
+        """
+            Start/finish gantry: the left half sprite plus its mirror, spanning the road.
+        """
+        image = assets.get(prop.sprite)
+        bounds = assets.get_bounds(prop.sprite)
+
+        scale = half_width * SettingsRacing.GANTRY_SPAN / image.get_width()
+        width = int(round(image.get_width() * scale))
+        height = int(round(image.get_height() * scale))
+        if width < 1 or height < 1 or height > SettingsRacing.MAX_PROP_HEIGHT:
+            return
+
+        top = int(round(base_y - bounds.bottom * scale))
+        center = int(center_x)
+
+        left_half = assets.get_scaled(prop.sprite, width, height)
+        right_half = assets.get_scaled(prop.sprite, width, height, flip=True)
+
+        self.blit_clipped(screen, left_half, center - width, top, clip_y)
+        self.blit_clipped(screen, right_half, center, top, clip_y)
+
+    def blit_clipped(self, screen, surface, left: int, top: int, clip_y: float):
+        """
+            Blit only the rows above clip_y (a nearer hill hides the rest).
+        """
+        width = surface.get_width()
+        if left >= self.view_width or left + width <= 0:
+            return
+
+        visible_height = min(surface.get_height(), int(clip_y) - top)
+        if visible_height <= 0:
+            return
+
+        screen.blit(surface, (left, top), area=pygame.Rect(0, 0, width, visible_height))
 
     def render_road(self,
                     screen,
@@ -257,7 +411,7 @@ class RacingRender(IEngine):
             screen, 
             slope_color,
             (road.right_road, road.relative_z),
-            (env.SCREEN_WIDTH, road.relative_z)
+            (self.view_width, road.relative_z)
         )
        
     def render_stribe_track_line(self,

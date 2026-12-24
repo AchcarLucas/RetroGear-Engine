@@ -1,0 +1,21 @@
+# overview: start grid, then a few places around the lap
+capture grid
+wait_until state==1 timeout=5
+hold accelerate
+wait 4
+capture launch
+set z=1260
+set speed=50
+wait 1
+capture sharp_curve
+set z=1900
+wait 1
+capture hill
+set z=2470
+set x=0
+wait 0.5
+capture stones
+set z=3230
+set speed=40
+wait 0.2
+capture gantry

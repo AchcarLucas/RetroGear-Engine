@@ -68,6 +68,30 @@ class MathTools():
         return -(-x // 1)
     
     @staticmethod
+    def clamp_range(value: float, min_value: float, max_value: float) -> float:
+        """
+            Clamp a value to [min_value, max_value].
+        """
+        return max(min_value, min(value, max_value))
+
+    @staticmethod
+    def approach(value: float, target: float, step: float) -> float:
+        """
+            Move a value toward a target by at most 'step'.
+        """
+        if value < target:
+            return min(value + step, target)
+        return max(value - step, target)
+
+    @staticmethod
+    def sign(value: float) -> int:
+        if value > 0:
+            return 1
+        if value < 0:
+            return -1
+        return 0
+
+    @staticmethod
     def avarage_tuple(t_a: tuple, t_b: tuple):
         return tuple((a + b) * 0.5 for a, b in zip(t_a, t_b))
     

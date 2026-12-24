@@ -1,0 +1,19 @@
+# off the road: speed capped at 40%, dust, bumpy car; back on the road it recovers
+wait_until state==1 timeout=5
+hold accelerate
+set z=3000
+set speed=55
+hold left
+wait_until offroad==1 timeout=5
+release left
+wait 2
+capture offroad
+capture offroad_car crop=80,160,96,64 zoom=4
+expect speed<=24.5
+hold right
+wait_until offroad==0 timeout=5
+release right
+wait 2
+expect speed>25
+capture back_on_road
+expect hits==0

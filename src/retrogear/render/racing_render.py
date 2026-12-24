@@ -35,7 +35,7 @@ class RacingRender(IEngine):
         self.view_height: int = env.RENDER_HEIGHT
 
         self.center_screen_x: int = self.view_width // 2
-        self.center_screen_y: int = self.view_height // 2
+        self.horizon_y: int = SettingsRacing.HORIZON_Y
 
         self.depth: float = SettingsRacing.MAX_VISIBLE_SLICE_Z * SettingsRacing.DEPTH_FACTOR
 
@@ -78,7 +78,7 @@ class RacingRender(IEngine):
         ) -> RoadRacing:
         perspective = self.perspective(slice_z)
 
-        relative_z = self.center_screen_y - elevator_accumulator + (SettingsRacing.CAMERA_HEIGHT * perspective)
+        relative_z = self.horizon_y - elevator_accumulator + (SettingsRacing.CAMERA_HEIGHT * perspective)
         relative_x = self.center_screen_x + (curve_accumulator + x_offset) * perspective
 
         road_width = self.view_width * (width_factor * perspective) * SettingsRacing.ROAD_WIDTH_PERSPECTIVE
@@ -221,7 +221,7 @@ class RacingRender(IEngine):
         if len(r_road) > 0:
             self.backdrop_render.horizon_y = min(road.relative_z for road, _ in r_road)
         else:
-            self.backdrop_render.horizon_y = self.center_screen_y
+            self.backdrop_render.horizon_y = self.horizon_y
         self.backdrop_render.render(screen)
 
         # draw road line

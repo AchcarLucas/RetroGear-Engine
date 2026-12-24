@@ -23,7 +23,7 @@ class BackdropRender(IEngine):
     def __init__(self, backdrop: str = None):
         self.backdrop = backdrop
         self.offset: float = 0.0
-        self.horizon_y: float = env.RENDER_HEIGHT / 2
+        self.horizon_y: float = SettingsRacing.HORIZON_Y
 
     def scroll(self, curve: float, distance: float):
         """

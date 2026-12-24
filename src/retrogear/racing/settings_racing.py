@@ -15,7 +15,10 @@ class SettingsRacing():
 
     DISTANCE_PER_LENGTH = 10
 
-    CAMERA_HEIGHT = 150.0
+    CAMERA_HEIGHT = 105.0
+
+    # screen row of the horizon on a flat road
+    HORIZON_Y = env.RENDER_HEIGHT * 4 // 7
 
     ROAD_WIDTH_PERSPECTIVE = 0.42
 
@@ -24,7 +27,7 @@ class SettingsRacing():
     LANE_BORDER_STRIBE_FACTOR = 2.0
     LANE_BORDER_WIDTH_FACTOR = 0.04
 
-    LANE_TRACK_STRIBE_FACTOR = 3.0
+    LANE_TRACK_STRIBE_FACTOR = 6.0
     LANE_TRACK_WIDTH_FACTOR = 0.03
 
     # -------------------------
@@ -47,7 +50,7 @@ class SettingsRacing():
     CAR_BOTTOM_MARGIN = 4
 
     # perspective of the road row under the car
-    CAR_PERSPECTIVE = (env.RENDER_HEIGHT - CAR_BOTTOM_MARGIN - env.RENDER_HEIGHT // 2) / CAMERA_HEIGHT
+    CAR_PERSPECTIVE = (env.RENDER_HEIGHT - CAR_BOTTOM_MARGIN - HORIZON_Y) / CAMERA_HEIGHT
     # distance (in slices) between the camera and the car
     CAR_Z_OFFSET = (MAX_VISIBLE_SLICE_Z * DEPTH_FACTOR) / CAR_PERSPECTIVE - 0.1
 

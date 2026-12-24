@@ -19,7 +19,9 @@ Reference files (read them when the task needs them):
 2. **Analyze existing assets before creating new ones.** Run `inspect_sprite.py` on the closest existing siblings and look at their upscaled previews.
 3. **Reuse palettes and proportions** when appropriate. Pick colors from the existing assets first, especially the shared darks and greens. Add a new color only for a new material.
 4. **Do not mix art styles.** Keep flat 2–3 tone shading, clustered highlights, checker dithering for transitions and noise for organic texture. No painterly gradients and no vector look.
-5. **Do not use inconsistent scales.** Use the category canvas (32×32 small prop, 64×128 tall prop, 1024×64 landscape) and the pixel density of the siblings.
+5. **Do not use inconsistent scales.** Keep the pixel density of the siblings.
+   - The canvas does not have to use the fixed category sizes (32×32, 64×128, 1024×64). Fit it to the content.
+   - **Width and height must both be even numbers** (multiples of 2). This is a user rule.
 6. **Keep pixels crisp.** Each art pixel is one hard-edged square. Alpha is **binary (0 or 255)**.
 7. **Never blur or smooth.** No bilinear or bicubic resizing, no `smoothscale`, no soft brushes, no semi-transparent AA against transparency, no JPEG.
 8. **Consider the final in-game use.** Props are scaled down by perspective against the procedural sky, grass and road (`ColorPalette`). Landscapes tile horizontally.
@@ -27,6 +29,7 @@ Reference files (read them when the task needs them):
    - The editable source goes in `assets/raw/<name>.<ext>`: `.pxo` from Pixelorama or `.pvx` from Pivxel. Both formats coexist.
    - The PNG export goes in `assets/<name>.png`, with the same snake_case name as the source.
    - Props are named `<object>_model_<n>` or with a bare name. There is no fixed rule, so ask. Backgrounds are `landscape_<n>`.
+   - An asset with several states of one object is **one sprite sheet** named `<name>_sprite.png`. See "Sprite sheets for multi-state assets" below.
    - Add the asset to the README gallery.
 10. **Validate visually and objectively.** Run `inspect_sprite.py` for the metrics, and view an upscaled preview before you call the asset done. In Pivxel, use `lint` and `preview` too.
 
@@ -38,7 +41,7 @@ Never overwrite or modify an existing asset (`assets/*.png`, `assets/raw/*.pxo`,
 - Read `references/project-art-style.md`.
 - Pick the 1–3 existing assets that are closest to the request (same category or material). Inspect them and preview them:
   ```
-  python3 .claude/skills/pixel-art/scripts/inspect_sprite.py assets/tree_model_1.png assets/cactu.png --preview <scratchpad>/ref
+  python3 .claude/skills/pixel-art/scripts/inspect_sprite.py assets/tree_model_1.png assets/cactus.png --preview <scratchpad>/ref
   ```
   Then view the preview PNGs with the Read tool.
 
@@ -122,5 +125,28 @@ python3 .claude/skills/pixel-art/scripts/inspect_sprite.py <landscape.png> --bac
   - the asset to the README gallery section.
 - Commit only if asked. Commit messages use the project style: ` - <short Portuguese subject>`, for example ` - criado pixel art da ponte`.
 
+## Sprite sheets for multi-state assets
+When one object has several states that the code picks by index, deliver **one PNG containing all of them** (a sprite sheet). The code splits it into frames. This is a user rule. Typical cases:
+- gauges and meters with fill levels (`tacho_sprite`: 0–12 segments lit; `fuel_gauge_sprite`: 0–10);
+- any state that cannot be made by clipping an "off" and an "on" image with a rectangle, such as segments on an arc;
+- animation frames of one object.
+
+Make every intermediate state when a single "on/off" pair is not enough. Do not leave the in-between states to code.
+
+Layout and naming:
+- Name it `<name>_sprite.png`, with the source `assets/raw/<name>_sprite.pvx`.
+- Use **one horizontal row**. Every frame has the same size, and that size is even.
+- Frame `k` is state `k`, ordered from empty or zero to full or max: frame 0 is "all off", and the last frame is "all on".
+- When telling the user about the sheet, state the frame size, the frame count and what frame `k` means. The code needs them.
+
+Producing it:
+- Build intermediate frames from the approved end states, for example the `_off` and `_on` images, so every frame shares the same pixels. A throwaway pygame script in the scratchpad can compose them by segment index.
+- Verify that frame 0 equals the off state and that the last frame equals the on state, then run `inspect_sprite.py`.
+- **Pivxel limit:** a Pivxel sprite can be at most 512×512, so a wider sheet cannot be opened with `load_project`. Store the `.pvx` as animation frames instead:
+  1. `import_sprite_sheet` with `frame_width` and `frame_height`, `json: "none"` and `skip_empty: false`;
+  2. `save_project` to `assets/raw/<name>_sprite.pvx`;
+  3. `export_sprite_sheet` to the scratchpad with `columns` equal to the frame count, and check that it is pixel-identical to the PNG.
+- Never call `save_project` after a failed `load_project` or import. It saves whatever document was open before.
+
 ## Animations
-There are no animations in the project yet. Read `references/animation-guide.md`, and **confirm the fps, sheet layout and naming with the user** before you make the first animated asset. Pivxel supports frames, tags, per-frame durations, onion-skin `preview`, `export_sprite_sheet` (with optional JSON) and `export_gif`.
+Animated objects use the sprite-sheet layout above. Read `references/animation-guide.md`, and **confirm the fps with the user** before you make the first animated asset. Pivxel supports frames, tags, per-frame durations, onion-skin `preview`, `export_sprite_sheet` (with optional JSON) and `export_gif`.

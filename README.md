@@ -17,6 +17,34 @@ This project includes the following pixel art assets:
 ![Tree Model 1 Pixel Art](assets/tree_model_1.png)
 ![Glass Model 1 Pixel Art](assets/glass_model_1.png)
 ![Cactu Pixel Art](assets/cactu.png)
+![Car Straight Pixel Art](assets/car_straight.png)
+![Car Brake Lights Pixel Art](assets/car_brake_lights.png)
+
+#### Effects Pixel Art Gallery
+
+![Nitro Flame 1 Pixel Art](assets/nitro_flame_1.png)
+![Nitro Flame 2 Pixel Art](assets/nitro_flame_2.png)
+![Nitro Flame 3 Pixel Art](assets/nitro_flame_3.png)
+![Spark 1 Pixel Art](assets/spark_1.png)
+![Spark 2 Pixel Art](assets/spark_2.png)
+![Spark 3 Pixel Art](assets/spark_3.png)
+![Tire Smoke 1 Pixel Art](assets/tire_smoke_1.png)
+![Tire Smoke 2 Pixel Art](assets/tire_smoke_2.png)
+![Tire Smoke 3 Pixel Art](assets/tire_smoke_3.png)
+
+#### HUD Pixel Art Gallery
+
+![Font Main Pixel Art](assets/font_main.png)
+![Font Speed Pixel Art](assets/font_speed.png)
+![Tacho Off Pixel Art](assets/tacho_off.png)
+![Tacho On Pixel Art](assets/tacho_on.png)
+![Fuel Gauge Off Pixel Art](assets/fuel_gauge_off.png)
+![Fuel Gauge On Pixel Art](assets/fuel_gauge_on.png)
+![Nitro Icon Pixel Art](assets/nitro_icon.png)
+![Fuel Warning Pixel Art](assets/fuel_warning.png)
+![Minimap Frame Pixel Art](assets/minimap_frame.png)
+![Turn Arrow Pixel Art](assets/turn_arrow.png)
+![Speech Bubble Pixel Art](assets/speech_bubble.png)
 
 #### Landscape Pixel Art Gallery
 

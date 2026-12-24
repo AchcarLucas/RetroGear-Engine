@@ -168,10 +168,10 @@ assets/  assets/raw/  preview/    PNG exports, editable sources (.pxo / .pvx), R
   - Dark outline on hard props, none or selective on organic props.
   - Existing canvases: 32×32 (small ground props), 64×128 (tall props), 1024×64 for landscapes (which are mirror-tiled), and 36×42 for `sign.png`.
   - New canvases can take any size that fits the content, but **width and height must be even (multiples of 2)**.
-- **Naming:** snake_case. Some props use `<object>_model_<n>` (`tree_model_1`, `glass_model_1`), others a bare name (`sign`, `stone`, `cactu`), and landscapes use `landscape_<n>`. There is no fixed rule, so ask which form to use when it is unclear.
+- **Naming:** snake_case. Some props use `<object>_model_<n>` (`tree_model_1`, `grass_model_1`), others a bare name (`sign`, `stone`, `cactus`), and landscapes use `landscape_<n>`. There is no fixed rule, so ask which form to use when it is unclear.
 - Each `assets/<name>.png` has a matching source with the same name in `assets/raw/`:
   - `<name>.pxo` from Pixelorama, or `<name>.pvx` from Pivxel. Both formats coexist.
-  - Exception: `glass_model_1.png`, whose source is `grass_model_1.pxo` (a known mismatch; do not rename it).
+  - Assets with several states of one object (gauge levels, animation frames) are one horizontal sprite sheet named `<name>_sprite.png` (`tacho_sprite`, `fuel_gauge_sprite`), split in code. See the `pixel-art` skill.
 - List new assets in the README galleries.
 - If the `pivxel` MCP tools are missing from the session, ask the user to open the Pivxel app and enable the server in `/mcp`. Do not silently switch to another method.
 - **Never modify or overwrite existing assets** unless explicitly asked.

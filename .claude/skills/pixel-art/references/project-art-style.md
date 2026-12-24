@@ -25,10 +25,10 @@ Everything here was **measured** from the tracked files in `assets/` (PNG export
 | Asset (PNG) | Source (.pxo) | Canvas | Bounding box (x0,y0)-(x1,y1) | Bottom padding | Colors |
 |---|---|---|---|---|---|
 | `stone.png` | `stone.pxo` | 32×32 | (1,6)-(30,24) | 7 | 3 |
-| `glass_model_1.png` | `grass_model_1.pxo` | 32×32 | (1,5)-(30,31) | 0 | 6 |
+| `grass_model_1.png` | `grass_model_1.pxo` | 32×32 | (1,5)-(30,31) | 0 | 6 |
 | `sign.png` | `sign.pxo` | 36×42 | (1,1)-(34,39) | 2 | 8 |
 | `tree_model_1.png` | `tree_model_1.pxo` | 64×128 | (5,4)-(58,125) | 2 | 4 |
-| `cactu.png` | `cactu.pxo` | 64×128 | (1,19)-(54,115) | 12 | 5 |
+| `cactus.png` | `cactus.pxo` | 64×128 | (1,19)-(54,115) | 12 | 5 |
 | `landscape_1.png` | `landscape_1.pxo` | 1024×64 | (0,9)-(1023,63) | 0 | 21 |
 | `landscape_2.png` | `landscape_2.pxo` | 1024×64 | (0,6)-(1023,63) | 0 | 10 |
 
@@ -52,7 +52,7 @@ Observations:
 
 Where the colors come from:
 - **Mostly picked freely.** There is no single project palette.
-- Some colors come from Pixelorama's default palette (by Erevoid): `#16a662`, `#5ae645` (grass) and `#997063` (trunk). `#3c3c3c` was added as a custom swatch to that palette in `cactu.pxo`.
+- Some colors come from Pixelorama's default palette (by Erevoid): `#16a662`, `#5ae645` (grass) and `#997063` (trunk). `#3c3c3c` was added as a custom swatch to that palette in `cactus.pxo`.
 - `sign.pxo` uses the DawnBringer 32 palette: the red `#ac3131`, plus black and white.
 - `landscape_2.pxo` has no palette, and neither landscape uses any palette color.
 - Colors shared between assets: `#0b6239` (grass and cactus), `#444444` (sign and cactus) and `#000000` (sign and stone).
@@ -116,14 +116,13 @@ The road is rendered procedurally, not from sprites. Sprites must read well agai
 
 - `snake_case`, English nouns: `stone`, `sign`, `tree_model_1`, `landscape_2`.
 - Backgrounds use `landscape_<n>`.
-- Every PNG in `assets/` has a source with the same name in `assets/raw/`: today always a `.pxo`, and a `.pvx` for assets made in Pivxel. The exception is `glass_model_1.png`, whose source is `grass_model_1.pxo` (see below).
-- Some props use `<object>_model_<n>` (`tree_model_1`, `glass_model_1`), others a bare name (`sign`, `stone`, `cactu`). The two forms were used interchangeably (`cactu` came after `tree_model_1`), so there is no fixed rule.
+- Multi-state assets are one sprite sheet named `<name>_sprite` (`tacho_sprite`, `fuel_gauge_sprite`). See "Sprite sheets for multi-state assets" in `SKILL.md`.
+- Every PNG in `assets/` has a source with the same name in `assets/raw/`: a `.pxo` for assets made in Pixelorama, and a `.pvx` for assets made in Pivxel.
+- Some props use `<object>_model_<n>` (`tree_model_1`, `grass_model_1`), others a bare name (`sign`, `stone`, `cactus`). The two forms were used interchangeably (`cactus` came after `tree_model_1`), so there is no fixed rule.
 - New assets must also be added to the README galleries. The README lists every asset in "Objects Pixel Art Gallery" or "Landscape Pixel Art Gallery".
 
 Known inconsistencies (leave them alone unless the user asks):
-- `grass_model_1.pxo` exports as `glass_model_1.png`, because the export name stored in the `.pxo` is wrong.
-- `cactu` (not `cactus`).
-- The export paths stored in the `.pxo` files differ (some say `untitled`, and `sign.pxo` says `board` to the Desktop). Always check the export name and folder before exporting.
+- The export settings stored in some `.pxo` files are wrong: `stone.pxo` and `landscape_2.pxo` say `untitled` to `assets/raw`, and `sign.pxo` says `board` to the Desktop. Always check the export name and folder before exporting.
 
 ## Open questions (not determinable from the files)
 

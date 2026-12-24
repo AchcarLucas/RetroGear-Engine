@@ -1,0 +1,64 @@
+## Changelog
+
+### 2026-12-24
+
+- .claude/plan.md
+  Initial plan with the requirements for the analysis and the Claude Code setup.
+
+- CLAUDE.md (repo root)
+  Permanent project instructions:
+  * description, stack and commands (only those that exist in the README);
+  * architecture, startup flow and the import-order rule
+    (env/logging are registered in the LocatorManager before the engine is imported);
+  * observed code conventions and implementation rules;
+  * list of existing quirks that must not be "fixed" unless requested;
+  * asset rules and a summary of the visual identity.
+
+- .claude/skills/pixel-art/SKILL.md
+  Pixel Art skill: 10 fundamental rules and the workflow
+  study -> plan -> produce -> post-process -> validate -> deliver.
+  Production paths: Pixelorama (manual) and image-generation MCP
+  (with mandatory post-processing).
+
+- .claude/skills/pixel-art/references/project-art-style.md
+  Visual identity measured from the real assets: sizes, hex palettes,
+  outlines, dithering, mirrored landscapes, ColorPalette colors and
+  naming conventions, including known inconsistencies.
+
+- .claude/skills/pixel-art/references/pixel-art-fundamentals.md
+  Pixel art fundamentals and guidance per asset type.
+
+- .claude/skills/pixel-art/references/animation-guide.md
+  Sprite sheets, frame-by-frame, idle/walk/run/attack/jump/death, effects,
+  timing and spacing. Marked as generic (the project has no animations yet).
+
+- .claude/skills/pixel-art/scripts/inspect_sprite.py
+  Read-only validator (uses pygame, already in requirements): dimensions,
+  bounding box, colors, binary alpha, colors outside a reference palette,
+  landscape mirroring, checker-dither count and nearest-neighbor upscaled
+  preview. Refuses to write previews inside assets/.
+
+- CLAUDE.md: "Reference game: Top Gear (SNES, 1992)" section
+  Camera, rendering, HUD, race rules, comparison with the current state of
+  the engine, and originality limits (reference for mechanics only, no
+  copied content).
+
+- .mcp.json
+  "pivxel" MCP server (http://127.0.0.1:3847/mcp, v1.1.1), a pixel art editor
+  that can be driven through tools.
+
+- Pivxel support in the existing docs (CLAUDE.md, SKILL.md, project-art-style.md,
+  animation-guide.md)
+  Pivxel became the preferred production path in the skill, with the tool
+  workflow, the tools to use with care, and the animation steps.
+  Editable sources in assets/raw/ can be .pxo (Pixelorama) or .pvx (Pivxel);
+  both coexist. The exported PNG goes in assets/ with the same name.
+  Pivxel cannot open .pxo files; variants of existing assets start from the
+  exported PNG.
+
+- assets/cone.png and assets/raw/cone.pvx
+  32x32 traffic cone created through the Pivxel MCP as a test of the workflow.
+  Palette reused from the sign, 1px black outline. First asset with a .pvx source.
+
+- changelog.txt
+  This file.

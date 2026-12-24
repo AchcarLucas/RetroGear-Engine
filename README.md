@@ -19,6 +19,9 @@ This project includes the following pixel art assets:
 ![Cactus Pixel Art](assets/cactus.png)
 ![Car Straight Pixel Art](assets/car_straight.png)
 ![Car Brake Lights Pixel Art](assets/car_brake_lights.png)
+![Car Shadow Pixel Art](assets/car_shadow.png)
+![Sign Warning Pixel Art](assets/sign_warning.png)
+![Gantry Start Pixel Art](assets/gantry_start.png)
 
 #### Effects Pixel Art Gallery
 

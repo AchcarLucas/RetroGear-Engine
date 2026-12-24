@@ -2,9 +2,9 @@
     Read-only pixel art inspector for RetroGear-Engine assets.
 
     Usage (from the repo root, with the project venv or system python + pygame):
-        python3 .claude/skills/pixel-art/scripts/inspect_sprite.py assets/stone.png
-        python3 .claude/skills/pixel-art/scripts/inspect_sprite.py new.png --palette assets/*.png
-        python3 .claude/skills/pixel-art/scripts/inspect_sprite.py assets/landscape_1.png --background
+        python3 .claude/skills/pixel-art/scripts/inspect_sprite.py assets/props/stone.png
+        python3 .claude/skills/pixel-art/scripts/inspect_sprite.py new.png --palette assets/props/*.png
+        python3 .claude/skills/pixel-art/scripts/inspect_sprite.py assets/landscapes/landscape_1.png --background
         python3 .claude/skills/pixel-art/scripts/inspect_sprite.py new.png --preview /tmp/preview
 
     It never modifies the inspected files. --preview writes nearest-neighbor

@@ -1,4 +1,5 @@
 from src.retrogear.utils.math_tools import MathTools
+from src.retrogear.utils.color_palette import ColorPalette
 
 from typing import List
 
@@ -31,9 +32,21 @@ class TrackRacing():
         # horizon backdrop asset name (None = sky only)
         self.backdrop = None
 
+        # from the track file: display name, laps per race and sky color
+        self.name = 'untitled'
+        self.laps = SettingsRacing.RACE_LAPS
+        self.sky = ColorPalette.SKY
+
+    @staticmethod
+    def segment_slices(segment_racing: SegmentRacing) -> int:
+        """
+            Number of subsegments (slices) a node segment spans.
+        """
+        return round(segment_racing.racing_length * SettingsRacing.DISTANCE_PER_LENGTH)
+
     def append(self, segment_racing: SegmentRacing):
         self.segments_racing.append(segment_racing)
-        for _ in range(segment_racing.racing_length * SettingsRacing.DISTANCE_PER_LENGTH):
+        for _ in range(TrackRacing.segment_slices(segment_racing)):
             self.subsegments_racing.append(SubSegmentRacing.from_parent(segment_racing))
 
     def append_prop(self, prop_racing: PropRacing):

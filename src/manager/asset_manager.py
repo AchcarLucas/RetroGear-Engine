@@ -15,8 +15,13 @@ class AssetManager(metaclass=SingletonMeta):
     """
         Loads PNGs from 'assets/' lazily (after the display mode is set) and caches
         the images, sprite sheet frames and nearest-neighbor scaled copies.
+        Assets live in category folders ('assets/props/cone.png') and are found by
+        name alone, so the code and the track files never hold a folder.
     """
     ASSETS_DIR = Path(__file__).resolve().parents[2] / "assets"
+
+    # editable sources (.pxo / .pvx) and their folders are not game images
+    SOURCE_DIR_NAME = "raw"
 
     MAX_SCALED_CACHE = 800
 
@@ -25,12 +30,29 @@ class AssetManager(metaclass=SingletonMeta):
         self.frames = {}
         self.scaled = {}
         self.bounds = {}
+        self.index = self.build_index()
+
+    def build_index(self) -> dict:
+        """
+            Asset name -> PNG path, from every folder under 'assets/' except the 'raw' ones.
+        """
+        index = {}
+        for file in sorted(self.ASSETS_DIR.rglob("*.png")):
+            if self.SOURCE_DIR_NAME in file.relative_to(self.ASSETS_DIR).parts:
+                continue
+            if file.stem in index:
+                logging.info(f"asset name used twice, keeping {index[file.stem]}: {file}")
+                continue
+            index[file.stem] = file
+        logging.info(f"asset index: {len(index)} images")
+        return index
 
     def path(self, name: str) -> Path:
-        return self.ASSETS_DIR / f"{name}.png"
+        # unknown names keep the old flat path, so the load error names the missing file
+        return self.index.get(name, self.ASSETS_DIR / f"{name}.png")
 
     def exists(self, name: str) -> bool:
-        return self.path(name).is_file()
+        return name in self.index
 
     def get(self, name: str) -> pygame.Surface:
         """

@@ -110,6 +110,7 @@ class SettingsRacing():
     # race
     # -------------------------
 
+    # laps of a track file without 'laps'
     RACE_LAPS = 3
     COUNTDOWN_TIME = 3.0
     GO_TIME = 1.0
@@ -131,16 +132,7 @@ class SettingsRacing():
     TURN_LOOKAHEAD = (40, 160)
     TURN_ARROW_CURVE = 0.45
 
-    # sprite -> (scale, solid)
-    PROP_TYPES = {
-        'tree_model_1': (2.4, True),
-        'grass_model_1': (1.4, False),
-        'sign': (2.2, True),
-        'sign_warning': (2.2, True),
-        'cone': (1.8, True),
-        'stone': (1.8, True),
-        'cactus': (2.0, True),
-    }
+    # prop types (scale, solid) are listed in tracks/props.json
 
     # -------------------------
     # input

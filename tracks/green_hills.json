@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "id": "green_hills",
+  "name": "Green Hills",
+  "stage": 1,
+  "laps": 3,
+  "note": "Stage 1: about one minute per lap. Distances are in slices (one road row each); the lap is 3250 slices.",
+
+  "theme": {
+    "backdrop": "landscape_1",
+    "sky": "#87ceeb",
+    "grass": ["#007d00", "#006400"],
+    "road": ["#284646", "#435753"],
+    "kerb": ["#d2d2d2", "#d20000"]
+  },
+
+  "start": { "gantry": "gantry_start" },
+
+  "curve_signs": { "sprite": "sign", "min_curve": 0.35, "x": 1.4, "before": 40, "cover": 0.6, "every": 25 },
+
+  "segments": [
+    { "length": 300, "width": 1.55, "curve": 0.0, "hill": 0.0, "note": "start straight" },
+    { "length": 200, "width": 1.55, "curve": 0.25, "hill": 0.0 },
+    { "length": 150, "width": 1.55, "curve": 0.0, "hill": 0.5 },
+    { "length": 150, "width": 1.55, "curve": 0.0, "hill": -0.5 },
+    { "length": 250, "width": 1.55, "curve": -0.45, "hill": 0.0 },
+    { "length": 200, "width": 1.55, "curve": 0.0, "hill": 0.0, "note": "cones before the sharp right curve",
+      "props": [
+        { "sprite": "sign_warning", "at": 30, "x": 1.45 },
+        { "sprite": "cone", "at": 100, "x": -0.45 },
+        { "sprite": "cone", "at": 110, "x": -0.45 },
+        { "sprite": "cone", "at": 120, "x": -0.45 },
+        { "sprite": "cone", "at": 150, "x": 0.45 },
+        { "sprite": "cone", "at": 160, "x": 0.45 }
+      ] },
+    { "length": 200, "width": 1.55, "curve": 0.7, "hill": 0.0, "note": "sharp right curve" },
+    { "length": 100, "width": 1.55, "curve": 0.0, "hill": 0.0 },
+    { "length": 150, "width": 1.55, "curve": -0.35, "hill": 0.3 },
+    { "length": 150, "width": 1.55, "curve": 0.35, "hill": -0.3 },
+    { "length": 120, "width": 1.55, "curve": 0.0, "hill": 0.4, "note": "second hill, with the wood" },
+    { "length": 130, "width": 1.55, "curve": 0.0, "hill": -0.4 },
+    { "length": 300, "width": 1.55, "curve": 0.5, "hill": 0.0, "note": "long right curve" },
+    { "length": 200, "width": 1.55, "curve": 0.0, "hill": 0.0, "note": "stones after the long right curve",
+      "props": [
+        { "sprite": "sign_warning", "at": 20, "x": 1.45 },
+        { "sprite": "stone", "at": 80, "x": 0.3 },
+        { "sprite": "stone", "at": 140, "x": -0.5 },
+        { "sprite": "stone", "at": 160, "x": 0.55 }
+      ] },
+    { "length": 150, "width": 1.55, "curve": -0.3, "hill": 0.0 },
+    { "length": 250, "width": 1.55, "curve": 0.55, "hill": 0.0 },
+    { "length": 250, "width": 1.55, "curve": 0.0, "hill": 0.0, "note": "last straight to the line" }
+  ],
+
+  "rows": [
+    { "sprite": "tree_model_1", "from": 40, "to": 3230, "every": 30, "x": [1.7, -2.1, 2.5, -1.7, 2.1, -2.5],
+      "note": "trees on both sides, three distances" },
+    { "sprite": "tree_model_1", "from": 1860, "to": 2100, "every": 20, "x": [-2.2], "note": "wood on the second hill, left" },
+    { "sprite": "tree_model_1", "from": 1870, "to": 2100, "every": 20, "x": [2.2], "note": "wood on the second hill, right" },
+    { "sprite": "grass_model_1", "from": 20, "to": 3240, "every": 35, "x": [-1.3, 1.3] }
+  ]
+}

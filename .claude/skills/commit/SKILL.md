@@ -34,7 +34,7 @@ Skip this step if the staged files already form one clean group. If `git write-t
 | Group | Rule |
 |---|---|
 | Code | One feature or fix per commit. Changed code that depends on other changed code goes in the same commit, so `python3 -m src.main` still runs at every commit. |
-| Assets | A PNG goes in the same commit as its source in `assets/raw/` (`.pxo` or `.pvx`). An asset that new code loads goes in that code's commit, or an earlier one. |
+| Assets | A PNG in `assets/<category>/` goes in the same commit as its source with the same name in `assets/<category>/raw/` (`.pxo` or `.pvx`). An asset that new code loads goes in that code's commit, or an earlier one. |
 | Tools | `.claude/scripts/` gets its own commit. |
 | Plans | `.claude/plans/` gets its own commit. |
 | Skills | Each skill in `.claude/skills/` gets its own commit. |

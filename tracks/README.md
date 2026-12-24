@@ -1,0 +1,659 @@
+# Building a track
+
+A RetroGear track is one JSON file. You describe the road piece by piece, place the scenery and pick the colors, and the game draws it. You do not touch the Python code.
+
+This tutorial is for level designers and contributors who know basic JSON. It starts with the ideas behind the format, builds a first track step by step, and then lists every key, the prop catalog, themes, testing and the common errors.
+
+All commands run from the repository root, with the project's virtual environment active (see the main `README.md`).
+
+## What a track file is
+
+Each track is one file in this folder, `tracks/<id>.json`. `TrackLibraryRacing.load` (`src/retrogear/racing/track_library_racing.py`) reads it, checks it and builds the track. A file with problems never starts a race: you get a list of every problem instead.
+
+| File | What it is |
+|---|---|
+| `green_hills.json` | Green Hills, stage 1, the track the game ships with. A good example to read. |
+| `props.json` | The prop catalog: every object a track can place (trees, signs, cones...), shared by all tracks. |
+| `README.md` | This tutorial. |
+
+The game races the track named by `TRACK` in `.env` (default `green_hills`).
+
+JSON has no comments. Instead, every object in a track file accepts a `note` key with free text.
+
+## Concepts
+
+### Slices: the unit of distance
+
+The road is drawn as a stack of rows, one row per **slice**. Every distance in a track file counts slices: segment lengths, prop positions and row spacing.
+
+- At top speed (240 km/h) the car covers 60 slices per second.
+- Green Hills is 3250 slices long, about one minute per lap.
+- The capture tool prints the car's position as `z`, in slices from the start line.
+- Distances wrap around the lap: 40 slices before the start line is 40 slices before the end of the lap.
+
+### Lane position `x`
+
+`x` is a position across the road, measured from its center:
+
+```
+ -2.5     -1.3   -1        0        +1   +1.3     +2.5
+ trees    grass   |<------ road ------>|   grass    trees
+               left edge  center  right edge
+```
+
+- `0` is the center, `-1` the left edge and `+1` the right edge. Beyond ±1 is the grass.
+- `x` follows the road width: on a wider segment, `x = 1` is still the edge.
+- Roadside props usually sit between about ±1.3 and ±2.5. Obstacles on the road use values inside ±1.
+- The car can move between -1.9 and +1.9. Off the road (beyond ±1) its top speed drops to 40%.
+
+### Segments
+
+A track is a list of **segments**, driven in order and looped. A segment is a stretch of road with a length and its own width, curve and hill.
+
+### Props
+
+A **prop** is one object by the road: a tree, a sign, a cone. You list props inside the segment where they stand, with a position `at` (slices from the start of that segment) and an `x`. The prop catalog `tracks/props.json` says how big each type is and whether the car crashes into it.
+
+### Rows
+
+A **row** repeats one prop along the track every so many slices: a line of trees, tufts of grass. One line of JSON can place a hundred props.
+
+### Curve signs
+
+With `curve_signs` on, the game places red and white chevron signs on the outside of every sharp curve by itself.
+
+### Theme
+
+The **theme** sets the look: the backdrop strip at the horizon, the sky color, and the colors of the grass, road and kerbs.
+
+## Your first track, step by step
+
+Work in a new file, `tracks/my_track.json`. After each step, save the file and look at it with the tour command from "Run it" at the end of this section.
+
+### Step 1: the smallest track
+
+```json
+{
+  "version": 1,
+  "segments": [
+    { "length": 600 }
+  ]
+}
+```
+
+Only two keys are required: `version` (always 1 for now) and `segments`. This is a straight loop of 600 slices, 10 seconds a lap. It uses the defaults: 3 laps, green grass, a plain sky and no props. The minimap stays empty, because it is drawn from the curves.
+
+### Step 2: a name, laps, curves and hills
+
+```json
+{
+  "version": 1,
+  "id": "my_track",
+  "name": "My Track",
+  "laps": 2,
+  "segments": [
+    { "length": 300, "note": "start straight" },
+    { "length": 200, "curve": 0.5 },
+    { "length": 150, "curve": -0.25, "hill": 0.4 },
+    { "length": 150, "curve": 0.25, "hill": -0.4 },
+    { "length": 200, "curve": 0.5 },
+    { "length": 200, "note": "last straight" }
+  ]
+}
+```
+
+- `id` is the file name without `.json`. `name` is shown in the log.
+- `laps` makes the race 2 laps instead of 3.
+- `curve`: a positive value bends right, a negative one bends left.
+- `hill`: a positive value climbs, a negative one drops. Segments 3 and 4 climb and drop by the same amount over the same length, and bend a little left and then right: an S over the top of a hill.
+- Both right curves turn the same amount (0.5 × 200 slices), so the minimap draws an oval.
+- The lap is 1200 slices, 20 seconds at top speed.
+
+### Step 3: backdrop, start gantry and curve signs
+
+Add these three lines after `"laps": 2,`:
+
+```json
+  "theme": { "backdrop": "landscape_1" },
+  "start": { "gantry": "gantry_start" },
+  "curve_signs": true,
+```
+
+- `landscape_1` is the green hills strip on the horizon.
+- `gantry_start` puts the start/finish gantry over the line (slice 0).
+- `curve_signs: true` puts chevrons before and along both right curves, since their curve (0.5) is above the default threshold (0.35).
+
+### Step 4: props and rows
+
+Here is the complete file:
+
+```json
+{
+  "version": 1,
+  "id": "my_track",
+  "name": "My Track",
+  "laps": 2,
+  "theme": { "backdrop": "landscape_1" },
+  "start": { "gantry": "gantry_start" },
+  "curve_signs": true,
+  "segments": [
+    { "length": 300, "note": "start straight" },
+    { "length": 200, "curve": 0.5 },
+    { "length": 150, "curve": -0.25, "hill": 0.4 },
+    { "length": 150, "curve": 0.25, "hill": -0.4 },
+    { "length": 200, "curve": 0.5 },
+    { "length": 200, "note": "last straight",
+      "props": [
+        { "sprite": "sign_warning", "at": 20, "x": 1.45 },
+        { "sprite": "cone", "at": 90, "x": -0.4 },
+        { "sprite": "cone", "at": 130, "x": 0.4 }
+      ] }
+  ],
+  "rows": [
+    { "sprite": "tree_model_1", "every": 40, "x": [1.8, -1.8, 2.4, -2.4] },
+    { "sprite": "grass_model_1", "every": 35, "x": [-1.3, 1.3] }
+  ]
+}
+```
+
+- The last segment has three props: a warning sign on the right at slice 20 of the segment, then two cones on the road at slices 90 and 130.
+- The first row puts a tree every 40 slices, taking the four `x` values in turn: right, left, far right, far left, and again.
+- The second row puts a tuft of grass every 35 slices, on alternating sides.
+
+### Run it
+
+1. **Look at every segment.** This saves one picture at the start of each segment:
+
+   ```
+   python3 .claude/scripts/capture_frames.py --track my_track --tour --out /tmp/retrogear/tour
+   ```
+
+   The output ends with `[tour] OK (270 steps, 4.50s simulated)` and the exit code is 0. Open `/tmp/retrogear/tour/tour_sheet_1.png` (8 pictures per sheet). `--out` must be a folder outside the repository.
+
+2. **Drive it to the finish.** This holds the accelerator until the race ends, then checks the lap count:
+
+   ```
+   python3 .claude/scripts/capture_frames.py --track my_track --inline "hold accelerate; wait_until state==2 timeout=200; expect lap==2; capture finish" --out /tmp/retrogear/finish
+   ```
+
+   ```
+     [inline] line 3: expect lap==2 -> PASS (lap=2)
+     ...
+     [inline] OK (6419 steps, 106.98s simulated)
+   ```
+
+   Nobody steers, so the curves push the car onto the grass and into the signs, and the race takes about 104 seconds instead of a little over 40. That is fine for this check: it proves the laps count and the race ends. Change `lap==2` to your number of laps.
+
+3. **Play it.** Set `TRACK=my_track` in `.env`, then start the game:
+
+   ```
+   python3 -m src.main
+   ```
+
+## Reference
+
+**Value types used in the tables:**
+- **whole number:** `300`. Not `300.5`, and not `"300"` in quotes.
+- **number:** `0.5`, `-0.25` or `1`, without quotes.
+- **text:** in quotes, like `"My Track"`.
+- **flag:** `true` or `false`, without quotes.
+- **color:** `"#rrggbb"`, six hex digits after `#`, like `"#87ceeb"`. Names (`"red"`) and short forms (`"#fff"`) are rejected.
+- **color pair:** a list of exactly two colors, the two bands that alternate along the road, like `["#007d00", "#006400"]`.
+
+### Top level
+
+| Key | Required | Value | Default | Meaning |
+|---|---|---|---|---|
+| `version` | yes | whole number | none | File format version. Must be `1`. |
+| `id` | no | text | none | The track's id. Keep it equal to the file name: `TRACK=my_track` loads `tracks/my_track.json` by file name, not by this key. |
+| `name` | no | text | the `id`, else `untitled` | Name shown in the log. |
+| `stage` | no | whole number ≥ 1 | none | Stage number, for a future menu and championship. Not used by the game yet. |
+| `laps` | no | whole number ≥ 1 | 3 | Laps per race. |
+| `theme` | no | object | engine colors, no backdrop | Look of the track. See `theme`. |
+| `start` | no | object | no gantry | `{ "gantry": "gantry_start" }` puts the start/finish gantry on slice 0. |
+| `curve_signs` | no | object, `true` or `false` | `false` | Automatic chevron signs on sharp curves. See `curve_signs`. |
+| `segments` | yes | list of segments | none | The road, in driving order. At least one segment. |
+| `rows` | no | list of rows | none | Repeating scenery. See `rows`. |
+| `note` | no | text | none | Free text. Allowed in every object of the file. |
+
+### `theme`
+
+| Key | Value | Default |
+|---|---|---|
+| `backdrop` | image name, or `null` | none: sky only |
+| `sky` | color | `"#87ceeb"` |
+| `grass` | color pair | `["#007d00", "#006400"]` |
+| `road` | color pair | `["#284646", "#435753"]` |
+| `kerb` | color pair | `["#d2d2d2", "#d20000"]` |
+
+All keys are optional. A missing color takes the default shown.
+
+### `start`
+
+| Key | Value | Meaning |
+|---|---|---|
+| `gantry` | image name | Gantry over the start/finish line. The image is the left half; the game mirrors it to span the road. The only one today is `gantry_start`. |
+
+Leave `start` out (or leave it empty) for no gantry.
+
+### `curve_signs`
+
+`true` or `{}` turns the signs on with the defaults below. `false`, or no `curve_signs` key, turns them off. An object changes only the keys it names.
+
+| Key | Value | Default | Meaning |
+|---|---|---|---|
+| `sprite` | prop name | `"sign"` | Prop type used for the signs. |
+| `min_curve` | number ≥ 0 | 0.35 | Only segments with a curve of at least this much, left or right, get signs. |
+| `x` | number | 1.4 | Distance from the center. The signs stand on the outside of the curve: on the left for a right curve, on the right for a left curve, always pointing into the turn. |
+| `before` | whole number ≥ 0 | 40 | The first sign stands this many slices before the curve starts. |
+| `cover` | number ≥ 0 | 0.6 | The signs continue up to this fraction of the curve's length. |
+| `every` | whole number ≥ 1 | 25 | Slices between two signs. |
+
+### `segments[]`
+
+| Key | Required | Value | Default | Meaning |
+|---|---|---|---|---|
+| `length` | yes | whole number ≥ 1 | none | Length in slices. |
+| `width` | no | number ≥ 0.5 | 1.0 | Road width. The whole part sets the lane lines: from 0.5 to 1.99 there are 2 dashed lines (3 lanes), from 2.0 there are 4, from 3.0 there are 6 (5 and 7 lanes). The lines always split the road into lanes of equal width. Green Hills uses 1.55. |
+| `curve` | no | number | 0 | Positive bends right, negative bends left. Green Hills uses 0.25 to 0.7. From 0.45 on, the HUD also shows a turn arrow before the curve. |
+| `hill` | no | number | 0 | Positive climbs, negative drops. Green Hills uses ±0.3 to ±0.5. |
+| `props` | no | list of props | none | Props placed in this segment. See below. |
+| `colors` | no | object | the theme | `grass`, `road` and `kerb` color pairs for this segment only. See "Themes". |
+| `curve_signs` | no | flag | `true` | `false` keeps the automatic chevrons off this segment. |
+| `note` | no | text | none | Shown in brackets in error messages, which helps find the segment. |
+
+### Segment `props[]`
+
+| Key | Required | Value | Meaning |
+|---|---|---|---|
+| `sprite` | yes | prop name | A name from `tracks/props.json`. |
+| `at` | yes | whole number | Slices from the start of its segment, from 0 to `length` - 1. |
+| `x` | yes | number | Lane position. |
+| `flip` | no | flag | `true` mirrors the image. Default `false`. |
+| `note` | no | text | Free text. |
+
+Because `at` counts from the start of its own segment, a prop moves along with its segment when you change the length of an earlier one.
+
+### `rows[]`
+
+| Key | Required | Value | Default | Meaning |
+|---|---|---|---|---|
+| `sprite` | yes | prop name | none | A name from `tracks/props.json`. |
+| `every` | yes | whole number ≥ 1 | none | Slices between two props. |
+| `x` | yes | number, or list of numbers | none | With a list, the 1st prop takes the 1st value, the 2nd prop the 2nd value, and so on, starting over at the end of the list. |
+| `from` | no | whole number ≥ 0 | 0 | Slice of the first prop, from the start line. |
+| `to` | no | whole number | the lap length | The row stops before this slice. It must be bigger than `from` and at most the lap length. |
+| `flip` | no | flag | `false` | Mirrors every prop of the row. |
+| `note` | no | text | none | Shown in brackets in error messages. |
+
+Props go at `from`, `from + every`, `from + 2 × every`, and so on, as long as the position is below `to`. Green Hills, for example, has a tree row `"from": 40, "to": 3230, "every": 30, "x": [1.7, -2.1, 2.5, -1.7, 2.1, -2.5]`.
+
+## Props
+
+### The catalog
+
+`tracks/props.json` lists every prop type a track can use. All tracks share it.
+
+```json
+{
+  "version": 1,
+  "props": {
+    "tree_model_1":  { "scale": 2.4, "solid": true },
+    "grass_model_1": { "scale": 1.4, "solid": false }
+  }
+}
+```
+
+- `scale` (number ≥ 0.1) multiplies the size of the image on the road. A prop level with the car is drawn at half its pixel size at `scale` 1.0 (the car itself is drawn at half size), and at its own pixel size at `scale` 2.0.
+- `solid` (flag): `true` means the car crashes into it, losing most of its speed in a shower of sparks. `false` means the car drives through it, like grass.
+- The hit width comes from the visible pixels of the image (70% of their width), so transparent margins do not count.
+
+The prop types today:
+
+| Name | Canvas | `scale` | `solid` | Use |
+|---|---|---|---|---|
+| `tree_model_1` | 64×128 | 2.4 | yes | Roadside trees. |
+| `grass_model_1` | 32×32 | 1.4 | no | Grass tufts near the edge. |
+| `sign` | 36×42 | 2.2 | yes | Chevron curve sign. The image points left; use `"flip": true` to point right. |
+| `sign_warning` | 36×42 | 2.2 | yes | Warning sign before obstacles. |
+| `cone` | 32×32 | 1.8 | yes | Obstacle on the road. |
+| `stone` | 32×32 | 1.8 | yes | Obstacle on the road or by it. |
+| `cactus` | 64×128 | 2.0 | yes | Desert scenery. |
+
+### Adding a new prop
+
+A new prop needs one image and one line in the catalog. No code changes.
+
+1. **Draw the image** with the project's `pixel-art` skill (`.claude/skills/pixel-art/`), so it matches the style of the other props. It explains palettes, outlines and canvas sizes. Two layout rules matter on the road:
+   - The game stands the prop on its lowest visible pixel, so empty rows below the drawing do no harm.
+   - The game centers the canvas on `x`, so center the object horizontally in its canvas.
+2. **Save the files:**
+   - the PNG in `assets/props/<name>.png`;
+   - its editable source, with the same name, in `assets/props/raw/` (`<name>.pvx` from Pivxel or `<name>.pxo` from Pixelorama).
+
+   **The name must be unique across every folder of `assets/`.** The game finds images by file name alone, so two `barrel.png` files in different folders clash: the game keeps one of them and only writes `asset name used twice` in the log.
+3. **Add one line** to `tracks/props.json`, inside `props`:
+
+   ```json
+       "barrel":        { "scale": 1.8, "solid": true }
+   ```
+
+   Mind the commas: every entry but the last ends with `,`.
+4. **Use it** in a track, like any other prop:
+
+   ```json
+   { "sprite": "barrel", "at": 60, "x": 0.5 }
+   ```
+
+5. **Test it** with `--tour`, or with the "look at one place" command from "Testing", and adjust `scale` until it looks right next to the car.
+6. List the new image in the galleries of the main `README.md`.
+
+## Themes
+
+### Backdrop
+
+`theme.backdrop` names the strip drawn at the horizon. It is repeated sideways, sits on the farthest visible road row, and scrolls when the road curves. Two strips exist, both 1024×64 in `assets/landscapes/`:
+
+| Name | Look |
+|---|---|
+| `landscape_1` | green hills |
+| `landscape_2` | desert dunes |
+
+Leave `backdrop` out, or set it to `null`, for a plain sky.
+
+### Colors
+
+`sky` is one color. `grass`, `road` and `kerb` are each a pair: the two colors alternate in bands along the road, which gives the feeling of speed. Pick two close shades for grass and road, and two contrasting ones for kerbs. The dashed lane lines are always white.
+
+### Example: a desert track
+
+```json
+{
+  "version": 1,
+  "id": "dune_run",
+  "name": "Dune Run",
+  "stage": 2,
+  "laps": 2,
+  "note": "Desert example from tracks/README.md.",
+
+  "theme": {
+    "backdrop": "landscape_2",
+    "sky": "#a8d8f0",
+    "grass": ["#e2a272", "#d6945f"],
+    "road": ["#505050", "#5c5c5c"],
+    "kerb": ["#e8e8e8", "#c02020"]
+  },
+
+  "start": { "gantry": "gantry_start" },
+
+  "curve_signs": { "every": 30 },
+
+  "segments": [
+    { "length": 300, "note": "start straight" },
+    { "length": 250, "curve": 0.45 },
+    { "length": 200, "hill": 0.3, "note": "dirt stretch",
+      "colors": { "road": ["#8a6040", "#966a48"], "kerb": ["#8a6040", "#966a48"] } },
+    { "length": 200, "hill": -0.3 },
+    { "length": 250, "curve": 0.45 },
+    { "length": 150, "curve": -0.4, "curve_signs": false, "note": "no signs on this bend" },
+    { "length": 150, "curve": 0.3 },
+    { "length": 200, "note": "last straight" }
+  ],
+
+  "rows": [
+    { "sprite": "cactus", "every": 45, "x": [-1.9, 2.3, -2.4, 1.8] },
+    { "sprite": "stone", "from": 300, "to": 700, "every": 60, "x": [2.0, -2.0] }
+  ]
+}
+```
+
+- Sand replaces the grass, with a pale sky behind the orange dunes.
+- `"curve_signs": { "every": 30 }` keeps every default but spaces the signs 30 slices apart.
+- The left bend (segment 6) is sharp enough for signs, but `"curve_signs": false` leaves it bare. Without that line the track would get 5 more signs.
+- The stone row only covers slices 300 to 699, the first curve and the start of the dirt stretch.
+
+### Per-segment colors
+
+A segment's `colors` object overrides the theme on that segment only. It takes the same `grass`, `road` and `kerb` pairs, and any pair it leaves out comes from the theme. In the desert example, segment 3 turns the road and kerbs brown for a dirt stretch:
+
+```json
+{ "length": 200, "hill": 0.3, "note": "dirt stretch",
+  "colors": { "road": ["#8a6040", "#966a48"], "kerb": ["#8a6040", "#966a48"] } }
+```
+
+## Testing
+
+### In the game
+
+Set `TRACK` in `.env`, then run `python3 -m src.main` (it needs a display; ESC or closing the window quits). `TRACK` takes either:
+- an id from this folder: `TRACK=my_track` loads `tracks/my_track.json`;
+- a path to a `.json` file, absolute or relative to the folder you run from (the repository root): `TRACK=tracks/my_track.json`.
+
+If the track has problems, the game stops before the race starts. The window may open and close right away. The terminal then lists each problem and ends with:
+
+```
+ValueError: <repo>/tracks/my_track.json: 12 problem(s), nothing was loaded:
+  - track: 'laps' must be at least 1, got 0
+  ...
+```
+
+(`<repo>` stands for the repository folder in all messages in this file.)
+
+### Without a window: the capture driver
+
+`.claude/scripts/capture_frames.py` runs the real game without a window, plays an input script and saves the pictures as contact sheets. It does not read `.env`. Pick the track with `--track`.
+
+**A picture of every segment:**
+
+```
+python3 .claude/scripts/capture_frames.py --track my_track --tour --out /tmp/retrogear/tour
+```
+
+```
+track: my_track
+== tour
+  [tour] capture 01 seg01: step=270 state=1 lap=1 ... z=3.735 camera_z=0.0 ...
+  ...
+  [tour] tour_sheet_1.png 774x476
+  [tour] OK (270 steps, 4.50s simulated)
+```
+
+Each picture is labelled `seg01`, `seg02` and so on, taken with the camera at the start of that segment. A sheet holds 8 pictures: `tour_sheet_1.png`, `tour_sheet_2.png`, and so on. Props in the middle of a segment may be too far away to see there.
+
+**Drive to the finish:** see step 2 of "Run it" above.
+
+**Look at one place.** `set camera_z=<slice>` moves the camera to a slice, and `capture` takes a picture. `crop=x,y,w,h zoom=N` enlarges part of the 256×224 picture. Props are clear only within about 20 slices of the camera, so aim a little before them. The cones of `my_track` are at slices 1090 and 1130 (the last segment starts at 1000):
+
+```
+python3 .claude/scripts/capture_frames.py --track my_track --inline "wait 4.5; set camera_z=1075; capture cones; capture cones_zoom crop=64,112,128,64 zoom=3" --out /tmp/retrogear/spot
+```
+
+This writes `inline_sheet_1.png` (full pictures) and `inline_zoom_1.png` (zoomed crops). `wait 4.5` lets the countdown finish first.
+
+**See ignored keys and the track summary** with `--verbose`:
+
+```
+python3 .claude/scripts/capture_frames.py --track tracks/my_track.json --tour --verbose --out /tmp/retrogear/tour
+```
+
+```
+INFO: track My Track (my_track.json): 6 segments, 1200 slices, 83 props, 2 laps
+```
+
+The summary line is a quick check: lap length in slices, number of props and laps.
+
+**Driver options:**
+
+| Option | Meaning |
+|---|---|
+| `--track <id or path>` | Track to run. Default `green_hills`. |
+| `--tour` | One capture at the start of every segment. |
+| `--inline "cmd; cmd"` | An input script written on the command line, `;` between commands. |
+| `--out <folder>` | Where the pictures go. Must be outside the repository. |
+| `--verbose` | Show the game's log, with the "unknown key ... ignored" lines. |
+| `--keep-frames` | Also save every capture as its own PNG. |
+| `--baseline <earlier out>` | Compare with an earlier run made with `--keep-frames`, as a share of changed pixels per picture. |
+
+**Script commands:** `hold <action>`, `release <action>`, `tap <action>`, `wait <seconds>`, `wait_frames <n>`, `wait_until <var><op><number> [timeout=<s>]`, `set <var>=<number>` (`z`, `camera_z`, `x`, `speed`, `fuel`, `nitro`, `lap`), `capture <label>` and `expect <var><op><number>`. The actions are `accelerate`, `brake`, `left`, `right`, `nitro` and `restart`. `state==2` means the race is finished. The full format is described at the top of `capture_frames.py`.
+
+**Exit codes:** 0 when everything passed, 1 when an `expect` failed or a `wait_until` timed out, 2 for a script error or a track error.
+
+## Common errors
+
+The loader checks the whole file before anything starts and lists **every** problem at once, each with its place:
+- segments, props and rows are counted from 1: `segment 4, prop 2`;
+- a segment's or row's `note` is shown in brackets: `segment 4 (last straight)`.
+
+Fix them all and run again. With the capture driver the list starts with `TRACK ERROR:` and the exit code is 2. For example:
+
+```
+TRACK ERROR: <repo>/tracks/my_track.json: 12 problem(s), nothing was loaded:
+  - track: 'laps' must be at least 1, got 0
+  - theme: 'backdrop' "landscape_3" is not an image in assets/
+  - theme: 'sky' must be a color like "#87ceeb", got "skyblue"
+  - theme: 'grass' must be two colors like ["#007d00", "#006400"], got ["#007d00"]
+  - segment 2: 'length' must be a whole number, got 200.5
+  - segment 2: 'curve' must be a number, got "0.5"
+  - segment 3: 'width' must be at least 0.5, got 0.3
+  - segment 4 (last straight), prop 1: unknown sprite "cones" (tracks/props.json has: cactus, cone, grass_model_1, sign, sign_warning, stone, tree_model_1)
+  - segment 4 (last straight), prop 2: 'at' is 200, past the end of its segment (length 200, so 'at' goes from 0 to 199)
+  - segment 4 (last straight), prop 3: 'x' is missing
+  - segment 4 (last straight), prop 4: 'flip' must be true or false, got "yes"
+  - row 2: 'from' (500) must be smaller than 'to' (400)
+```
+
+### Messages and fixes
+
+| Message (part) | Fix |
+|---|---|
+| `'version' is missing or not a whole number (this engine reads version 1)` | Add `"version": 1`, a number without quotes. |
+| `'version' 99 is newer than this engine reads (1); update the engine` | The file was written for a newer engine. Update the engine. |
+| `'segments' is missing or empty: a track needs at least one segment` | Add at least one segment with a `length`. |
+| `'length' must be a whole number, got 200.5` | Lengths, `at`, `every`, `from` and `to` are whole slices. |
+| `'length' must be at least 1, got 0` | Give the segment a length, or remove it. |
+| `'curve' must be a number, got "0.5"` | Remove the quotes around numbers. |
+| `'width' must be at least 0.5, got 0.3` | The narrowest road is 0.5. |
+| `unknown sprite "cones" (tracks/props.json has: ...)` | Use a name from the list (here `cone`), or add the prop to the catalog. |
+| `'at' is 200, past the end of its segment (length 200, so 'at' goes from 0 to 199)` | `at` counts from the start of its segment. Move the prop to the next segment, at `at - length`. |
+| `'x' is missing` | Props and rows need an `x`. |
+| `'flip' must be true or false, got "yes"` | Write `true` or `false`, without quotes. |
+| `row 1 (trees): 'to' is 600, past the end of the lap (500 slices)` | Lower `to`, or leave it out to run to the end of the lap. |
+| `'from' (500) must be smaller than 'to' (400)` | Swap them, or fix one of them. |
+| `'every' must be at least 1, got 0` | Use 1 or more. |
+| `'x' must be a number or a list of numbers, got []` | Give at least one number. |
+| `'backdrop' "landscape_3" is not an image in assets/` | Use an existing image name (`landscape_1`, `landscape_2`), without folder or `.png`. |
+| `start: 'gantry' "gate" is not an image in assets/` | Use `gantry_start`. |
+| `'sky' must be a color like "#87ceeb", got "skyblue"` | Colors are `"#rrggbb"` with six hex digits. |
+| `'grass' must be two colors like ["#007d00", "#006400"], got ["#007d00"]` | Give exactly two colors. Also check for a missing digit, as in `"#43575"`. |
+| `'curve_signs' must be an object { ... }, true or false` | At the top level, use `true`, `false` or an object. |
+| `segment 2: 'curve_signs' must be true or false` | In a segment, only `true` or `false`. |
+| `'laps' must be at least 1, got 0` | Use 1 or more (same for `stage`). |
+| `'id' must be text in quotes` | `"id": "my_track"`, not a number. |
+
+### Broken JSON
+
+A syntax mistake stops the loader before any check, with the position where JSON gave up:
+
+```
+TRACK ERROR: broken JSON in <repo>/tracks/my_track.json: Expecting value: line 13 column 3 (char 366)
+```
+
+This one is a comma after the last segment, just before the `]` on line 13. A missing comma between two segments looks like this, pointing at the start of the second one:
+
+```
+TRACK ERROR: broken JSON in <repo>/tracks/my_track.json: Expecting ',' delimiter: line 8 column 5 (char 141)
+```
+
+The mistake is usually at the end of the line before the one named. Look for a missing or extra comma, a missing quote or bracket, or a comment (JSON has none: use `note`). The same message names `tracks/props.json` when the catalog is the broken file.
+
+### Track not found
+
+```
+TRACK ERROR: track not found: <repo>/tracks/my_trak.json (tracks in <repo>/tracks: green_hills, my_track)
+```
+
+The id has a typo. The list in brackets shows the ids that exist. A value ending in `.json` is read as a path from the folder you run in, so write the id without `.json`, or the path with its folder:
+
+```
+TRACK ERROR: track not found: my_track.json (tracks in <repo>/tracks: green_hills, my_track)
+```
+
+The game shows the same message as a `ValueError`.
+
+### A key with a typo is ignored, not rejected
+
+An unknown key does not stop the track. It is only logged, so `"curv": 0.5` gives a straight segment and no error. Run with `--verbose` and look for lines like:
+
+```
+INFO: segment 2: unknown key 'curv' ignored
+```
+
+The game prints the same lines in its terminal log.
+
+### Catalog errors
+
+Problems in `tracks/props.json` stop every track:
+
+```
+TRACK ERROR: <repo>/tracks/props.json: 4 problem(s), nothing was loaded:
+  - prop type 'barrel': no image named 'barrel.png' in assets/
+  - prop type 'bush': no image named 'bush.png' in assets/
+  - prop type 'bush': 'scale' must be at least 0.1, got 0
+  - prop type 'bush': 'solid' must be true or false
+```
+
+Each catalog name must match a PNG under `assets/`, outside the `raw/` folders, without `.png`.
+
+### `--out` inside the repository
+
+```
+ERROR: --out must be outside the repository: <repo>/captures
+```
+
+Use a folder outside the repository, like `/tmp/retrogear/tour`.
+
+## Tips
+
+- **Start from Green Hills.** `green_hills.json` shows every feature on a real lap. Copy it under a new name and change it piece by piece.
+- **Name your segments.** A `note` on a segment or row shows up in error messages and makes long files easy to read.
+- **The minimap comes from the curves.** It adds up every curve times its length and scales the total to one full turn. So:
+  - a circuit whose curves mostly turn one way draws a closed loop, like the oval of `my_track`;
+  - if left and right curves cancel out, there is no outline at all, and if they nearly cancel, the outline is a tangle;
+  - today the loop is always drawn turning clockwise, so a circuit that turns mostly left looks like its mirror image.
+- **Curve strength.** The car drifts to the outside of every curve unless the player steers.
+  - Green Hills stays between 0.25 and 0.7.
+  - With `curve_signs` on, curves from 0.35 get chevrons (the default `min_curve`). From 0.45 the HUD also shows a turn arrow.
+  - At top speed, full steering holds the line up to a curve of about 1.2. Above that the player has to brake.
+- **Hills.**
+  - Stay around ±0.3 to ±0.5. At 1.0 a climb looks like a wall.
+  - Hills do not need to add up to zero, since only the stretch in front of the camera is drawn. Pairing a climb with a drop of the same size and length looks most natural (Green Hills: +0.5 for 150 slices, then -0.5 for 150).
+  - A crest hides what lies behind it. That makes a good surprise, but put a warning sign before obstacles past a crest.
+- **Give warning.** Props are clear only within about 20 slices, a third of a second at top speed. Green Hills puts a `sign_warning` 60 slices or more before its cones and stones.
+- **Fuel limits the race length.** There are no pit stops yet, and a full tank lasts about 200 seconds of full throttle, about 12,000 slices. Keep laps × lap length well below that: Green Hills is 3 × 3250 = 9750. Slow driving on the grass burns more fuel per slice.
+- **Solid props near the road get hit.** The car reaches ±1.9, so solid props within about ±2 can be hit by a car on the grass, as with the trees at ±1.7 in Green Hills. Put scenery that should never be hit farther out, or use a non-solid type.
+- **Props on the same slice.** Props are added in this order: gantry, curve signs, rows, then segment props. On the same slice, the later ones are drawn on top.
+- **Signs by hand.** The `sign` image points left. For a sign pointing right, add `"flip": true`.
+
+## Format versions
+
+- `version` is the version of the file format, and **1** is the only one so far. It is required in both the track files and `tracks/props.json`.
+- A file with a higher version than the engine knows is rejected: `'version' 99 is newer than this engine reads (1); update the engine`.
+- Unknown keys are not errors. They are logged as ignored and the rest of the file loads. So a file written for a later engine, with keys this one does not know yet, still loads here without the new features:
+
+  ```json
+  {
+    "version": 1,
+    "rivals": 19,
+    "segments": [
+      { "length": 300, "surface": "gravel" }
+    ]
+  }
+  ```
+
+  ```
+  INFO: track: unknown key 'rivals' ignored
+  INFO: segment 1: unknown key 'surface' ignored
+  ```
+
+- New stages will add keys this way, without breaking the tracks that exist. If a later change has to alter the meaning of existing keys, the version goes up, and the loader gets a step that converts older files, so version 1 tracks keep loading.
+- Do not raise `version` yourself: it follows the engine.

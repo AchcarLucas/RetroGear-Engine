@@ -1,6 +1,6 @@
 # RetroGear-Engine: Observed Art Style
 
-Everything here was **measured** from the tracked files in `assets/` (PNG exports and `assets/raw/*.pxo` sources) and from `src/retrogear/utils/color_palette.py`. Nothing here is an invented house style. If an asset is added or changed, re-measure it with `scripts/inspect_sprite.py` and update this file.
+Everything here was **measured** from the tracked files in `assets/` (PNG exports in `assets/<category>/` and `.pxo` sources in `assets/<category>/raw/`) and from `src/retrogear/utils/color_palette.py`. Nothing here is an invented house style. If an asset is added or changed, re-measure it with `scripts/inspect_sprite.py` and update this file.
 
 ## Context of use
 
@@ -13,8 +13,9 @@ Everything here was **measured** from the tracked files in `assets/` (PNG export
 | Fact | Value |
 |---|---|
 | Editor | Pixelorama `v1.1.10-stable` (from `pixelorama_version` in every `.pxo`; README recommends it too) |
-| Source format | `.pxo` (pxo_version 6, color_mode RGBA8) in `assets/raw/`. From now on, `.pvx` sources from Pivxel are also accepted in `assets/raw/`, with the same naming. None exist yet |
-| Export | `.png` in `assets/` (the parent of `raw/`), pixel-identical to the `.pxo` layer |
+| Folders | One folder per category: `assets/car/`, `assets/effects/`, `assets/hud/`, `assets/props/`, `assets/landscapes/`, each with its own `raw/` |
+| Source format | `.pxo` (pxo_version 6, color_mode RGBA8) in `assets/<category>/raw/`. From now on, `.pvx` sources from Pivxel are also accepted in `assets/<category>/raw/`, with the same naming. None exist yet |
+| Export | `.png` in `assets/<category>/` (the parent of `raw/`), pixel-identical to the `.pxo` layer |
 | Structure | 1 frame, 1 layer named "Camada 1", fps 6, no tags, no tilesets |
 | Animations | **None exist** |
 | Alpha | **Binary only**: every pixel is alpha 0 or 255 |
@@ -117,12 +118,13 @@ The road is rendered procedurally, not from sprites. Sprites must read well agai
 - `snake_case`, English nouns: `stone`, `sign`, `tree_model_1`, `landscape_2`.
 - Backgrounds use `landscape_<n>`.
 - Multi-state assets are one sprite sheet named `<name>_sprite` (`tacho_sprite`, `fuel_gauge_sprite`). See "Sprite sheets for multi-state assets" in `SKILL.md`.
-- Every PNG in `assets/` has a source with the same name in `assets/raw/`: a `.pxo` for assets made in Pixelorama, and a `.pvx` for assets made in Pivxel.
+- Every PNG in `assets/<category>/` has a source with the same name in `assets/<category>/raw/`: a `.pxo` for assets made in Pixelorama, and a `.pvx` for assets made in Pivxel.
+- Names are unique across categories, because the code loads a PNG by its bare file name.
 - Some props use `<object>_model_<n>` (`tree_model_1`, `grass_model_1`), others a bare name (`sign`, `stone`, `cactus`). The two forms were used interchangeably (`cactus` came after `tree_model_1`), so there is no fixed rule.
 - New assets must also be added to the README galleries. The README lists every asset in "Objects Pixel Art Gallery" or "Landscape Pixel Art Gallery".
 
 Known inconsistencies (leave them alone unless the user asks):
-- The export settings stored in some `.pxo` files are wrong: `stone.pxo` and `landscape_2.pxo` say `untitled` to `assets/raw`, and `sign.pxo` says `board` to the Desktop. Always check the export name and folder before exporting.
+- The export settings stored in some `.pxo` files are wrong: `stone.pxo` and `landscape_2.pxo` say `untitled` to the old flat `assets/raw` folder, which no longer exists, and `sign.pxo` says `board` to the Desktop. Always check the export name and folder (`assets/<category>/`) before exporting.
 
 ## Open questions (not determinable from the files)
 

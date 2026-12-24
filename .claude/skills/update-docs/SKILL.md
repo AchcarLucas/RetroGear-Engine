@@ -77,14 +77,14 @@ Send **one message with three Agent calls**, one per file. Each prompt holds:
 | File | Task |
 |---|---|
 | `CLAUDE.md` | Edit only if something is stale or missing. Areas to check: the reference status table, the architecture block, the commands, Dev tools, the asset notes, and rules the user stated. Keep it concise: detailed reference material belongs in the skills. Keep the quirk list, and update a quirk only if the code around it really changed. Do not add commands: only the ones that exist may be listed. |
-| `README.md` | Keep the sections in their order, the headings (`###` sections, `####` gallery groups), the galleries and the install steps. Put new content in the section where it belongs, or in a new `###` section at the end. Every `assets/*.png` must appear in the gallery exactly once, and every gallery image must exist. Commands may only come from the `CLAUDE.md` "Commands" list. The "Plans and changelog" section must list exactly the files in `.claude/plans/`. |
+| `README.md` | Keep the sections in their order, the headings (`###` sections, `####` gallery groups), the galleries and the install steps. Put new content in the section where it belongs, or in a new `###` section at the end. Every PNG under `assets/` (`assets/<category>/*.png`, never the `raw/` folders) must appear in the gallery exactly once, with its category path, and every gallery image must exist. Commands may only come from the `CLAUDE.md` "Commands" list. The "Plans and changelog" section must list exactly the files in `.claude/plans/`. |
 | `changelog.txt` | Keep the structure: the `## Changelog` title, `### YYYY-MM-DD` sections, and entries of the form `- <path or file group>` with a description indented by 2 spaces, wrapped at about 80 columns, with optional `  * ` sub-bullets. **Newest first, oldest last:** today's date section (`date +%F`) sits right below `## Changelog` (create it there if it is missing), and new entries go at the top of that section, the most recent first. Never rewrite or reorder the old entries. Group related files into one entry. Also record, in general terms, the `CLAUDE.md` and `README.md` edits the other two agents make in this run. |
 
 ## 3. Check and report (main session)
 
 1. **Diffs:** read `git diff -- CLAUDE.md README.md changelog.txt`.
 2. **Changelog vs. real edits:** compare this run's changelog entry with what the other two agents actually changed. Fix small mismatches yourself.
-3. **Gallery:** check the README gallery against `ls assets/*.png`.
+3. **Gallery:** check the README gallery against every PNG under `assets/` outside the `raw/` folders: `find assets -name '*.png' -not -path '*/raw/*'`.
 4. **Nothing else changed:** run `git status --short`. Besides what was already there before the run, only these three files may be modified.
 5. **Report to the user** in the user's language:
    - one line per file with what changed;

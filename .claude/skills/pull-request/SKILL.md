@@ -1,6 +1,6 @@
 ---
-name: pr-description
-description: Write the title and description of a GitHub pull request for the current RetroGear-Engine branch, from the commits the base branch does not have yet. Claude only writes the text for the user to paste into GitHub. It never creates the pull request, never pushes and changes no file. Runs only when the user types /pr-description; text after the command is a hint, such as the base branch or what to stress.
+name: pull-request
+description: Write the title and description of a GitHub pull request for the current RetroGear-Engine branch, from the commits the base branch does not have yet. Claude only writes the text for the user to paste into GitHub. It never creates the pull request, never pushes and changes no file. Runs only when the user types /pull-request; text after the command is a hint, such as the base branch or what to stress.
 disable-model-invocation: true
 argument-hint: "[optional: base branch, or what to stress]"
 ---
@@ -9,7 +9,7 @@ argument-hint: "[optional: base branch, or what to stress]"
 
 Writes the text of a GitHub pull request for the current branch. Everything runs in the main session, with no agents. Claude never opens the pull request, never pushes and changes no file: the user pastes the text into GitHub.
 
-Text the user typed after `/pr-description` is a hint, for example "base develop" or "stress the AI". It takes priority over the defaults below.
+Text the user typed after `/pull-request` is a hint, for example "base develop" or "stress the AI". It takes priority over the defaults below.
 
 ## 1. Collect (read-only)
 

@@ -85,6 +85,7 @@ cp .env.example .env
 python3 -m src.main        # needs a display; ESC or closing the window quits
 python3 .claude/scripts/capture_frames.py <script.txt | folder | --inline "..."> --out <folder outside the repo>
 python3 .claude/scripts/capture_frames.py --track <id | file.json> --tour --out <folder outside the repo>
+python3 .claude/scripts/highlight_gif.py [record_file.txt] [--moments n] [--format gif|mp4|both]
 ```
 - Always run as the module `src.main` from the repo root, never as a single file.
 - There is no automated test command. Validate a change by running the app and checking the result visually, or headless with the capture driver (below).
@@ -101,6 +102,9 @@ python3 .claude/scripts/capture_frames.py --track <id | file.json> --tour --out 
   - Input scripts live in `.claude/scripts/capture_scripts/`, one per feature. Run the whole folder after a change; a full pass takes about 15 s, mostly `race_position` (a full race) and `balance` (a full lap). The script format is described at the top of `capture_frames.py`. The commands are `hold`, `release`, `tap`, `wait`, `wait_frames`, `wait_until`, `set` (teleport, or the field: `traffic`, `rival_gap`, `autopilot`) and `capture` (with optional `crop=` and `zoom=`), plus `expect` checks.
   - A script that tests only the player's car starts with `set traffic=0` and `set rival_gap=-1000`, like the existing ones.
   - Exit code: 0 ok, 1 a failed `expect` or a timeout, 2 a script error or a track error.
+- **Race highlights `.claude/scripts/highlight_gif.py`:**
+  - It finds the best moments of a race, driven by the AI or replayed from an `F11` recording, and saves them as GIF or MP4. It is built on `capture_frames.py` and needs `ffmpeg` in the PATH (a system tool, not a Python dependency).
+  - `--out` must be outside the repository (default: `retrogear_captures` in the system temp folder). The other options and the exit codes are described at the top of the script. Only the `preview` skill replaces `preview/preview.gif`.
 - **Keep the simulation deterministic** so captures and recordings replay exactly:
   - logic only in `RetroGearEngine.step()` with a fixed step and a fixed order (the player, then `FieldRacing.update`, then the views);
   - input only from key events (no `pygame.key.get_pressed`);
@@ -111,8 +115,9 @@ python3 .claude/scripts/capture_frames.py --track <id | file.json> --tour --out 
 |---|---|---|
 | `pixel-art` | By Claude, for any art task | Draws and checks sprites in the game's style (small palettes, no anti-aliasing, even sizes) with Pivxel. Drafts go to the scratchpad; `assets/` is written only after the user approves |
 | `update-docs` | Only when the user types `/update-docs` | Refreshes `CLAUDE.md`, `README.md` and `changelog.txt`, one agent per file. A re-run only redoes what is missing. The changelog stays short, in the layout of the older entries |
+| `preview` | Only when the user types `/preview` | Replaces the README GIF (`preview/preview.gif`) with the best moment of a race, using `highlight_gif.py`. Asks first if the current GIF is not committed. Never commits |
 | `commit` | Only when the user types `/commit` | Splits the work into small commits (assets, code, tools, skills, docs) as ` - <message>`, with no trailer and no push |
-| `pr-description` | Only when the user types `/pr-description` | Writes the pull request title and description in English, from the commits `main` does not have yet. Never creates the pull request or pushes |
+| `pull-request` | Only when the user types `/pull-request` | Writes the pull request title and description in English, from the commits `main` does not have yet. Never creates the pull request or pushes |
 
 ## Architecture
 ```
@@ -139,15 +144,17 @@ src/retrogear/render/             ViewRender: one half of the split screen (its 
                                   BackdropRender, CarRender, HudRender, BitmapFontRender; menu_render.py: broken stub, not imported
 src/retrogear/utils/              ColorPalette (RGB constants), MathTools (static math helpers), CaptureTools (size-capped PNGs)
 tracks/                           track files (<id>.json, schema version 1), prop catalog props.json, tutorial README.md
-.claude/scripts/                  capture_frames.py (headless capture driver) and capture_scripts/*.txt (input scripts)
+.claude/scripts/                  capture_frames.py (headless capture driver), capture_scripts/*.txt (input scripts),
+                                  highlight_gif.py (best race moments as GIF or MP4)
 .claude/plans/                    project plans, one .md per plan, each in its final approved version
 .claude/skills/                   pixel-art (art workflow), update-docs (/update-docs: CLAUDE.md, README.md, changelog.txt),
+                                  preview (/preview: new README gif from a race),
                                   commit (/commit: small commits in the project format, never pushes),
-                                  pr-description (/pr-description: pull request title and description)
+                                  pull-request (/pull-request: pull request title and description)
 changelog.txt                     dated log of changes, newest first (new dates and entries go on top)
 assets/<category>/                PNG exports by category (car, effects, hud, props, landscapes)
 assets/<category>/raw/            editable sources (.pxo / .pvx), same name as the PNG
-preview/                          README gif
+preview/                          README gif (preview.gif, replaced by /preview)
 ```
 - **Import order is critical.** `main.py` registers `'env'`, `'logging'` and `'assets'` in the `LocatorManager` **before** it imports the engine, because the domain modules read the locator at import time. For example, `SettingsRacing.MAX_VISIBLE_SLICE_Z` uses `env.RENDER_HEIGHT`, and the renderers read `'assets'`. A new module must never be imported before that registration.
 - **Each view's camera follows its car.** `RetroGearEngine.follow_camera()` calls `ViewRender.follow()` for both views, which puts the camera `CAR_Z_OFFSET` slices behind the followed car, offset by its lane `x` (-1 left road edge, +1 right road edge). The followed car stays fixed at the bottom center of its view.

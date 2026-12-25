@@ -1,0 +1,31 @@
+# the turning frame: straight, left, right (the mirrored left), then both sides with nitro flames on the exhausts
+# no other cars: only the player's car is under test
+set traffic=0
+set rival_gap=-1000
+wait_until state==1 timeout=5
+set z=3000
+set x=0
+set speed=50
+hold accelerate
+wait 0.2
+capture straight crop=80,58,96,54 zoom=3
+hold left
+wait 0.2
+capture left crop=80,58,96,54 zoom=3
+release left
+hold right
+wait 0.2
+capture right crop=80,58,96,54 zoom=3
+release right
+set x=0
+tap nitro
+expect nitro_active==1
+hold left
+wait 0.2
+capture left_nitro crop=80,58,96,54 zoom=3
+release left
+hold right
+wait 0.2
+capture right_nitro crop=80,58,96,54 zoom=3
+release right
+expect offroad==0

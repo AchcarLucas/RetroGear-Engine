@@ -179,10 +179,10 @@ Here is the complete file:
    ```
      [inline] line 3: expect lap==2 -> PASS (lap=2)
      ...
-     [inline] OK (6419 steps, 106.98s simulated)
+     [inline] OK (6835 steps, 113.92s simulated)
    ```
 
-   Nobody steers, so the curves push the car onto the grass and into the signs, and the race takes about 104 seconds instead of a little over 40. That is fine for this check: it proves the laps count and the race ends. Change `lap==2` to your number of laps.
+   Nobody steers, so the curves push the car onto the grass and into the signs, and the race takes about 111 seconds instead of a little over 40. The 19 other cars finish well before it. That is fine for this check: it proves the laps count and the race ends. Change `lap==2` to your number of laps.
 
 3. **Play it.** Set `TRACK=my_track` in `.env`, then start the game:
 
@@ -462,10 +462,10 @@ Each picture is labelled `seg01`, `seg02` and so on, taken with the camera at th
 
 **Drive to the finish:** see step 2 of "Run it" above.
 
-**Look at one place.** `set camera_z=<slice>` moves the camera to a slice, and `capture` takes a picture. `crop=x,y,w,h zoom=N` enlarges part of the 256×224 picture. Props are clear only within about 20 slices of the camera, so aim a little before them. The cones of `my_track` are at slices 1090 and 1130 (the last segment starts at 1000):
+**Look at one place.** `set camera_z=<slice>` moves the camera to a slice, and `capture` takes a picture. `crop=x,y,w,h zoom=N` enlarges part of the 256×224 picture. The picture is split in two: rows 0 to 111 are the player's view, rows 112 to 223 the rival's. `set camera_z` moves the player, so crop the top half. Props are clear only within about 20 slices of the camera, so aim a little before them. The cones of `my_track` are at slices 1090 and 1130 (the last segment starts at 1000):
 
 ```
-python3 .claude/scripts/capture_frames.py --track my_track --inline "wait 4.5; set camera_z=1075; capture cones; capture cones_zoom crop=64,112,128,64 zoom=3" --out /tmp/retrogear/spot
+python3 .claude/scripts/capture_frames.py --track my_track --inline "wait 4.5; set camera_z=1080; capture cones; capture cones_zoom crop=64,44,128,48 zoom=3" --out /tmp/retrogear/spot
 ```
 
 This writes `inline_sheet_1.png` (full pictures) and `inline_zoom_1.png` (zoomed crops). `wait 4.5` lets the countdown finish first.
@@ -494,7 +494,7 @@ The summary line is a quick check: lap length in slices, number of props and lap
 | `--keep-frames` | Also save every capture as its own PNG. |
 | `--baseline <earlier out>` | Compare with an earlier run made with `--keep-frames`, as a share of changed pixels per picture. |
 
-**Script commands:** `hold <action>`, `release <action>`, `tap <action>`, `wait <seconds>`, `wait_frames <n>`, `wait_until <var><op><number> [timeout=<s>]`, `set <var>=<number>` (`z`, `camera_z`, `x`, `speed`, `fuel`, `nitro`, `lap`), `capture <label>` and `expect <var><op><number>`. The actions are `accelerate`, `brake`, `left`, `right`, `nitro` and `restart`. `state==2` means the race is finished. The full format is described at the top of `capture_frames.py`.
+**Script commands:** `hold <action>`, `release <action>`, `tap <action>`, `wait <seconds>`, `wait_frames <n>`, `wait_until <var><op><number> [timeout=<s>]`, `set <var>=<number>` (`z`, `camera_z`, `x`, `speed`, `fuel`, `nitro`, `lap`, and for the other cars `traffic`, `rival_gap`, `autopilot`), `capture <label>` and `expect <var><op><number>`. The actions are `accelerate`, `brake`, `left`, `right`, `nitro` and `restart`. `state==2` means the race is finished. The full format is described at the top of `capture_frames.py`.
 
 **Exit codes:** 0 when everything passed, 1 when an `expect` failed or a `wait_until` timed out, 2 for a script error or a track error.
 

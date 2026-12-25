@@ -104,6 +104,11 @@ cp .env.example .env
 python3 -m src.main
 ```
 
+or
+```
+.venv/bin/python3 -m src.main
+```
+
 The game draws at 256×224 (`RENDER_WIDTH` × `RENDER_HEIGHT`) and scales it by a whole number to fit the window (`SCREEN_WIDTH` × `SCREEN_HEIGHT`), both set in `.env`. The picture is always split in two 256×112 halves, each with its own HUD: the top half follows your car and the bottom half follows your rival.
 
 The track comes from `TRACK` in `.env`: a track id from the `tracks/` folder (default `green_hills`, the file `tracks/green_hills.json`) or the path to a `.json` file. Tracks are plain JSON files, so you can build your own without touching the code: see the tutorial in [`tracks/README.md`](tracks/README.md). If a track file has mistakes, the game lists every problem in the terminal and does not start the race.

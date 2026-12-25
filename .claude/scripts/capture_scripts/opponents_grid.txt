@@ -1,0 +1,18 @@
+# starting grid: 20 cars in rows of two on the lanes beside the center lane (Green Hills x = -2/3 and +2/3),
+# the player (red) back left and the rival (purple) back right; then the launch into the pack
+expect traffic==18
+expect position==20
+expect rival_position==19
+expect x<-0.6
+expect rival_x>0.6
+capture grid
+capture grid_cars crop=0,40,256,72 zoom=3
+wait_until state==1 timeout=5
+hold accelerate
+wait 1
+capture launch
+wait 5
+capture pack
+capture pack_cars crop=0,40,256,72 zoom=3
+expect speed_kmh>100
+expect position<=20

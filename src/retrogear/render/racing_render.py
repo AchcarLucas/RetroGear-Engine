@@ -9,6 +9,7 @@ from src.retrogear.racing.road_racing import RoadRacing, ColorsRacing, ObjectsRa
 from src.retrogear.racing.prop_racing import PropRacing
 
 from src.retrogear.render.backdrop_render import BackdropRender
+from src.retrogear.render.traffic_render import TrafficRender
 
 from src.retrogear.utils.color_palette import ColorPalette
 from src.retrogear.utils.math_tools import MathTools
@@ -30,9 +31,9 @@ class RacingRender(IEngine):
     def __init__(self, racing_track: TrackRacing=None):
         self.racing_track = racing_track
 
-        # internal canvas size (pixel art resolution)
-        self.view_width: int = env.RENDER_WIDTH
-        self.view_height: int = env.RENDER_HEIGHT
+        # size of one view of the split screen (pixel art resolution)
+        self.view_width: int = SettingsRacing.VIEW_WIDTH
+        self.view_height: int = SettingsRacing.VIEW_HEIGHT
 
         self.center_screen_x: int = self.view_width // 2
         self.horizon_y: int = SettingsRacing.HORIZON_Y
@@ -49,6 +50,10 @@ class RacingRender(IEngine):
 
         self.backdrop_render = BackdropRender(racing_track.backdrop if racing_track is not None else None)
 
+        # other cars on the road (racers), drawn between the props by depth
+        self.traffic = []
+        self.traffic_render = TrafficRender()
+
     def set_racing_track(self,
                          racing_track: TrackRacing
         ):
@@ -57,6 +62,12 @@ class RacingRender(IEngine):
         """
         self.racing_track = racing_track
         self.backdrop_render.backdrop = racing_track.backdrop
+
+    def set_traffic(self, racers: list):
+        """
+            Cars to draw in this view (every racer but the followed one).
+        """
+        self.traffic = racers
 
     def follow(self, camera_z: float, camera_offset: float):
         """
@@ -108,7 +119,7 @@ class RacingRender(IEngine):
 
             heading_accumulator += segment.racing_curve_factor
             curve_accumulator += heading_accumulator
-            elevator_accumulator += segment.racing_elevation_factor
+            elevator_accumulator += segment.racing_elevation_factor * SettingsRacing.ELEVATION_SCALE
 
             road: RoadRacing = self.project(
                 slice_z=slice_z,
@@ -259,16 +270,24 @@ class RacingRender(IEngine):
 
     def render_props(self, screen, near: bool):
         """
-            Props from far to near. A prop on world index j sits between slices k and k-1
-            (k = j - floor(camera_z)), interpolated by the camera's fractional distance.
+            Props and cars from far to near. A prop on world index j sits between slices k and k-1
+            (k = j - floor(camera_z)), interpolated by the camera's fractional distance. A car is
+            drawn before the props of the first slice nearer than it.
         """
         base_z = MathTools.floor(self.camera_z)
         fraction = self.camera_z - base_z
+
+        cars = self.cars_by_depth(near)
+        next_car = 0
 
         for slice_z in range(len(self.p_road) - 1, 0, -1):
             depth = slice_z - fraction
             if (depth <= SettingsRacing.CAR_Z_OFFSET) != near:
                 continue
+
+            while next_car < len(cars) and cars[next_car][0] > depth:
+                self.render_traffic_car(screen, depth=cars[next_car][0], racer=cars[next_car][1])
+                next_car += 1
 
             props = self.racing_track.get_props_at(base_z + slice_z)
             if len(props) == 0:
@@ -303,6 +322,64 @@ class RacingRender(IEngine):
                         perspective=perspective,
                         clip_y=clip_y
                     )
+
+        # cars nearer than every slice of this pass
+        while next_car < len(cars):
+            self.render_traffic_car(screen, depth=cars[next_car][0], racer=cars[next_car][1])
+            next_car += 1
+
+    def cars_by_depth(self, near: bool) -> list:
+        """
+            (depth, racer) of the visible cars of this pass, far to near.
+            Depth is the distance in slices from the camera.
+        """
+        if len(self.traffic) == 0 or len(self.p_road) < 2:
+            return []
+
+        length = self.racing_track.get_max_distance()
+        far_limit = len(self.p_road) - 1
+        cars = []
+        for racer in self.traffic:
+            depth = (racer.car.z - self.camera_z) % length
+            if depth < SettingsRacing.MIN_CAR_DEPTH or depth >= far_limit:
+                continue
+            if (depth <= SettingsRacing.CAR_Z_OFFSET) != near:
+                continue
+            cars.append((depth, racer))
+
+        cars.sort(key=lambda item: (-item[0], item[1].grid_index))
+        return cars
+
+    def road_at_depth(self, depth: float) -> tuple:
+        """
+            (center_x, base_y, half_width, perspective, clip_y) of the road at a fractional depth,
+            interpolated like the props between the projected slices around it.
+        """
+        index = MathTools.floor(depth)
+        t = depth - index
+
+        road_near = self.p_road[index][0]
+        road_far = self.p_road[index + 1][0]
+
+        center_x = MathTools.lerp(road_near.center_road, road_far.center_road, t)
+        base_y = MathTools.lerp(road_near.relative_z, road_far.relative_z, t)
+        half_width = MathTools.lerp(road_near.road_width, road_far.road_width, t) / 2
+        perspective = MathTools.lerp(self.perspective(index), self.perspective(index + 1), t)
+
+        return center_x, base_y, half_width, perspective, self.clip_y[index + 1]
+
+    def render_traffic_car(self, screen, depth: float, racer):
+        center_x, base_y, half_width, perspective, clip_y = self.road_at_depth(depth)
+        self.traffic_render.render_car(
+            screen=screen,
+            racer=racer,
+            center_x=center_x,
+            base_y=base_y,
+            half_width=half_width,
+            perspective=perspective,
+            clip_y=clip_y,
+            blit=self.blit_clipped
+        )
 
     def render_prop(self,
                     screen,
@@ -430,7 +507,7 @@ class RacingRender(IEngine):
             stribe_color = colors.road_color_b
 
         # two lines per whole unit of width, splitting the road into equal lanes
-        n_lines = 2 * max(1, int(road.width_factor))
+        n_lines = TrackRacing.lane_lines(road.width_factor)
         lane_spacing = road.road_width / (n_lines + 1)
 
         road_width_normalized = MathTools.normalize(road.road_width / road.width_factor, 0.0, 1.0) * 0.5

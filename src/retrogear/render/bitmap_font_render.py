@@ -119,3 +119,14 @@ class BitmapFontRender():
         hundredths = int(seconds * 100 + 0.5)
         minutes = min(99, hundredths // 6000)
         return f"{minutes:02d}'{(hundredths // 100) % 60:02d}\"{hundredths % 100:02d}"
+
+    @staticmethod
+    def format_position(position: int) -> str:
+        """
+            1ST, 2ND, 3RD, 4TH ... 11TH, 12TH, 13TH ... 21ST.
+        """
+        if 10 <= position % 100 <= 20:
+            suffix = "TH"
+        else:
+            suffix = {1: "ST", 2: "ND", 3: "RD"}.get(position % 10, "TH")
+        return f"{position}{suffix}"

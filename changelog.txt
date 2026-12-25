@@ -1,5 +1,55 @@
 ## Changelog
 
+### 2026-12-25
+
+- CLAUDE.md and README.md: opponents and split screen
+  Refreshed with /update-docs:
+  * CLAUDE.md: summary, status table, decisions, dev tools, architecture,
+    camera and frame order per view, and the car color variants;
+  * README.md: the split screen, the race against 19 cars, the new debug
+    options and the new plan in the plan list.
+
+- .claude/skills/update-docs/SKILL.md
+  Simpler changelog, as the user asked:
+  * a "Changelog format" section: short entries in the layout of the older
+    sections, without tuning values, measurements or test results;
+  * a re-run only redoes the docs that are still missing or stale.
+
+- tracks/README.md
+  Tutorial updated for the split screen: example outputs and crops for the
+  two halves, and the new set variables for the other cars.
+
+- .claude/scripts/capture_frames.py and .claude/scripts/capture_scripts/*.txt
+  * capture_frames.py: documents the new set variables (traffic, rival_gap,
+    autopilot);
+  * older scripts: crops on the top half, and no other cars on the road;
+  * new scripts: split_screen, opponents_grid, opponents_bump,
+    opponents_avoid, opponents_block, race_position and balance.
+
+- Race against 19 AI cars on an always-on split screen (src/)
+  18 bots and a purple rival; the player starts 20th, beside the rival.
+  * split screen: two halves, each with its own camera, car and HUD
+    (view_render.py, retrogear_engine.py, racing_render.py,
+    backdrop_render.py);
+  * AI cars: grid, painted lanes, overtaking, blocking and the rival's
+    nitro (field_racing.py, racer_racing.py, driver_racing.py);
+  * other cars drawn among the props, and car-vs-car bumps
+    (traffic_render.py, car_render.py, player_racing.py);
+  * HUD: race position, every car on the minimap and the finishing
+    position in the results (hud_render.py, bitmap_font_render.py);
+  * settings and helpers (settings_racing.py, track_racing.py,
+    math_tools.py, color_palette.py).
+
+- assets/car/: color variants of the car (+ .pvx in raw/)
+  car_straight and car_brake_lights in blue, yellow and silver for the bots
+  and purple for the rival. Listed in the README gallery.
+
+- .claude/plans/opponents_split_screen.md
+  The approved plan: opponents, split screen, bumps and race position.
+
+- preview/preview.gif
+  Re-recorded with the wider road.
+
 ### 2026-12-24
 
 - Wider road and equal lanes (tracks/green_hills.json, racing_render.py)

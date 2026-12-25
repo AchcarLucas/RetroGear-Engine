@@ -29,3 +29,8 @@ class ColorPalette():
     HUD_PLAYER_DOT = (255, 64, 64)
     HUD_REC = (255, 64, 64)
     HUD_WARNING = (255, 236, 39)
+    HUD_RIVAL_DOT = (176, 96, 255)
+    HUD_OPPONENT_DOT = (255, 236, 39)
+
+    # line between the two halves of the split screen
+    SPLIT_LINE = (0, 0, 0)

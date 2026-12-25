@@ -1,4 +1,7 @@
 # last lap: crossing the line ends the race, the car brakes and the results show; ENTER restarts
+# no other cars: only the player's car is under test
+set traffic=0
+set rival_gap=-1000
 wait_until state==1 timeout=5
 hold accelerate
 wait 3

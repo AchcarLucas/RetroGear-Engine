@@ -1,4 +1,7 @@
 # off the road: speed capped at 40%, dust, bumpy car; back on the road it recovers
+# no other cars: only the player's car is under test
+set traffic=0
+set rival_gap=-1000
 wait_until state==1 timeout=5
 hold accelerate
 set z=3000
@@ -8,7 +11,7 @@ wait_until offroad==1 timeout=5
 release left
 wait 2
 capture offroad
-capture offroad_car crop=80,160,96,64 zoom=4
+capture offroad_car crop=80,64,96,48 zoom=4
 expect speed<=24.5
 hold right
 wait_until offroad==0 timeout=5

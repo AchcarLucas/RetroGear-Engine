@@ -44,6 +44,21 @@ class TrackRacing():
         """
         return round(segment_racing.racing_length * SettingsRacing.DISTANCE_PER_LENGTH)
 
+    @staticmethod
+    def lane_lines(width_factor: float) -> int:
+        """
+            Dashed lane lines of a road: two per whole unit of width, at least two.
+        """
+        return 2 * max(1, int(width_factor))
+
+    @staticmethod
+    def lane_centers(width_factor: float) -> List[float]:
+        """
+            Lane positions x (-1 left edge, +1 right edge) of the painted lanes, left to right.
+        """
+        count = TrackRacing.lane_lines(width_factor) + 1
+        return [-1.0 + (2 * index + 1) / count for index in range(count)]
+
     def append(self, segment_racing: SegmentRacing):
         self.segments_racing.append(segment_racing)
         for _ in range(TrackRacing.segment_slices(segment_racing)):

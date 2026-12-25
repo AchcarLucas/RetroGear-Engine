@@ -7,7 +7,7 @@ wait 0.1
 capture climbing
 wait_until z>=1950 timeout=5
 capture crest
-capture crest_zoom crop=64,90,128,48 zoom=3
+capture crest_zoom crop=64,36,128,48 zoom=3
 wait 0.6
 capture downhill
 set z=500

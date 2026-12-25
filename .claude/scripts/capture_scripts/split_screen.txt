@@ -1,0 +1,15 @@
+# split screen: the player on top, the rival on the bottom, each half with its own camera, car and HUD
+capture grid
+capture top_half crop=0,0,256,112 zoom=3
+capture bottom_half crop=0,112,256,112 zoom=3
+expect position==20
+expect rival_position==19
+wait_until state==1 timeout=5
+hold accelerate
+wait 2
+capture launch
+wait 4
+capture pack
+capture pack_bottom crop=0,112,256,112 zoom=3
+expect lap==1
+expect rival_lap==1

@@ -106,6 +106,14 @@ python3 .claude/scripts/capture_frames.py --track <id | file.json> --tour --out 
   - input only from key events (no `pygame.key.get_pressed`);
   - no randomness or wall clock inside a step: the AI's only chance is `MathTools.hash01`, a stateless hash.
 
+## Skills (`.claude/skills/`)
+| Skill | Runs | What it does |
+|---|---|---|
+| `pixel-art` | By Claude, for any art task | Draws and checks sprites in the game's style (small palettes, no anti-aliasing, even sizes) with Pivxel. Drafts go to the scratchpad; `assets/` is written only after the user approves |
+| `update-docs` | Only when the user types `/update-docs` | Refreshes `CLAUDE.md`, `README.md` and `changelog.txt`, one agent per file. A re-run only redoes what is missing. The changelog stays short, in the layout of the older entries |
+| `commit` | Only when the user types `/commit` | Splits the work into small commits (assets, code, tools, skills, docs) as ` - <message>`, with no trailer and no push |
+| `pr-description` | Only when the user types `/pr-description` | Writes the pull request title and description in English, from the commits `main` does not have yet. Never creates the pull request or pushes |
+
 ## Architecture
 ```
 src/main.py                       entry: load_dotenv → managers → locator ('env', 'logging', 'assets') → engine.run()
@@ -134,7 +142,8 @@ tracks/                           track files (<id>.json, schema version 1), pro
 .claude/scripts/                  capture_frames.py (headless capture driver) and capture_scripts/*.txt (input scripts)
 .claude/plans/                    project plans, one .md per plan, each in its final approved version
 .claude/skills/                   pixel-art (art workflow), update-docs (/update-docs: CLAUDE.md, README.md, changelog.txt),
-                                  commit (/commit: small commits in the project format, never pushes)
+                                  commit (/commit: small commits in the project format, never pushes),
+                                  pr-description (/pr-description: pull request title and description)
 changelog.txt                     dated log of changes, newest first (new dates and entries go on top)
 assets/<category>/                PNG exports by category (car, effects, hud, props, landscapes)
 assets/<category>/raw/            editable sources (.pxo / .pvx), same name as the PNG

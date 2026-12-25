@@ -13,9 +13,9 @@ Refreshes the three project docs in one command:
 |---|---|
 | `CLAUDE.md` | Updated **only where it is stale or missing something** |
 | `README.md` | Updated, **keeping its current structure** |
-| `changelog.txt` | New entries for the changes made so far, **keeping its current structure** |
+| `changelog.txt` | New entries for the changes made so far, **short and simple**, keeping its current structure |
 
-One agent per file, launched in parallel. Text the user typed after `/update-docs` is extra context for every agent, for example "focus on the HUD" or "leave out the sprite work".
+One agent per file that needs work, launched in parallel: all three on a first run, only the files still missing or stale on a re-run (see step 2). Text the user typed after `/update-docs` is extra context for every agent, for example "focus on the HUD" or "leave out the sprite work".
 
 ## 1. Collect the facts (main session, read-only)
 
@@ -27,8 +27,9 @@ Agents start without this conversation, so gather everything they need first.
 2. **Work not committed yet:**
    - `git status --short` lists staged, unstaged and untracked files;
    - `git diff --cached --stat` and `git diff --stat` show the size of each change.
-3. **Entries already written:** `git diff -- changelog.txt` shows changelog lines not committed yet, so they are not repeated.
+3. **Entries already written:** `git diff -- changelog.txt` shows changelog lines not committed yet, so they are not repeated. If the user rejected them, the changelog agent replaces them instead; the committed entries never change.
 4. **What git does not show, taken from this conversation:**
+   - what an earlier `/update-docs` pass already changed that is not committed yet, and what the user asked to redo;
    - decisions the user made;
    - renames;
    - tuned values;
@@ -41,18 +42,24 @@ Agents start without this conversation, so gather everything they need first.
 
 Write a **fact list**: one line per change, with paths and commit hashes. Every agent gets the same list.
 
-## 2. Launch three agents in parallel
+## 2. Launch the agents in parallel
 
-Send **one message with three Agent calls**, one per file. Each prompt holds:
+Launch one agent per file that still needs work, all in **one message**:
+- **First run:** all three files.
+- **Re-run:** when an earlier pass already refreshed some files and their edits are not committed yet, launch agents only for the files still missing or stale. For example, when the user asks for a different changelog, launch only the `changelog.txt` agent.
+- **Before skipping a file**, check that nothing changed since that pass touches what the file describes. A `grep` of the file is enough.
+- **Report** the skipped files, and why.
+
+Each prompt holds:
 - the fact list;
 - the user's extra context, if any;
 - the shared rules below, copied in full;
-- that file's task from the table further down.
+- that file's task from the table further down, and for `changelog.txt` the "Changelog format" section too.
 
 ### Shared rules (copy into every prompt)
 
 - **Read first:** read `CLAUDE.md` and follow its "Restrictions" section.
-- **Your file only:** edit only your own file. Two other agents are editing the other two files at the same time.
+- **Your file only:** edit only your own file. Other agents may be editing the other docs at the same time.
 - **Files you must not open:**
   - git-ignored files (`.env`, `.venv/`, `__pycache__/`);
   - `.claude/settings.local.json`;
@@ -78,16 +85,63 @@ Send **one message with three Agent calls**, one per file. Each prompt holds:
 |---|---|
 | `CLAUDE.md` | Edit only if something is stale or missing. Areas to check: the reference status table, the architecture block, the commands, Dev tools, the asset notes, and rules the user stated. Keep it concise: detailed reference material belongs in the skills. Keep the quirk list, and update a quirk only if the code around it really changed. Do not add commands: only the ones that exist may be listed. |
 | `README.md` | Keep the sections in their order, the headings (`###` sections, `####` gallery groups), the galleries and the install steps. Put new content in the section where it belongs, or in a new `###` section at the end. Every PNG under `assets/` (`assets/<category>/*.png`, never the `raw/` folders) must appear in the gallery exactly once, with its category path, and every gallery image must exist. Commands may only come from the `CLAUDE.md` "Commands" list. The "Plans and changelog" section must list exactly the files in `.claude/plans/`. |
-| `changelog.txt` | Keep the structure: the `## Changelog` title, `### YYYY-MM-DD` sections, and entries of the form `- <path or file group>` with a description indented by 2 spaces, wrapped at about 80 columns, with optional `  * ` sub-bullets. **Newest first, oldest last:** today's date section (`date +%F`) sits right below `## Changelog` (create it there if it is missing), and new entries go at the top of that section, the most recent first. Never rewrite or reorder the old entries. Group related files into one entry. Also record, in general terms, the `CLAUDE.md` and `README.md` edits the other two agents make in this run. |
+| `changelog.txt` | Add this run's entries as "Changelog format" below says: short and simple, newest first. Never rewrite or reorder the old entries. |
+
+### Changelog format (copy into the `changelog.txt` prompt)
+
+The changelog is a simple log: a reader should see at a glance what changed and where. The details live in the diffs, the plans and `CLAUDE.md`.
+
+- **Structure:** keep the `## Changelog` title and the `### YYYY-MM-DD` sections.
+- **Order:**
+  - newest first, oldest last;
+  - today's section (`date +%F`) sits right below `## Changelog`; create it there if it is missing;
+  - new entries go at the top of that section, the most recent first;
+  - never rewrite or reorder the old entries, even long ones.
+- **One entry per change:** a feature, a fix, an asset set, a tool, a plan or the doc refresh. Never one entry per file.
+- **Entry form:** the same layout as the older sections:
+  - a title line, `- <path or file group>` or `- <topic> (<paths>)`;
+  - one or two lines under it, indented by 2 spaces, saying what changed;
+  - optional `  * ` sub-bullets, one per file or part, one or two lines each; each ends with `;`, the last with `.`;
+  - a blank line between entries, and lines wrapped at about 80 columns.
+- **Keep it short:** a few lines per entry. A sub-bullet says what changed, not how.
+- **Leave out:**
+  - tuning values, measurements and timings;
+  - test and capture results, and how something was checked;
+  - class, method and constant names;
+  - the reasons behind design choices.
+- **Doc refresh:** the `CLAUDE.md` and `README.md` edits not committed yet get one entry, even when an earlier pass made them, such as `- CLAUDE.md and README.md: <topic>` with one sub-bullet per file.
+- **Checking:** compare each entry with the fact list and the diffs. A simple entry holds nothing to measure, so do not run the game or the capture driver.
+
+Example:
+
+```
+### 2026-12-25
+
+- CLAUDE.md and README.md: opponents and split screen
+  Refreshed with /update-docs:
+  * CLAUDE.md: summary, status table, architecture and dev tools;
+  * README.md: the split screen and the race against 19 cars.
+
+- Race against 19 AI cars on an always-on split screen (src/)
+  18 bots and a purple rival; the player starts 20th, beside the rival.
+  * split screen: two halves, each with its own camera, car and HUD;
+  * AI cars: painted lanes, overtaking, blocking and the rival's nitro.
+
+- .claude/plans/opponents_split_screen.md
+  The approved plan: opponents, split screen, bumps and race position.
+```
 
 ## 3. Check and report (main session)
 
 1. **Diffs:** read `git diff -- CLAUDE.md README.md changelog.txt`.
-2. **Changelog vs. real edits:** compare this run's changelog entry with what the other two agents actually changed. Fix small mismatches yourself.
+2. **Changelog:** check two things, and fix small mismatches yourself:
+   - this run's entries follow "Changelog format": the layout of the older sections, short, with no tuning values, measurements or test results;
+   - the doc-refresh entry matches the `CLAUDE.md` and `README.md` edits not committed yet.
 3. **Gallery:** check the README gallery against every PNG under `assets/` outside the `raw/` folders: `find assets -name '*.png' -not -path '*/raw/*'`.
 4. **Nothing else changed:** run `git status --short`. Besides what was already there before the run, only these three files may be modified.
 5. **Report to the user** in the user's language:
    - one line per file with what changed;
+   - the files skipped in step 2, and why;
    - anything an agent was unsure about, or left out on purpose.
    
    Do not commit. Commits happen only when the user asks, using the `CLAUDE.md` commit format.

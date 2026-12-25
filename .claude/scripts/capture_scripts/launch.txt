@@ -1,4 +1,7 @@
 # standing start: countdown, GO, wheelspin smoke, gears climbing
+# no other cars: only the player's car is under test
+set traffic=0
+set rival_gap=-1000
 capture count_3
 wait 1.2
 capture count_2
@@ -6,7 +9,7 @@ wait_until state==1 timeout=5
 hold accelerate
 wait 0.3
 capture go_smoke
-capture go_smoke_car crop=80,160,96,64 zoom=4
+capture go_smoke_car crop=80,64,96,48 zoom=4
 wait_until speed>=20 timeout=5
 expect gear>=2
 wait_until speed_kmh>=200 timeout=20

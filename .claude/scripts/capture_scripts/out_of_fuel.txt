@@ -1,4 +1,7 @@
 # empty tank: the car coasts to a stop and the race ends; ENTER restarts
+# no other cars: only the player's car is under test
+set traffic=0
+set rival_gap=-1000
 wait_until state==1 timeout=5
 hold accelerate
 wait 2

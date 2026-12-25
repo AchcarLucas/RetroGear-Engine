@@ -1,0 +1,11 @@
+# balance: holding only the throttle, never steering, the curves throw the car off the road and into
+# the props, and the field (bots up to 93% of top speed) leaves it near the back; a clean full race
+# is in race_position
+hold accelerate
+wait_until state==1 timeout=5
+wait 30
+capture lap1_offroad
+wait_until lap==2 timeout=200
+capture lap2
+expect position>=15
+expect hits>=5

@@ -28,7 +28,11 @@
         tap <action> [frames]                  press, wait (default 3 frames), release
         wait <seconds> / wait_frames <n>       advance the simulation
         wait_until <var><op><number> [timeout=<s>]   advance until true (default timeout 30 s)
-        set <var>=<number>                     teleport/prepare (z, camera_z, x, speed, fuel, nitro, lap)
+        set <var>=<number>                     teleport/prepare (z, camera_z, x, speed, fuel, nitro, lap),
+                                               or the field: traffic=<n> keeps n of the 18 bots (0: only the rival),
+                                               rival_gap=<slices> puts the rival ahead (negative: behind) in the
+                                               player's lane at its speed, autopilot=<cap> lets an AI driver take
+                                               the player's car (0: keys again)
         capture <label> [crop=x,y,w,h] [zoom=N]
         expect <var><op><number>
     Actions: accelerate, brake, left, right, nitro, restart, plus record (F11) and snapshot (F12).

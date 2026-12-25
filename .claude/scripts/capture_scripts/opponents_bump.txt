@@ -1,0 +1,39 @@
+# car-vs-car contact, with the rival as the only other car (traffic=0)
+# rear: the player runs into the rival from behind: held to 3/4 of its speed, sparks on both cars, OUCH
+set traffic=0
+wait_until state==1 timeout=5
+hold accelerate
+wait 2
+set z=100
+set x=0
+set speed=30
+set rival_gap=8
+set speed=55
+wait_until bumps>=1 timeout=3
+expect speed<35
+expect hits==0
+wait_frames 4
+capture rear_bump
+capture rear_bump_cars crop=48,24,160,88 zoom=3
+# side: the rival level on the right, the player steers into it: both pushed apart, no speed lost
+release accelerate
+tap restart
+set traffic=0
+wait_until state==1 timeout=5
+hold accelerate
+wait 2
+set z=100
+set x=0
+set speed=40
+set rival_gap=0
+set x=-0.5
+hold right
+wait_until bumps>=1 timeout=3
+release right
+expect speed>35
+wait_frames 4
+capture side_bump
+capture side_bump_cars crop=0,40,256,72 zoom=3
+wait 0.5
+expect x<-0.3
+expect hits==0

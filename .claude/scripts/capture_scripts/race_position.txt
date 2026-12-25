@@ -1,0 +1,20 @@
+# a full race on autopilot (a debug AI driver at the player's wheel, rival skill, no blocking or catch-up):
+# the position climbs from 20TH, the results show the place, and the rival finishes close behind
+set autopilot=1
+expect position==20
+wait_until state==1 timeout=5
+wait 20
+capture lap1_pack
+wait_until lap==2 timeout=120
+capture lap2
+wait_until lap==3 timeout=120
+capture lap3
+wait_until state>=2 timeout=120
+expect state==2
+expect position<=3
+expect hits==0
+expect rival_gap>-300
+capture finish
+wait 3
+capture results
+capture results_panel crop=48,46,160,124 zoom=2

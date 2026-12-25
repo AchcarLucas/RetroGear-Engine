@@ -1,0 +1,22 @@
+# the rival in the left lane with the cones of segment 6 ahead (x=-0.45 at z 1150-1170, inside its look-ahead):
+# it moves to the center lane and passes clean; the player follows in the right lane (rival in the bottom half)
+set traffic=0
+wait_until state==1 timeout=5
+hold accelerate
+wait 1
+set z=1060
+set speed=45
+set x=-0.667
+set rival_gap=35
+set x=0.667
+expect rival_x<-0.6
+capture rival_sees_cones
+capture rival_sees_cones_bottom crop=0,112,256,112 zoom=3
+wait_until rival_z>=1140 timeout=5
+capture rival_at_cones
+capture rival_at_cones_bottom crop=0,112,256,112 zoom=3
+expect rival_x>-0.3
+wait_until rival_z>=1230 timeout=5
+capture rival_past_cones
+expect rival_hits==0
+expect hits==0

@@ -1,4 +1,7 @@
 # a lap counts once per crossing of the gantry line; the start crossing does not count
+# no other cars: only the player's car is under test
+set traffic=0
+set rival_gap=-1000
 wait_until state==1 timeout=5
 hold accelerate
 wait_until z<100 timeout=5

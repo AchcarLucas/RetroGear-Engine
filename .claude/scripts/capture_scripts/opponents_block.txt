@@ -1,0 +1,19 @@
+# blocking: with the player close behind in another lane, the rival moves lane by lane in front of it
+# (one seeded roll per encounter: the rival's first roll blocks)
+set traffic=0
+wait_until state==1 timeout=5
+hold accelerate
+wait 2
+set z=100
+set speed=45
+set x=-0.667
+set rival_gap=15
+set x=0.667
+capture rival_left
+expect rival_x<-0.6
+wait 1
+capture rival_moving
+wait 1.5
+capture rival_in_front
+expect rival_x>0.6
+expect x>0.6

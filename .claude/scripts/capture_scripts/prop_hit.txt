@@ -13,6 +13,6 @@ wait_until hits>=1 timeout=5
 expect speed<20
 wait_frames 4
 capture hit_sparks
-capture hit_car crop=72,150,112,74 zoom=4
+capture hit_car crop=72,56,112,56 zoom=4
 wait 1
 expect hits>=1

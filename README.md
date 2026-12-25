@@ -3,6 +3,15 @@
 ### Preview
 ![My GIF](preview/preview.gif)
 
+#### How it evolved
+
+| 1. First preview | 2. Phase 1 | 3. Wider road | 4. Opponents and split screen |
+| :---: | :---: | :---: | :---: |
+| [![First preview](preview/history/thumbs/01_first_preview.gif)](preview/README.md) | [![Phase 1](preview/history/thumbs/02_phase_1.gif)](preview/README.md) | [![Wider road](preview/history/thumbs/03_wider_road.gif)](preview/README.md) | [![Opponents and split screen](preview/history/thumbs/04_overtakes_nitro.gif)](preview/README.md) |
+| 2026-05-30 | 2026-12-24 | 2026-12-24 | 2026-12-25 |
+
+Click a picture to open the [preview museum](preview/README.md), with the full GIFs and what changed in each version.
+
 ### Pixel Art Assets
 This project includes the following pixel art assets:
 
@@ -167,5 +176,6 @@ The project's plans are in `.claude/plans/`, one file per plan, each in its fina
 - `phase_1.md` — the phase 1 code plan: the playable time trial, the capture tool, input scripts, record and replay
 - `assets_and_track_files.md` — assets sorted into category folders, and tracks loaded from JSON files in `tracks/` (format, prop catalog, validation, tutorial)
 - `opponents_split_screen.md` — the race against 19 AI cars (18 bots and a rival), the always-on split screen (you on top, the rival below), car-vs-car bumps, the position readout and the colored car sprites
+- `preview_museum.md` — the page in `preview/` that keeps every past README GIF, with the date and commit of each one
 
 `changelog.txt` at the repo root is a dated log of changes. In Claude Code, `/update-docs` refreshes `CLAUDE.md`, `README.md` and `changelog.txt` from the changes made since the last changelog entry (and the GIF at the top of this page when the game changed), `/commit` splits the current work into small commits in the project's message format (it never pushes), `/pull-request` writes the title and description of a pull request for you to paste into GitHub (it never creates it), and `/preview` replaces that GIF with the best moment of a race. They run only when you type them.

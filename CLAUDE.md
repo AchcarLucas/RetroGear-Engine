@@ -154,7 +154,9 @@ tracks/                           track files (<id>.json, schema version 1), pro
 changelog.txt                     dated log of changes, newest first (new dates and entries go on top)
 assets/<category>/                PNG exports by category (car, effects, hud, props, landscapes)
 assets/<category>/raw/            editable sources (.pxo / .pvx), same name as the PNG
-preview/                          README gif (preview.gif, replaced by /preview and /update-docs)
+preview/                          README gif (preview.gif, replaced by /preview and /update-docs), and the preview museum: README.md
+                                  (page), history/ (past gifs) and history/thumbs/ (light copies shown in the main README);
+                                  entries are added only when the user asks
 ```
 - **Import order is critical.** `main.py` registers `'env'`, `'logging'` and `'assets'` in the `LocatorManager` **before** it imports the engine, because the domain modules read the locator at import time. For example, `SettingsRacing.MAX_VISIBLE_SLICE_Z` uses `env.RENDER_HEIGHT`, and the renderers read `'assets'`. A new module must never be imported before that registration.
 - **Each view's camera follows its car.** `RetroGearEngine.follow_camera()` calls `ViewRender.follow()` for both views, which puts the camera `CAR_Z_OFFSET` slices behind the followed car, offset by its lane `x` (-1 left road edge, +1 right road edge). The followed car stays fixed at the bottom center of its view.

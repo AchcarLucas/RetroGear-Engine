@@ -2,6 +2,29 @@
 
 ### 2026-12-25
 
+- CLAUDE.md and README.md: turning car sprite
+  Refreshed with /update-docs:
+  * CLAUDE.md: the turning sprite in the status table and the asset notes;
+  * README.md: the 5 new sprites in the gallery and the new plan in the plan
+    list.
+
+- preview/preview.gif
+  New GIF, with the cars turning.
+
+- .claude/scripts/capture_scripts/car_turn.txt
+  New input script: the car straight, turning each way, and with nitro.
+
+- Turning car (assets/car/ and src/retrogear/render/)
+  The player, the rival and the bots now show a turning sprite when they steer:
+  * car_left_light.png and its blue, yellow, silver and purple versions: the
+    car turning left, with .pvx sources in raw/. The right turn is the same
+    image, mirrored by the code;
+  * car_render.py and traffic_render.py: the nitro flames follow the exhausts
+    of the turning car, on both sides.
+
+- .claude/plans/car_turn_sprite.md
+  The approved plan: the turning car sprite.
+
 - CLAUDE.md and README.md: preview museum
   Refreshed with /update-docs:
   * CLAUDE.md: the museum page and its folders in the architecture block;

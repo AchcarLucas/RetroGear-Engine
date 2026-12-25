@@ -29,15 +29,20 @@ This project includes the following pixel art assets:
 ![Cactus Pixel Art](assets/props/cactus.png)
 ![Car Straight Pixel Art](assets/car/car_straight.png)
 ![Car Brake Lights Pixel Art](assets/car/car_brake_lights.png)
+![Car Left Light Pixel Art](assets/car/car_left_light.png)
 ![Car Shadow Pixel Art](assets/car/car_shadow.png)
 ![Car Straight Blue Pixel Art](assets/car/car_straight_blue.png)
 ![Car Brake Lights Blue Pixel Art](assets/car/car_brake_lights_blue.png)
+![Car Left Light Blue Pixel Art](assets/car/car_left_light_blue.png)
 ![Car Straight Yellow Pixel Art](assets/car/car_straight_yellow.png)
 ![Car Brake Lights Yellow Pixel Art](assets/car/car_brake_lights_yellow.png)
+![Car Left Light Yellow Pixel Art](assets/car/car_left_light_yellow.png)
 ![Car Straight Silver Pixel Art](assets/car/car_straight_silver.png)
 ![Car Brake Lights Silver Pixel Art](assets/car/car_brake_lights_silver.png)
+![Car Left Light Silver Pixel Art](assets/car/car_left_light_silver.png)
 ![Car Straight Purple Pixel Art](assets/car/car_straight_purple.png)
 ![Car Brake Lights Purple Pixel Art](assets/car/car_brake_lights_purple.png)
+![Car Left Light Purple Pixel Art](assets/car/car_left_light_purple.png)
 ![Sign Warning Pixel Art](assets/props/sign_warning.png)
 ![Gantry Start Pixel Art](assets/props/gantry_start.png)
 
@@ -177,5 +182,6 @@ The project's plans are in `.claude/plans/`, one file per plan, each in its fina
 - `assets_and_track_files.md` — assets sorted into category folders, and tracks loaded from JSON files in `tracks/` (format, prop catalog, validation, tutorial)
 - `opponents_split_screen.md` — the race against 19 AI cars (18 bots and a rival), the always-on split screen (you on top, the rival below), car-vs-car bumps, the position readout and the colored car sprites
 - `preview_museum.md` — the page in `preview/` that keeps every past README GIF, with the date and commit of each one
+- `car_turn_sprite.md` — the turning car sprite (`car_left_light`, mirrored for the right) in the five car colors, and the nitro flames placed on it
 
 `changelog.txt` at the repo root is a dated log of changes. In Claude Code, `/update-docs` refreshes `CLAUDE.md`, `README.md` and `changelog.txt` from the changes made since the last changelog entry (and the GIF at the top of this page when the game changed), `/commit` splits the current work into small commits in the project's message format (it never pushes), `/pull-request` writes the title and description of a pull request for you to paste into GitHub (it never creates it), and `/preview` replaces that GIF with the best moment of a race. They run only when you type them.

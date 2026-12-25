@@ -10,6 +10,8 @@
 | [![First preview](preview/history/thumbs/01_first_preview.gif)](preview/README.md) | [![Phase 1](preview/history/thumbs/02_phase_1.gif)](preview/README.md) | [![Wider road](preview/history/thumbs/03_wider_road.gif)](preview/README.md) | [![Opponents and split screen](preview/history/thumbs/04_overtakes_nitro.gif)](preview/README.md) |
 | 2026-05-30 | 2026-12-24 | 2026-12-24 | 2026-12-25 |
 
+Click a picture to open the [preview museum](preview/README.md), with the full GIFs and what changed in each version.
+
 ### Pixel Art Assets
 This project includes the following pixel art assets:
 

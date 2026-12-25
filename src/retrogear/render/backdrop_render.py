@@ -17,7 +17,8 @@ assets = locator.get_locator('assets')
 
 class BackdropRender(IEngine):
     """
-        Horizon strip (tiled landscape) with its bottom on the farthest road row.
+        Horizon strip (tiled landscape) with its bottom on the farthest road row, sunk
+        BACKDROP_SINK rows under it so the hill tops fit in a split-screen view.
         Curves scroll it sideways.
     """
     def __init__(self, backdrop: str = None):
@@ -44,7 +45,7 @@ class BackdropRender(IEngine):
         image = assets.get(self.backdrop)
         width = image.get_width()
 
-        y = int(self.horizon_y) - image.get_height()
+        y = int(self.horizon_y) - image.get_height() + SettingsRacing.BACKDROP_SINK
         x = int(self.offset % width) - width
 
         while x < screen.get_width():

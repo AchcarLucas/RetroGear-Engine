@@ -92,6 +92,51 @@ class MathTools():
         return 0
 
     @staticmethod
+    def hash01(seed: int, value: int) -> float:
+        """
+            Stateless integer hash of (seed, value) into [0, 1). Same inputs, same result,
+            so it can stand in for randomness inside a deterministic step.
+        """
+        h = (int(seed) * 374761393 + int(value) * 668265263 + 1442695041) & 0xFFFFFFFF
+        h = ((h ^ (h >> 13)) * 1274126177) & 0xFFFFFFFF
+        h = h ^ (h >> 16)
+        return h / 4294967296.0
+
+    @staticmethod
+    def window_max(values: list, window: int) -> list:
+        """
+            out[i] = max(values[i], ..., values[i + window]) on a loop (indexes wrap), in O(n).
+        """
+        count = len(values)
+        if count == 0:
+            return []
+        window = max(0, min(window, count - 1))
+
+        result = [0] * count
+        indexes = []
+        head = 0
+        # walk the doubled list backwards so the window [i, i + window] is ready at i
+        for position in range(count + window - 1, -1, -1):
+            value = values[position % count]
+            while len(indexes) > head and values[indexes[-1] % count] <= value:
+                indexes.pop()
+            indexes.append(position)
+            while indexes[head] > position + window:
+                head += 1
+            if position < count:
+                result[position] = values[indexes[head] % count]
+        return result
+
+    @staticmethod
+    def wrap_delta(a: float, b: float, length: float) -> float:
+        """
+            Signed distance from a to b along a loop of this length, in [-length/2, length/2).
+        """
+        if length <= 0:
+            return b - a
+        return (b - a + length / 2) % length - length / 2
+
+    @staticmethod
     def avarage_tuple(t_a: tuple, t_b: tuple):
         return tuple((a + b) * 0.5 for a, b in zip(t_a, t_b))
     

@@ -5,14 +5,15 @@ from datetime import datetime
 
 from src.retrogear.interface.engine_interface import IEngine
 
-from src.retrogear.render.racing_render import RacingRender
-from src.retrogear.render.car_render import CarRender
-from src.retrogear.render.hud_render import HudRender
+from src.retrogear.render.view_render import ViewRender
 
 from src.retrogear.racing.track_racing import TrackRacing
 from src.retrogear.racing.track_library_racing import TrackLibraryRacing
 from src.retrogear.racing.player_racing import PlayerRacing
 from src.retrogear.racing.race_racing import RaceRacing
+from src.retrogear.racing.racer_racing import RacerRacing
+from src.retrogear.racing.field_racing import FieldRacing
+from src.retrogear.racing.driver_racing import DriverRacing
 from src.retrogear.racing.input_racing import InputRacing
 from src.retrogear.racing.input_recorder_racing import InputRecorderRacing
 from src.retrogear.racing.settings_racing import SettingsRacing
@@ -33,7 +34,7 @@ logging = locator.get_locator('logging')
 
 class RetroGearEngine(IEngine):
     # values the debug tools may set (DEBUG_MODE=true only)
-    DEBUG_SET_KEYS = ('z', 'camera_z', 'x', 'speed', 'fuel', 'nitro', 'lap')
+    DEBUG_SET_KEYS = ('z', 'camera_z', 'x', 'speed', 'fuel', 'nitro', 'lap', 'traffic', 'rival_gap', 'autopilot')
 
     def __init__(self,
                  caption="Retro Gear - Engine",
@@ -89,6 +90,12 @@ class RetroGearEngine(IEngine):
 
         logging.info(f"render: {env.RENDER_WIDTH}x{env.RENDER_HEIGHT} x{self.upscale}")
 
+        # split screen: the player's view on top, the rival's below
+        self.view_surfaces = [
+            self.canvas.subsurface(pygame.Rect(0, 0, SettingsRacing.VIEW_WIDTH, SettingsRacing.VIEW_HEIGHT)),
+            self.canvas.subsurface(pygame.Rect(0, SettingsRacing.VIEW_HEIGHT, SettingsRacing.VIEW_WIDTH, SettingsRacing.VIEW_HEIGHT)),
+        ]
+
         # input and debug tools
         self.input_racing = InputRacing()
         self.input_recorder = InputRecorderRacing()
@@ -108,19 +115,35 @@ class RetroGearEngine(IEngine):
 
     def restart_race(self):
         '''
-            Fresh player, race and renderers on the same track (same state as a new engine).
+            Fresh player, field, race and views on the same track (same state as a new engine).
         '''
         self.player_racing = PlayerRacing(self.racing_track)
         self.race_racing = RaceRacing(laps=self.racing_track.laps)
+        self.player_racer = RacerRacing(car=self.player_racing, race=self.race_racing)
 
-        self.racing_render = RacingRender(self.racing_track)
-        self.car_render = CarRender(self.player_racing)
-        self.hud_render = HudRender(
+        self.field_racing = FieldRacing(self.racing_track, self.player_racer)
+
+        self.player_view = ViewRender(
             racing_track=self.racing_track,
-            player_racing=self.player_racing,
-            race_racing=self.race_racing,
-            input_recorder=self.input_recorder
+            racer=self.player_racer,
+            field_racing=self.field_racing,
+            input_recorder=self.input_recorder,
+            show_banner=False
         )
+        self.rival_view = ViewRender(
+            racing_track=self.racing_track,
+            racer=self.field_racing.rival,
+            field_racing=self.field_racing
+        )
+        self.views = [self.player_view, self.rival_view]
+
+        # the player's view, under the names the debug tools use
+        self.racing_render = self.player_view.racing_render
+        self.car_render = self.player_view.car_render
+        self.hud_render = self.player_view.hud_render
+
+        # debug only: an AI driver at the player's wheel
+        self.autopilot = None
 
         self.input_racing.end_step()
         self.follow_camera()
@@ -173,7 +196,8 @@ class RetroGearEngine(IEngine):
         for action, pressed in self.input_racing.event(event):
             self.input_recorder.log_key(action, pressed)
 
-        self.racing_render.event(event)
+        for view in self.views:
+            view.event(event)
 
     def update(self, delta_time):
         '''
@@ -207,12 +231,14 @@ class RetroGearEngine(IEngine):
 
         race.update(delta_time)
 
+        steer, accelerate, brake, nitro = self.player_inputs(delta_time, controls)
+
         crossings = player.update(
             delta_time,
-            steer=self.input_racing.steer if controls else 0,
-            accelerate=controls and self.input_racing.accelerate,
-            brake=(controls and self.input_racing.brake) or race.state == RaceRacing.STATE_FINISHED,
-            nitro=controls and self.input_racing.consume('nitro'),
+            steer=steer,
+            accelerate=accelerate,
+            brake=brake or race.state == RaceRacing.STATE_FINISHED,
+            nitro=nitro,
             active=controls
         )
 
@@ -222,28 +248,37 @@ class RetroGearEngine(IEngine):
         if player.fuel <= 0.0 and player.speed < SettingsRacing.OUT_OF_FUEL_SPEED:
             race.run_out_of_fuel()
 
-        self.racing_render.backdrop_render.scroll(
-            curve=player.segment.racing_curve_factor,
-            distance=player.speed * delta_time
-        )
-        self.follow_camera()
+        self.field_racing.update(delta_time)
 
-        self.car_render.update(delta_time)
-        self.hud_render.update(delta_time)
+        for view in self.views:
+            view.update(delta_time)
 
         self.input_racing.end_step()
 
+    def player_inputs(self, delta_time: float, controls: bool) -> tuple:
+        '''
+            (steer, accelerate, brake, nitro) from the keys, or from the autopilot (debug).
+        '''
+        if not controls:
+            return 0, False, False, False
+
+        if self.autopilot is not None:
+            inputs = self.autopilot.inputs(self.player_racer, self.field_racing, delta_time)
+            return inputs['steer'], inputs['accelerate'], inputs['brake'], inputs['nitro']
+
+        return (
+            self.input_racing.steer,
+            self.input_racing.accelerate,
+            self.input_racing.brake,
+            self.input_racing.consume('nitro')
+        )
+
     def follow_camera(self):
         '''
-            Camera behind the car: same lane position, CAR_Z_OFFSET slices back
+            Each view's camera behind its car
         '''
-        player = self.player_racing
-        length = self.racing_track.get_max_distance()
-
-        camera_z = (player.z - SettingsRacing.CAR_Z_OFFSET) % length
-        camera_offset = -player.x * SettingsRacing.ROAD_HALF_WIDTH_WORLD * player.segment.racing_width_factor
-
-        self.racing_render.follow(camera_z=camera_z, camera_offset=camera_offset)
+        for view in self.views:
+            view.follow()
 
     def render(self):
         '''
@@ -269,10 +304,14 @@ class RetroGearEngine(IEngine):
         '''
             Draw the game at the internal resolution
         '''
-        self.racing_render.render(self.canvas)
-        self.car_render.render(self.canvas)
-        self.racing_render.render_near_props(self.canvas)
-        self.hud_render.render(self.canvas)
+        for view, surface in zip(self.views, self.view_surfaces):
+            view.render(surface)
+
+        divider_y = SettingsRacing.VIEW_HEIGHT - 1
+        pygame.draw.line(self.canvas, ColorPalette.SPLIT_LINE, (0, divider_y), (self.canvas.get_width() - 1, divider_y))
+
+        # the player's results cover both halves
+        self.hud_render.render_results(self.canvas)
 
     # -------------------------
     # debug tools (DEBUG_MODE=true)
@@ -306,6 +345,8 @@ class RetroGearEngine(IEngine):
         '''
         player = self.player_racing
         race = self.race_racing
+        field = self.field_racing
+        rival = field.rival
 
         return {
             'step': self.step_count,
@@ -325,6 +366,17 @@ class RetroGearEngine(IEngine):
             'offroad': int(player.offroad),
             'hits': player.hits,
             'curve': player.segment.racing_curve_factor,
+            'position': field.position_of(self.player_racer),
+            'bumps': player.bumps,
+            'traffic': len(field.bots()),
+            'rival_gap': round(field.progress(rival) - field.progress(self.player_racer), 3),
+            'rival_position': field.position_of(rival),
+            'rival_z': round(rival.car.z, 3),
+            'rival_x': round(rival.car.x, 3),
+            'rival_speed': round(rival.car.speed, 3),
+            'rival_lap': rival.race.lap,
+            'rival_hits': rival.car.hits,
+            'rival_state': rival.race.state,
         }
 
     def debug_set(self, name: str, value: float) -> bool:
@@ -356,6 +408,29 @@ class RetroGearEngine(IEngine):
         elif name == 'lap':
             race.lap = MathTools.clamp_range(int(value), 1, race.laps)
             race.line_started = True
+        elif name == 'traffic':
+            self.field_racing.keep_bots(int(value))
+        elif name == 'rival_gap':
+            self.field_racing.place_rival(value)
+        elif name == 'autopilot':
+            self.set_autopilot(value)
 
+        if self.autopilot is not None and name in ('z', 'camera_z', 'x'):
+            self.autopilot.target_x = None
+
+        # a teleport shows its race position at once, not one step later
+        self.field_racing.update_standings()
         self.follow_camera()
         return True
+
+    def set_autopilot(self, speed_cap: float):
+        '''
+            Debug: an AI driver at the player's wheel with this speed cap (0 = keys again).
+            It fires its nitros like the rival but never blocks or catches up.
+        '''
+        if speed_cap <= 0.0:
+            self.autopilot = None
+            return
+
+        self.autopilot = DriverRacing(seed=0, speed_cap=speed_cap, rival=True)
+        logging.info(f"autopilot on, speed cap {speed_cap:.2f}")

@@ -16,7 +16,9 @@ logging = locator.get_locator('logging')
 
 class PlayerRacing():
     """
-        The player's car: speed, lane position, fuel, nitro and collisions.
+        The car model: speed, lane position, fuel, nitro and collisions.
+        The player drives one with the keys; the AI drivers (DriverRacing) drive the others
+        with the same inputs, so every car follows the same physics.
         - z: car position on the track (subsegments, wraps every lap)
         - x: lane position (-1 left road edge, +1 right road edge)
         - speed: subsegments per second
@@ -36,6 +38,10 @@ class PlayerRacing():
 
         self.hits: int = 0
         self.invulnerable_timer: float = 0.0
+
+        # car-vs-car contacts (apart from prop hits)
+        self.bumps: int = 0
+        self.bump_timer: float = 0.0
         self.spark_timer: float = 0.0
         # side of the car that hit something (-1 left, +1 right)
         self.last_hit_side: int = 0
@@ -126,6 +132,7 @@ class PlayerRacing():
         self.nitro_timer = max(0.0, self.nitro_timer - delta_time)
         self.invulnerable_timer = max(0.0, self.invulnerable_timer - delta_time)
         self.spark_timer = max(0.0, self.spark_timer - delta_time)
+        self.bump_timer = max(0.0, self.bump_timer - delta_time)
 
     def top_speed(self) -> float:
         top = SettingsRacing.MAX_SPEED
@@ -225,3 +232,23 @@ class PlayerRacing():
         self.last_hit_side = -side
 
         logging.info(f"hit {prop.sprite} at z={prop.z} (x={self.x:.2f})")
+
+    def bump(self, side: int, speed_limit: float = None):
+        """
+            Car-vs-car contact: the speed is capped at 'speed_limit' (the car behind), the car is
+            pushed to 'side' (-1 left, +1 right, 0 none) and throws sparks on the other side.
+            Only the speed and x change, never z, so a lap crossing is never undone.
+        """
+        if speed_limit is not None:
+            self.speed = max(0.0, min(self.speed, speed_limit))
+
+        if side != 0:
+            self.x = MathTools.clamp_range(self.x + side * SettingsRacing.BUMP_PUSH, -SettingsRacing.X_LIMIT, SettingsRacing.X_LIMIT)
+            self.offroad = abs(self.x) > SettingsRacing.OFFROAD_LIMIT
+            self.last_hit_side = -side
+        elif self.last_hit_side == 0:
+            self.last_hit_side = 1
+
+        self.bumps += 1
+        self.bump_timer = SettingsRacing.BUMP_COOLDOWN
+        self.spark_timer = SettingsRacing.SPARK_DURATION

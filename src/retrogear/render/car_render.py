@@ -18,8 +18,9 @@ assets = locator.get_locator('assets')
 
 class CarRender(IEngine):
     """
-        Player car fixed at the bottom center: shadow, body frame, brake lights,
-        nitro flames, tire smoke and sparks. Effects are drawn at half size.
+        The followed car, fixed at the bottom center of its view: shadow, body frame,
+        brake lights, nitro flames, tire smoke and sparks. Effects are drawn at half size.
+        'color' picks the body color variant (car_straight_<color>); None is the red car.
     """
     # positions on the half-size car (64x36), measured from car_straight
     EXHAUST_CENTERS = ((17.5, 28.0), (45.5, 28.0))
@@ -34,8 +35,12 @@ class CarRender(IEngine):
     SMOKE_BRAKE_SPEED = 20.0
     SMOKE_LAUNCH_SPEED = 12.0
 
-    def __init__(self, player_racing: PlayerRacing):
+    # steering frames from this much steer (the AI steers in analog)
+    STEER_FRAME = 0.3
+
+    def __init__(self, player_racing: PlayerRacing, color: str = None):
         self.player_racing = player_racing
+        self.color = color
         self.anim_time: float = 0.0
 
         self.car_width = int(SettingsRacing.CAR_SPRITE_WIDTH * SettingsRacing.CAR_SCREEN_SCALE)
@@ -69,21 +74,40 @@ class CarRender(IEngine):
 
     def body_frame(self) -> tuple:
         """
-            (asset name, mirrored). Steering frames are used when their art exists.
+            (asset name, mirrored) for the followed car.
         """
-        player = self.player_racing
+        return CarRender.body_name(self.player_racing, self.color)
 
-        if player.steer != 0 and player.speed > 0.0:
-            name = 'car_left_hard' if player.offroad else 'car_left_light'
-            if not assets.exists(name):
-                name = 'car_left_light'
-            if assets.exists(name):
-                return name, player.steer > 0
+    @staticmethod
+    def body_name(car: PlayerRacing, color: str = None) -> tuple:
+        """
+            (asset name, mirrored) of a car's body. Steering frames are used when their art exists.
+            A color variant adds '_<color>'; a frame missing in that color falls back to the
+            color's straight frame, then to the red frame.
+        """
+        name, flip = 'car_straight', False
 
-        if player.braking and assets.exists('car_brake_lights'):
-            return 'car_brake_lights', False
+        if abs(car.steer) >= CarRender.STEER_FRAME and car.speed > 0.0:
+            steer_name = 'car_left_hard' if car.offroad else 'car_left_light'
+            if not assets.exists(steer_name):
+                steer_name = 'car_left_light'
+            if assets.exists(steer_name):
+                name, flip = steer_name, car.steer > 0
 
-        return 'car_straight', False
+        if name == 'car_straight' and car.braking and assets.exists('car_brake_lights'):
+            name = 'car_brake_lights'
+
+        return CarRender.colored(name, color), flip
+
+    @staticmethod
+    def colored(name: str, color: str = None) -> str:
+        if color is None:
+            return name
+        if assets.exists(f"{name}_{color}"):
+            return f"{name}_{color}"
+        if assets.exists(f"car_straight_{color}"):
+            return f"car_straight_{color}"
+        return name
 
     def render(self, screen):
         left, top = self.car_position(screen)

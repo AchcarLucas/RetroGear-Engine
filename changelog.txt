@@ -2,6 +2,26 @@
 
 ### 2026-12-25
 
+- CLAUDE.md and README.md: preview museum
+  Refreshed with /update-docs:
+  * CLAUDE.md: the museum page and its folders in the architecture block;
+  * README.md: a "How it evolved" row under the main GIF, linking to the
+    museum, and the new plan in the plan list.
+
+- Preview museum (preview/README.md and preview/history/)
+  A page with every past README GIF, newest first. Entries are added by hand:
+  * preview/README.md: the date, the commit and what was new in each GIF;
+  * preview/history/*.gif: the 4 past GIFs, from the first preview to the
+    opponents and split screen;
+  * preview/history/thumbs/*.gif: light copies, shown in the main README.
+
+- .claude/plans/preview_museum.md
+  The approved plan: a page that keeps every past README GIF.
+
+- .claude/skills/update-docs/SKILL.md
+  /update-docs also replaces the README GIF when the game changed since the
+  current one. "preview" after the command forces it, "no preview" skips it.
+
 - CLAUDE.md and README.md: highlight GIF and new skills
   Refreshed with /update-docs:
   * CLAUDE.md: the highlight_gif.py command and dev tool, the preview skill,

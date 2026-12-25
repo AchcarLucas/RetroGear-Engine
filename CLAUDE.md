@@ -104,7 +104,7 @@ python3 .claude/scripts/highlight_gif.py [record_file.txt] [--moments n] [--form
   - Exit code: 0 ok, 1 a failed `expect` or a timeout, 2 a script error or a track error.
 - **Race highlights `.claude/scripts/highlight_gif.py`:**
   - It finds the best moments of a race, driven by the AI or replayed from an `F11` recording, and saves them as GIF or MP4. It is built on `capture_frames.py` and needs `ffmpeg` in the PATH (a system tool, not a Python dependency).
-  - `--out` must be outside the repository (default: `retrogear_captures` in the system temp folder). The other options and the exit codes are described at the top of the script. Only the `preview` skill replaces `preview/preview.gif`.
+  - `--out` must be outside the repository (default: `retrogear_captures` in the system temp folder). The other options and the exit codes are described at the top of the script. Only the `preview` and `update-docs` skills replace `preview/preview.gif`.
 - **Keep the simulation deterministic** so captures and recordings replay exactly:
   - logic only in `RetroGearEngine.step()` with a fixed step and a fixed order (the player, then `FieldRacing.update`, then the views);
   - input only from key events (no `pygame.key.get_pressed`);
@@ -114,7 +114,7 @@ python3 .claude/scripts/highlight_gif.py [record_file.txt] [--moments n] [--form
 | Skill | Runs | What it does |
 |---|---|---|
 | `pixel-art` | By Claude, for any art task | Draws and checks sprites in the game's style (small palettes, no anti-aliasing, even sizes) with Pivxel. Drafts go to the scratchpad; `assets/` is written only after the user approves |
-| `update-docs` | Only when the user types `/update-docs` | Refreshes `CLAUDE.md`, `README.md` and `changelog.txt`, one agent per file. A re-run only redoes what is missing. The changelog stays short, in the layout of the older entries |
+| `update-docs` | Only when the user types `/update-docs` | Refreshes `CLAUDE.md`, `README.md` and `changelog.txt`, one agent per file, and the README GIF when the game changed since the current one. A re-run only redoes what is missing. The changelog stays short, in the layout of the older entries |
 | `preview` | Only when the user types `/preview` | Replaces the README GIF (`preview/preview.gif`) with the best moment of a race, using `highlight_gif.py`. Asks first if the current GIF is not committed. Never commits |
 | `commit` | Only when the user types `/commit` | Splits the work into small commits (assets, code, tools, skills, docs) as ` - <message>`, with no trailer and no push |
 | `pull-request` | Only when the user types `/pull-request` | Writes the pull request title and description in English, from the commits `main` does not have yet. Never creates the pull request or pushes |
@@ -154,7 +154,7 @@ tracks/                           track files (<id>.json, schema version 1), pro
 changelog.txt                     dated log of changes, newest first (new dates and entries go on top)
 assets/<category>/                PNG exports by category (car, effects, hud, props, landscapes)
 assets/<category>/raw/            editable sources (.pxo / .pvx), same name as the PNG
-preview/                          README gif (preview.gif, replaced by /preview)
+preview/                          README gif (preview.gif, replaced by /preview and /update-docs)
 ```
 - **Import order is critical.** `main.py` registers `'env'`, `'logging'` and `'assets'` in the `LocatorManager` **before** it imports the engine, because the domain modules read the locator at import time. For example, `SettingsRacing.MAX_VISIBLE_SLICE_Z` uses `env.RENDER_HEIGHT`, and the renderers read `'assets'`. A new module must never be imported before that registration.
 - **Each view's camera follows its car.** `RetroGearEngine.follow_camera()` calls `ViewRender.follow()` for both views, which puts the camera `CAR_Z_OFFSET` slices behind the followed car, offset by its lane `x` (-1 left road edge, +1 right road edge). The followed car stays fixed at the bottom center of its view.

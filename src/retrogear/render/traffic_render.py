@@ -25,6 +25,8 @@ class TrafficRender(IEngine):
     """
     # positions on the full-size car sprite (128x72), measured from car_straight
     EXHAUST_CENTERS = ((35.0, 62.0), (91.0, 62.0))
+    # the same on car_left_light
+    EXHAUST_CENTERS_LEFT = ((49.0, 62.0), (97.0, 62.0))
     SPARK_CENTERS = {-1: (12.0, 28.0), 1: (116.0, 28.0)}
     SHADOW_OFFSET = 6.0
 
@@ -80,7 +82,7 @@ class TrafficRender(IEngine):
         blit(screen, body, left, top, clip_y)
 
         if car.nitro_active:
-            self.render_flames(screen, left, top, scale, clip_y, blit)
+            self.render_flames(screen, left, top, scale, clip_y, blit, self.exhaust_centers(name, flip))
 
         if car.spark_timer > 0.0:
             self.render_sparks(screen, car, left, top, scale, clip_y, blit)
@@ -99,7 +101,17 @@ class TrafficRender(IEngine):
         shadow_top = top + car_height - height + int(round(self.SHADOW_OFFSET * scale))
         blit(screen, shadow, left + (car_width - width) // 2, shadow_top, clip_y)
 
-    def render_flames(self, screen, left: int, top: int, scale: float, clip_y: float, blit):
+    def exhaust_centers(self, name: str, flip: bool) -> tuple:
+        """
+            Exhaust positions on the full-size car for a body frame, mirrored with it.
+        """
+        if not name.startswith('car_left'):
+            return self.EXHAUST_CENTERS
+        if not flip:
+            return self.EXHAUST_CENTERS_LEFT
+        return tuple((SettingsRacing.CAR_SPRITE_WIDTH - x, y) for x, y in self.EXHAUST_CENTERS_LEFT)
+
+    def render_flames(self, screen, left: int, top: int, scale: float, clip_y: float, blit, centers: tuple):
         if len(self.flame_frames) == 0:
             return
         name = self.flame_frames[int(self.anim_time / self.FLAME_FRAME_TIME) % len(self.flame_frames)]
@@ -109,7 +121,7 @@ class TrafficRender(IEngine):
         if width < 2 or height < 2:
             return
         flame = assets.get_scaled(name, width, height)
-        for exhaust_x, exhaust_y in self.EXHAUST_CENTERS:
+        for exhaust_x, exhaust_y in centers:
             center_x = left + exhaust_x * scale
             center_y = top + exhaust_y * scale
             blit(screen, flame, int(center_x - width / 2), int(center_y - height / 2), clip_y)

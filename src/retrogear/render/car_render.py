@@ -24,6 +24,8 @@ class CarRender(IEngine):
     """
     # positions on the half-size car (64x36), measured from car_straight
     EXHAUST_CENTERS = ((17.5, 28.0), (45.5, 28.0))
+    # the same on car_left_light
+    EXHAUST_CENTERS_LEFT = ((24.5, 28.0), (48.5, 28.0))
     WHEEL_CENTERS_X = (4.5, 59.5)
     SPARK_CENTERS = {-1: (6.0, 14.0), 1: (58.0, 14.0)}
 
@@ -109,6 +111,18 @@ class CarRender(IEngine):
             return f"car_straight_{color}"
         return name
 
+    @staticmethod
+    def exhaust_centers(name: str, flip: bool) -> tuple:
+        """
+            Exhaust positions on the half-size car for a body frame, mirrored with it.
+        """
+        if not name.startswith('car_left'):
+            return CarRender.EXHAUST_CENTERS
+        if not flip:
+            return CarRender.EXHAUST_CENTERS_LEFT
+        width = SettingsRacing.CAR_SPRITE_WIDTH * SettingsRacing.CAR_SCREEN_SCALE
+        return tuple((width - x, y) for x, y in CarRender.EXHAUST_CENTERS_LEFT)
+
     def render(self, screen):
         left, top = self.car_position(screen)
 
@@ -143,7 +157,7 @@ class CarRender(IEngine):
         if not self.player_racing.nitro_active or len(self.flame_frames) == 0:
             return
         name = self.flame_frames[self.frame_index(len(self.flame_frames), 0.05)]
-        for exhaust_x, exhaust_y in self.EXHAUST_CENTERS:
+        for exhaust_x, exhaust_y in self.exhaust_centers(*self.body_frame()):
             self.render_effect(screen, name, left + exhaust_x, top + exhaust_y + 3)
 
     def smoking(self) -> bool:

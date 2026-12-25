@@ -2,6 +2,37 @@
 
 ### 2026-12-25
 
+- CLAUDE.md and README.md: highlight GIF and new skills
+  Refreshed with /update-docs:
+  * CLAUDE.md: the highlight_gif.py command and dev tool, the preview skill,
+    and pr-description renamed to pull-request;
+  * README.md: the highlight GIF script, /preview and /pull-request.
+
+- preview/preview.gif
+  New GIF, made with highlight_gif.py: the race start, with overtakes and
+  nitro.
+
+- .claude/skills/preview/SKILL.md
+  New skill, run only by the user with /preview: replaces the README GIF with
+  the best moment of a race.
+
+- .claude/scripts/highlight_gif.py
+  New script: finds the best moments of a race and saves them as GIF or MP4,
+  without recording the screen. The AI drives, or an F11 recording is
+  replayed. Needs ffmpeg.
+
+- README.md: launch command
+  The install steps also show how to run the game with the Python of the
+  virtual environment.
+
+- CLAUDE.md: skills table
+  Lists each project skill, who runs it and what it does.
+
+- .claude/skills/pull-request/SKILL.md
+  New skill, run only by the user with /pull-request: writes the pull request
+  title and description in English, to paste into GitHub. First added as
+  pr-description, then renamed.
+
 - CLAUDE.md and README.md: opponents and split screen
   Refreshed with /update-docs:
   * CLAUDE.md: summary, status table, decisions, dev tools, architecture,

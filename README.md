@@ -149,6 +149,14 @@ To check a track without playing it, `--track` picks the track and `--tour` capt
 python3 .claude/scripts/capture_frames.py --track <id | file.json> --tour --out <folder outside the repo>
 ```
 
+To save the best moments of a race (overtakes, nitro, curves) as a GIF or MP4, also without a window:
+
+```
+python3 .claude/scripts/highlight_gif.py [record_file.txt] [--moments n] [--format gif|mp4|both]
+```
+
+The AI drives, unless you pass an F11 recording. The files go to `retrogear_captures` in the system temp folder (`--out` picks another folder, outside the repo). It needs `ffmpeg` in the PATH. The other options are described at the top of `highlight_gif.py`.
+
 ### Plans and changelog
 
 The project's plans are in `.claude/plans/`, one file per plan, each in its final approved version (earlier drafts are not kept):
@@ -160,4 +168,4 @@ The project's plans are in `.claude/plans/`, one file per plan, each in its fina
 - `assets_and_track_files.md` — assets sorted into category folders, and tracks loaded from JSON files in `tracks/` (format, prop catalog, validation, tutorial)
 - `opponents_split_screen.md` — the race against 19 AI cars (18 bots and a rival), the always-on split screen (you on top, the rival below), car-vs-car bumps, the position readout and the colored car sprites
 
-`changelog.txt` at the repo root is a dated log of changes. In Claude Code, `/update-docs` refreshes `CLAUDE.md`, `README.md` and `changelog.txt` from the changes made since the last changelog entry, and `/commit` splits the current work into small commits in the project's message format (it never pushes). Both run only when you type them.
+`changelog.txt` at the repo root is a dated log of changes. In Claude Code, `/update-docs` refreshes `CLAUDE.md`, `README.md` and `changelog.txt` from the changes made since the last changelog entry, `/commit` splits the current work into small commits in the project's message format (it never pushes), `/pull-request` writes the title and description of a pull request for you to paste into GitHub (it never creates it), and `/preview` replaces the GIF at the top of this page with the best moment of a race. They run only when you type them.

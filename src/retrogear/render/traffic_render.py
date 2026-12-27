@@ -1,3 +1,5 @@
+import pygame
+
 from src.retrogear.interface.engine_interface import IEngine
 
 from src.retrogear.racing.settings_racing import SettingsRacing
@@ -22,7 +24,7 @@ class TrafficRender(IEngine):
         The other cars seen from a view: projected and scaled like props (PROP_WORLD_SCALE),
         bottom-anchored on their road row and clipped by nearer hills. Shadow, body frame in
         the car's color (brake lights included), nitro flames, the tire smoke of a strong curve
-        and the sparks of a hit or a bump.
+        and the sparks of a hit or a bump. At 'night' a pool of light takes the place of the shadow.
     """
     # position on the full-size car sprite (128x72), measured from car_straight
     SPARK_CENTERS = {-1: (12.0, 28.0), 1: (116.0, 28.0)}
@@ -33,7 +35,8 @@ class TrafficRender(IEngine):
     # sparks at this many times the car's scale (the followed car draws them at full size on a half-size body)
     SPARK_SCALE = 2.0
 
-    def __init__(self):
+    def __init__(self, night: bool = False):
+        self.night = night
         self.anim_time: float = 0.0
         self.flame_frames = assets.get_sequence('nitro_flame')
         self.smoke_frames = assets.get_sequence('tire_smoke')
@@ -75,7 +78,10 @@ class TrafficRender(IEngine):
         left = int(x - width / 2)
         top = int(round(base_y - bounds.bottom * scale))
 
-        self.render_shadow(screen, left, top, scale, clip_y, blit, CarRender.shadow_name(name), flip)
+        if self.night:
+            self.render_pool(screen, left + width // 2, top + height, scale, clip_y, blit)
+        else:
+            self.render_shadow(screen, left, top, scale, clip_y, blit, CarRender.shadow_name(name), flip)
 
         body = assets.get_scaled(name, width, height, flip=flip)
         blit(screen, body, left, top, clip_y)
@@ -104,6 +110,12 @@ class TrafficRender(IEngine):
         shadow = assets.get_scaled(name, width, height, flip=flip)
         shadow_top = top + car_height - height + int(round(self.SHADOW_OFFSET * scale))
         blit(screen, shadow, left + (car_width - width) // 2, shadow_top, clip_y)
+
+    def render_pool(self, screen, center_x: int, bottom: int, scale: float, clip_y: float, blit):
+        pool = CarRender.pool_image(scale)
+        pool_left = center_x - pool.get_width() // 2
+        pool_top = int(bottom - CarRender.POOL_RISE * scale - pool.get_height() / 2)
+        blit(screen, pool, pool_left, pool_top, clip_y, special_flags=pygame.BLEND_RGB_ADD)
 
     def render_skid(self, screen, center: float, top: int, scale: float, clip_y: float, blit, puffs: list):
         """

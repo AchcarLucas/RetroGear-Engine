@@ -2,6 +2,28 @@
 
 How RetroGear - Engine looked over time: every GIF that has been at the top of the [main README](../README.md), newest first.
 
+### 6. New tracks and night
+
+2026-12-27 · commit [`8b0fbcf`](https://github.com/AchcarLucas/RetroGear-Engine/commit/8b0fbcf)
+
+- Four new tracks, for a total of six: dry plains, a palm coast, a city at night (in the GIF) and a harbor city, each with its own props and backdrop
+- Night: dark colors, a pool of light under every car and a two-color sky
+- Big messages for position, laps, fuel and pit, and new speech bubbles
+- A longer nitro, a camera that flies to the grid at the start and one that stays at the line at the finish
+
+![New tracks and night](history/06_night_avenue.gif)
+
+### 5. Phase 2: menus, two players and a desert track
+
+2026-12-27 · commit [`cddf4db`](https://github.com/AchcarLucas/RetroGear-Engine/commit/cddf4db)
+
+- A title screen, menus and a pause, and a second local player on the bottom half
+- Four cars to choose from, and an automatic or manual gearbox
+- Red Dunes, a desert track (in the GIF), with a pit stop to refuel
+- A stronger push in sharp curves, and tire smoke
+
+![Phase 2: menus, two players and a desert track](history/05_red_dunes.gif)
+
 ### 4. Opponents, split screen and nitro
 
 2026-12-25 · commit [`4276f55`](https://github.com/AchcarLucas/RetroGear-Engine/commit/4276f55)

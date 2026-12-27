@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "id": "palm_coast",
+  "name": "Palm Coast",
+  "stage": 4,
+  "laps": 3,
+  "note": "Stage 4: a green coast with palms (2130 slices, about 36 seconds a lap). Seven curves to both sides, a long straight in the middle, and two blind crests, each just before a curve.",
+
+  "fuel_use": 1.5,
+
+  "theme": {
+    "backdrop": "landscape_4",
+    "sky": ["#3f8fd8", "#d4ecf8"],
+    "grass": ["#2a8a2e", "#237a28"],
+    "road": ["#3c4249", "#474d55"],
+    "kerb": ["#e6e6e6", "#cc2626"]
+  },
+
+  "start": { "gantry": "gantry_start" },
+
+  "curve_signs": { "sprite": "sign", "min_curve": 0.35, "x": 1.5, "before": 40, "cover": 1, "every": 5 },
+
+  "segments": [
+    { "length": 150, "width": 1.55, "curve": 0.0, "hill": 0.0, "note": "start straight" },
+    { "length": 130, "width": 1.55, "curve": -0.45, "hill": 0.0, "note": "opening left" },
+    { "length": 100, "width": 1.55, "curve": 0.0, "hill": 0.0 },
+    { "length": 70, "width": 1.55, "curve": 0.45, "hill": 0.0, "note": "short right" },
+    { "length": 80, "width": 1.55, "curve": 0.0, "hill": 0.0 },
+    { "length": 200, "width": 1.55, "curve": -0.55, "hill": 0.0, "note": "long strong left" },
+    { "length": 40, "width": 1.55, "curve": 0.0, "hill": 0.0 },
+    { "length": 15, "width": 1.55, "curve": 0.0, "hill": 0.14, "note": "blind crest into a short right" },
+    { "length": 30, "width": 1.55, "curve": 0.0, "hill": 0.45 },
+    { "length": 15, "width": 1.55, "curve": 0.0, "hill": 0.14 },
+    { "length": 15, "width": 1.55, "curve": 0.0, "hill": -0.14 },
+    { "length": 30, "width": 1.55, "curve": 0.0, "hill": -0.45 },
+    { "length": 15, "width": 1.55, "curve": 0.0, "hill": -0.14 },
+    { "length": 80, "width": 1.55, "curve": 0.5, "hill": 0.0, "note": "short right" },
+    { "length": 360, "width": 1.55, "curve": 0.0, "hill": 0.0, "note": "the longest straight" },
+    { "length": 150, "width": 1.55, "curve": -0.5, "hill": 0.0, "note": "long left" },
+    { "length": 40, "width": 1.55, "curve": 0.0, "hill": 0.0 },
+    { "length": 15, "width": 1.55, "curve": 0.0, "hill": 0.14, "note": "blind crest into the strongest curve" },
+    { "length": 30, "width": 1.55, "curve": 0.0, "hill": 0.45 },
+    { "length": 15, "width": 1.55, "curve": 0.0, "hill": 0.14 },
+    { "length": 15, "width": 1.55, "curve": 0.0, "hill": -0.14 },
+    { "length": 30, "width": 1.55, "curve": 0.0, "hill": -0.45 },
+    { "length": 15, "width": 1.55, "curve": 0.0, "hill": -0.14 },
+    { "length": 210, "width": 1.55, "curve": -0.6, "hill": 0.0, "note": "the strongest left" },
+    { "length": 100, "width": 1.55, "curve": 0.0, "hill": 0.0 },
+    { "length": 60, "width": 1.55, "curve": -0.4, "hill": 0.0, "note": "last short left" },
+    { "length": 120, "width": 1.55, "curve": 0.0, "hill": 0.0, "note": "last straight to the line" }
+  ],
+
+  "rows": [
+    { "sprite": "palm_model_1", "from": 10, "to": 150, "every": 22, "x": [-1.7, 1.7], "note": "palm rows" },
+    { "sprite": "palm_model_1", "from": 290, "to": 380, "every": 22, "x": [-1.7, 1.7], "note": "palm rows" },
+    { "sprite": "palm_model_1", "from": 460, "to": 530, "every": 22, "x": [-1.7, 1.7], "note": "palm rows" },
+    { "sprite": "palm_model_1", "from": 740, "to": 890, "every": 22, "x": [-1.7, 1.7], "note": "palm rows" },
+    { "sprite": "palm_model_1", "from": 980, "to": 1330, "every": 22, "x": [-1.7, 1.7], "note": "palm rows" },
+    { "sprite": "palm_model_1", "from": 1490, "to": 1640, "every": 22, "x": [-1.7, 1.7], "note": "palm rows" },
+    { "sprite": "palm_model_1", "from": 1860, "to": 1950, "every": 22, "x": [-1.7, 1.7], "note": "palm rows" },
+    { "sprite": "palm_model_1", "from": 2020, "to": 2130, "every": 22, "x": [-1.7, 1.7], "note": "palm rows" },
+    { "sprite": "tree_model_1", "from": 30, "to": 2110, "every": 40, "x": [2.5, -2.7, 3.0, -2.4, 2.8, -3.1], "note": "round trees, set back" },
+    { "sprite": "bush_model_1", "from": 180, "to": 240, "every": 12, "x": [-1.35, 1.4, -1.9, 1.95, -1.55], "note": "bush cluster" },
+    { "sprite": "bush_model_1", "from": 400, "to": 460, "every": 12, "x": [-1.35, 1.4, -1.9, 1.95, -1.55], "note": "bush cluster" },
+    { "sprite": "bush_model_1", "from": 560, "to": 620, "every": 12, "x": [-1.35, 1.4, -1.9, 1.95, -1.55], "note": "bush cluster" },
+    { "sprite": "bush_model_1", "from": 1010, "to": 1070, "every": 12, "x": [-1.35, 1.4, -1.9, 1.95, -1.55], "note": "bush cluster" },
+    { "sprite": "bush_model_1", "from": 1120, "to": 1180, "every": 12, "x": [-1.35, 1.4, -1.9, 1.95, -1.55], "note": "bush cluster" },
+    { "sprite": "bush_model_1", "from": 1290, "to": 1350, "every": 12, "x": [-1.35, 1.4, -1.9, 1.95, -1.55], "note": "bush cluster" },
+    { "sprite": "bush_model_1", "from": 1640, "to": 1700, "every": 12, "x": [-1.35, 1.4, -1.9, 1.95, -1.55], "note": "bush cluster" },
+    { "sprite": "stone", "from": 70, "to": 2100, "every": 85, "x": [1.95, -2.1, 2.3, -2.0], "note": "stones scattered on the grass" }
+  ]
+}

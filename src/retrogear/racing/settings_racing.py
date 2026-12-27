@@ -90,7 +90,6 @@ class SettingsRacing():
 
     BRAKE_DECELERATION = 45.0
     COAST_DECELERATION = 6.0
-    OVERSPEED_DECELERATION = 10.0
     OFFROAD_DECELERATION = 30.0
 
     STEER_RATE = 1.9
@@ -119,9 +118,12 @@ class SettingsRacing():
     RPM_MIN = 0.3
 
     NITRO_COUNT = 3
-    NITRO_DURATION = 2.5
+    NITRO_DURATION = 4.5
     NITRO_SPEED_FACTOR = 1.3
     NITRO_ACCEL_FACTOR = 2.0
+    # speed above the top speed that a boost leaves behind is lost this slowly on the gas (about
+    # 15 seconds for all of it); curves, traffic, the grass and the brakes take it sooner
+    NITRO_DECAY = 1.2
 
     # fuel: tank = 1.0, rates per second
     FUEL_IDLE_RATE = 0.0014
@@ -147,6 +149,13 @@ class SettingsRacing():
     START_BEHIND_LINE = 12
     OUT_OF_FUEL_SPEED = 0.5
 
+    # the camera flies to the grid during the first INTRO_TIME seconds of the countdown, from
+    # INTRO_DISTANCE slices behind each car
+    INTRO_TIME = 1.2
+    INTRO_DISTANCE = 150
+    # after a finish the camera stays parked at the line this long before a lone player's results
+    FINISH_HOLD = 4.0
+
     # -------------------------
     # scenery
     # -------------------------
@@ -155,6 +164,16 @@ class SettingsRacing():
     BACKDROP_SCROLL = 0.6
     # rows of the backdrop strip hidden under the farthest road row (keeps the hill tops in a view)
     BACKDROP_SINK = 12
+
+    # two-color sky: flat bands, their height, and the rows between them and the horizon (the
+    # backdrop hides the sky there)
+    SKY_BANDS = 6
+    SKY_BANDS_HEIGHT = 34
+    SKY_BANDS_RISE = 16
+
+    # night: the pool of light under a car, in pixels of the full-size car sprite
+    NIGHT_POOL_SIZE = (208, 52)
+    NIGHT_POOL_CORE = 0.7
     # gantry width relative to the road width
     GANTRY_SPAN = 1.2
     # props taller than this (pixels) are too close to the camera to draw
@@ -298,7 +317,7 @@ class SettingsRacing():
     PIT_SIGN_BEFORE = 240
     PIT_SIGN_EVERY = 10
     PIT_SIGN_X = 1.2
-    # the HUD calls "PIT!" this many slices before the pit when the tank, with this margin, does
+    # the HUD calls "PIT" this many slices before the pit when the tank, with this margin, does
     # not last until the end of the next lap's pit (or until the finish)
     PIT_CALL_DISTANCE = 240
     PIT_CALL_MARGIN = 1.1

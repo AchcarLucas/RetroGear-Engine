@@ -1,0 +1,25 @@
+# the finish with the whole field: the camera stops just past the gantry and sees the player's car
+# leave and the next cars come in; the rival's half does the same when it finishes
+wait_until state==1 timeout=5
+wait 2
+set lap=3
+set z=3150
+set x=0
+set speed=58
+set rival_gap=-120
+hold accelerate
+wait_until state==2 timeout=5
+expect position==1
+capture crossing
+wait 0.3
+capture leaving
+expect camera_z<3
+wait 1
+expect camera_z<3
+wait_until rival_state==2 timeout=6
+wait 0.15
+capture rival_in
+wait_until finished_cars>=2 timeout=1
+expect rival_position==2
+wait 3
+capture results

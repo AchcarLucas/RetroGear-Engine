@@ -1,7 +1,11 @@
+import pygame
+
 from src.retrogear.interface.engine_interface import IEngine
 
 from src.retrogear.racing.player_racing import PlayerRacing
 from src.retrogear.racing.settings_racing import SettingsRacing
+
+from src.retrogear.utils.color_palette import ColorPalette
 
 from src.manager.locator_manager import LocatorManager
 
@@ -21,6 +25,7 @@ class CarRender(IEngine):
         The followed car, fixed at the bottom center of its view: shadow, body frame,
         brake lights, nitro flames, tire smoke and sparks. Effects are drawn at half size.
         'color' picks the body color variant (car_straight_<color>); None is the red car.
+        At 'night' a pool of light takes the place of the shadow.
     """
     # measured on the full-size art, as (columns from the center of the frame, row): the flames'
     # centers and the road under the rear tires, by body frame. The turning frames are drawn to
@@ -35,6 +40,9 @@ class CarRender(IEngine):
     }
     WHEEL_CENTERS_X = (4.5, 59.5)
     SPARK_CENTERS = {-1: (6.0, 14.0), 1: (58.0, 14.0)}
+
+    # rows from the center of the pool of light up to the bottom of the full-size car sprite
+    POOL_RISE = 6.0
 
     EFFECT_SCALE = 0.5
     FRAME_TIME = 0.08
@@ -52,9 +60,10 @@ class CarRender(IEngine):
     SKID_REACH = (40.0, 14.0)
     SKID_SCALES = (1.0, 1.25, 1.25)
 
-    def __init__(self, player_racing: PlayerRacing, color: str = None):
+    def __init__(self, player_racing: PlayerRacing, color: str = None, night: bool = False):
         self.player_racing = player_racing
         self.color = color
+        self.night = night
         self.anim_time: float = 0.0
 
         self.car_width = int(SettingsRacing.CAR_SPRITE_WIDTH * SettingsRacing.CAR_SCREEN_SCALE)
@@ -133,6 +142,21 @@ class CarRender(IEngine):
         return 'car_shadow'
 
     @staticmethod
+    def pool_image(scale: float) -> pygame.Surface:
+        """
+            Pool of light at this scale of the full-size car: two flat ovals on black, to be added
+            to the road (BLEND_RGB_ADD).
+        """
+        size = SettingsRacing.NIGHT_POOL_SIZE
+        pool = pygame.Surface(size)
+        rim = pygame.Rect((0, 0), size)
+        core = pygame.Rect(0, 0, int(size[0] * SettingsRacing.NIGHT_POOL_CORE), int(size[1] * SettingsRacing.NIGHT_POOL_CORE))
+        core.center = rim.center
+        pygame.draw.ellipse(pool, ColorPalette.NIGHT_POOL_RIM, rim)
+        pygame.draw.ellipse(pool, ColorPalette.NIGHT_POOL_CORE, core)
+        return pygame.transform.scale(pool, (max(1, int(round(size[0] * scale))), max(1, int(round(size[1] * scale)))))
+
+    @staticmethod
     def frame_points(table: dict, name: str, flip: bool) -> tuple:
         """
             Points of a body frame from EXHAUSTS or REAR_TIRES, mirrored with it (any color).
@@ -172,7 +196,10 @@ class CarRender(IEngine):
     def render(self, screen):
         left, top = self.car_position(screen)
 
-        self.render_shadow(screen, left, top)
+        if self.night:
+            self.render_pool(screen, left, top)
+        else:
+            self.render_shadow(screen, left, top)
         self.render_body(screen, left, top)
         self.render_smoke(screen, left, top)
         self.render_skid(screen, left, top)
@@ -189,6 +216,16 @@ class CarRender(IEngine):
         height = int(image.get_height() * SettingsRacing.CAR_SCREEN_SCALE)
         shadow = assets.get_scaled(name, width, height, flip=flip)
         screen.blit(shadow, (left + (self.car_width - width) // 2, top + self.car_height - height + 3))
+
+    def render_pool(self, screen, left: int, top: int):
+        scale = SettingsRacing.CAR_SCREEN_SCALE
+        pool = self.pool_image(scale)
+        center_y = top + self.car_height - self.POOL_RISE * scale
+        screen.blit(
+            pool,
+            (left + (self.car_width - pool.get_width()) // 2, int(center_y - pool.get_height() / 2)),
+            special_flags=pygame.BLEND_RGB_ADD
+        )
 
     def render_body(self, screen, left: int, top: int):
         name, flip = self.body_frame()

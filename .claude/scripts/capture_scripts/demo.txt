@@ -1,4 +1,5 @@
 # overview: start grid, then a few places around the lap
+wait 1.3
 capture grid
 wait_until state==1 timeout=5
 hold accelerate

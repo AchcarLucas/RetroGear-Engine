@@ -10,6 +10,14 @@
     "stone":         { "scale": 1.8, "solid": true },
     "cactus":        { "scale": 2.0, "solid": true },
     "sign_pit":      { "scale": 3.4, "solid": true },
-    "barrel_stack":  { "scale": 1.8, "solid": true }
+    "barrel_stack":  { "scale": 1.8, "solid": true },
+    "palm_model_1":  { "scale": 2.6, "solid": true },
+    "bush_model_1":  { "scale": 1.6, "solid": false },
+    "tumbleweed":    { "scale": 1.2, "solid": false },
+    "street_lamp":   { "scale": 2.8, "solid": false },
+    "hydrant":       { "scale": 1.0, "solid": true },
+    "billboard":     { "scale": 2.2, "solid": true },
+    "road_block":    { "scale": 1.6, "solid": true },
+    "tower_model_1": { "scale": 3.0, "solid": true }
   }
 }

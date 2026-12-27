@@ -1,4 +1,8 @@
 class MathTools():
+    # 2x2 thresholds of dithered(), and the share of a band's height spent on the change
+    DITHER = ((0.125, 0.625), (0.875, 0.375))
+    DITHER_SHARE = 0.5
+
     @staticmethod
     def lerp(start, end, t):
         return start + (end - start) * t
@@ -101,6 +105,17 @@ class MathTools():
         h = ((h ^ (h >> 13)) * 1274126177) & 0xFFFFFFFF
         h = h ^ (h >> 16)
         return h / 4294967296.0
+
+    @staticmethod
+    def dithered(colors: tuple, share: float, x: int, y: int) -> tuple:
+        """
+            Color of a pixel at this share (0 to 1) of a run of colors: flat bands, dithered into
+            one another.
+        """
+        place = MathTools.clamp_range(share, 0.0, 1.0) * (len(colors) - 1)
+        index = min(int(place), len(colors) - 2)
+        blend = (place - index - 0.5) / MathTools.DITHER_SHARE + 0.5
+        return colors[index + 1 if blend > MathTools.DITHER[y % 2][x % 2] else index]
 
     @staticmethod
     def window_max(values: list, window: int) -> list:

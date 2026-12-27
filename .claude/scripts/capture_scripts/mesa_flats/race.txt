@@ -1,0 +1,13 @@
+# track: mesa_flats (run with --track mesa_flats)
+# a full race driven by the AI: everybody gets through the road blocks and finishes on one tank
+set autopilot=0.96
+wait_until state==1 timeout=5
+wait_until lap==2 timeout=80
+capture lap2
+wait_until state==2 timeout=260
+expect lap==5
+capture finish
+expect hits==0
+wait_until finished_cars>=20 timeout=60
+expect dry_cars==0
+expect fuel>0.3

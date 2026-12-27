@@ -5,10 +5,10 @@
 
 #### How it evolved
 
-| 1. First preview | 2. Phase 1 | 3. Wider road | 4. Opponents and split screen |
-| :---: | :---: | :---: | :---: |
-| [![First preview](preview/history/thumbs/01_first_preview.gif)](preview/README.md) | [![Phase 1](preview/history/thumbs/02_phase_1.gif)](preview/README.md) | [![Wider road](preview/history/thumbs/03_wider_road.gif)](preview/README.md) | [![Opponents and split screen](preview/history/thumbs/04_overtakes_nitro.gif)](preview/README.md) |
-| 2026-05-30 | 2026-12-24 | 2026-12-24 | 2026-12-25 |
+| 1. First preview | 2. Phase 1 | 3. Wider road | 4. Opponents and split screen | 5. Phase 2 | 6. New tracks and night |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| [![First preview](preview/history/thumbs/01_first_preview.gif)](preview/README.md) | [![Phase 1](preview/history/thumbs/02_phase_1.gif)](preview/README.md) | [![Wider road](preview/history/thumbs/03_wider_road.gif)](preview/README.md) | [![Opponents and split screen](preview/history/thumbs/04_overtakes_nitro.gif)](preview/README.md) | [![Phase 2](preview/history/thumbs/05_red_dunes.gif)](preview/README.md) | [![New tracks and night](preview/history/thumbs/06_night_avenue.gif)](preview/README.md) |
+| 2026-05-30 | 2026-12-24 | 2026-12-24 | 2026-12-25 | 2026-12-27 | 2026-12-27 |
 
 Click a picture to open the [preview museum](preview/README.md), with the full GIFs and what changed in each version.
 
@@ -54,6 +54,14 @@ This project includes the following pixel art assets:
 ![Sign Pit Pixel Art](assets/props/sign_pit.png)
 ![Barrel Stack Pixel Art](assets/props/barrel_stack.png)
 ![Pit Pump Pixel Art](assets/props/pit_pump.png)
+![Palm Model 1 Pixel Art](assets/props/palm_model_1.png)
+![Bush Model 1 Pixel Art](assets/props/bush_model_1.png)
+![Tumbleweed Pixel Art](assets/props/tumbleweed.png)
+![Street Lamp Pixel Art](assets/props/street_lamp.png)
+![Hydrant Pixel Art](assets/props/hydrant.png)
+![Billboard Pixel Art](assets/props/billboard.png)
+![Road Block Pixel Art](assets/props/road_block.png)
+![Tower Model 1 Pixel Art](assets/props/tower_model_1.png)
 
 #### Effects Pixel Art Gallery
 
@@ -91,6 +99,10 @@ This project includes the following pixel art assets:
 
 ![Landscape Model 1 Pixel Art](assets/landscapes/landscape_1.png)
 ![Landscape Model 2 Pixel Art](assets/landscapes/landscape_2.png)
+![Landscape Model 3 Pixel Art](assets/landscapes/landscape_3.png)
+![Landscape Model 4 Pixel Art](assets/landscapes/landscape_4.png)
+![Landscape Model 5 Pixel Art](assets/landscapes/landscape_5.png)
+![Landscape Model 6 Pixel Art](assets/landscapes/landscape_6.png)
 
 - Recommended software: Pixelorama v1.1.10 (`.pxo`) or Pivxel (`.pvx`)
 - Editable RAW files are available in the `raw/` folder of each category (`assets/<category>/raw/`), with the same name as the image they export
@@ -140,7 +152,18 @@ The game draws at 256×224 (`RENDER_WIDTH` × `RENDER_HEIGHT`) and scales it by 
 
 The game opens on the title screen, with an AI race at sunset behind the menus. From there you pick 1 or 2 players, then a car and a gearbox for each player, then the track, and race. Once the race is over, the results let you race again, change cars or go back to the title. `START_SCREEN` in `.env` sets the first screen: `title` (default) or `race`, which skips the menus and goes straight into a race on `TRACK`.
 
-The track menu lists the tracks of the `tracks/` folder by stage: Green Hills (stage 1) and Red Dunes (stage 2, in the desert, with a pit stop), both 3 laps. `TRACK` in `.env` is the track the menu starts on: a track id from the `tracks/` folder (default `green_hills`, the file `tracks/green_hills.json`) or the path to a `.json` file. Tracks are plain JSON files, so you can build your own without touching the code: see the tutorial in [`tracks/README.md`](tracks/README.md). If the `TRACK` file has mistakes, the game lists every problem in the terminal and does not start.
+The track menu lists the tracks of the `tracks/` folder by stage. There are six:
+
+| Stage | Track | Laps | What to expect |
+|---|---|---|---|
+| 1 | Green Hills | 3 | Green hills, with trees by the road |
+| 2 | Red Dunes | 3 | A desert, with a pit stop |
+| 3 | Mesa Flats | 5 | Dry plains, with a slalom between road blocks |
+| 4 | Palm Coast | 3 | A green coast with palms, and blind crests right before curves |
+| 5 | Night Avenue | 3 | A city at night, on a road that changes width, with a pool of light under every car |
+| 6 | Harbor Loop | 6 | A harbor city by day, with road blocks and a pit stop |
+
+`TRACK` in `.env` is the track the menu starts on: a track id from the `tracks/` folder (default `green_hills`, the file `tracks/green_hills.json`) or the path to a `.json` file. Tracks are plain JSON files, so you can build your own without touching the code: see the tutorial in [`tracks/README.md`](tracks/README.md). If the `TRACK` file has mistakes, the game lists every problem in the terminal and does not start.
 
 ### Controls
 
@@ -161,11 +184,13 @@ The track menu lists the tracks of the `tracks/` folder by stage: Green Hills (s
 
 Closing the window always quits.
 
-You race 19 other cars (each track file sets its laps): 18 bots and your rival, the purple car. You start 20th, on the back row beside the rival, and your position shows at the bottom right of your half. With two players, the second player takes the rival's place on the grid and in the bottom half. Curves push the car to the outside, harder in sharp curves, and the rear tires smoke when a car turns hard into a strong curve. The grass slows the car down, and cones and stones on the road cost a lot of speed. Running into a car from behind slows you down, and side contacts push both cars apart. An empty tank ends the race.
+You race 19 other cars: 18 bots and your rival, the purple car. You start 20th, on the back row beside the rival, and your position shows at the bottom right of your half. With two players, the second player takes the rival's place on the grid and in the bottom half. Curves push the car to the outside, harder in sharp curves, and the rear tires smoke when a car turns hard into a strong curve. The grass slows the car down, and cones, stones and road blocks on the road cost a lot of speed. Running into a car from behind slows you down, and side contacts push both cars apart. A nitro pushes the car above its top speed, and the extra speed then fades slowly. An empty tank ends the race.
+
+At the start, the camera flies in to the grid while each half shows whose it is. During the race, big messages in the middle of each half call out position changes, the laps left, low fuel and the pit, and the cars have short speech bubbles, for example when they hit something, fire a nitro or pass another car. At the finish, the camera stays at the line while your car drives on, and your final position blinks. With one player, the results with the lap times follow a few seconds later.
 
 There are four cars, the same body in four colors: EMBER (red, balanced), TIDE (blue, the fastest, with the least grip and the highest fuel use), SOLAR (yellow, the best acceleration and grip) and FROST (silver, the most economical). Two players cannot take the same car, and the bots and the rival drive the balanced one. Each player also picks an automatic or a manual gearbox: with the manual one you shift with the gear keys, and the HUD shows `GEAR:n` instead of `AUTO:n`.
 
-On Red Dunes a full tank lasts a little over two of the three laps, so everyone needs one pit stop. The pit is on the main straight, where the road widens from 3 to 7 lanes: a line of barrels on the left, with the pit lane behind it and pit signs before it. Drive behind the barrels and the car brakes and stops in its box by itself, while your half of the screen shows the stop from above. The tank fills while the race clock keeps running; press accelerate again to leave (held down, the car leaves when the tank is full). The AI cars plan their own stops. Green Hills has no pit.
+Two tracks need a pit stop, because a full tank does not last the race: on Red Dunes it lasts a little over two of the three laps, and on Harbor Loop about four of the six. The pit is on the main straight, where the road has 7 lanes: a line of barrels, on the left on Red Dunes and on the right on Harbor Loop, with the pit lane behind it and pit signs before it. When you need to stop, `PIT` and an arrow show the side. Drive behind the barrels and the car brakes and stops in its box by itself, while your half of the screen shows the stop from above. The tank fills while the race clock keeps running; press accelerate again to leave (held down, the car leaves when the tank is full). The AI cars plan their own stops. The other tracks have no pit, and one tank is enough.
 
 ### Debug tools (`DEBUG_MODE=true`)
 
@@ -184,7 +209,7 @@ python3 .claude/scripts/capture_frames.py <record_file.txt> --out <folder outsid
 
 A recording keeps the players, cars and gearboxes of the race. It names its track at the top, but replays on Green Hills unless you pass `--track` (for example `--track red_dunes`).
 
-The same command runs the input scripts in `.claude/scripts/capture_scripts/`, one per feature (pass a file or the whole folder). It saves contact sheets of the captured frames and the game state, and exits with 1 when a check fails. Scripts can also keep fewer bots, place the rival, or let an AI driver take your car or the second player's (`set traffic`, `set rival_gap`, `set autopilot`, `set autopilot_2`). They can also pick the race choices (`set players`, `set car`, `set car_2`, `set gearbox`, `set gearbox_2`) or open a screen (`set screen`), and press the gear keys, the second player's keys (`p2_<action>`) and the menu keys. The scripts that need Red Dunes are in `capture_scripts/red_dunes/`: run them with `--track red_dunes` (running the main folder does not include them). The script format is described at the top of `capture_frames.py`.
+The same command runs the input scripts in `.claude/scripts/capture_scripts/`, one per feature (pass a file or the whole folder). It saves contact sheets of the captured frames and the game state, and exits with 1 when a check fails. Scripts can also keep fewer bots, place the rival, or let an AI driver take your car or the second player's (`set traffic`, `set rival_gap`, `set autopilot`, `set autopilot_2`). They can also pick the race choices (`set players`, `set car`, `set car_2`, `set gearbox`, `set gearbox_2`) or open a screen (`set screen`), and press the gear keys, the second player's keys (`p2_<action>`) and the menu keys. The main folder runs on Green Hills. The scripts for another track are in a subfolder named after it, such as `capture_scripts/red_dunes/`: run them with `--track red_dunes` (running the main folder does not include them). The script format is described at the top of `capture_frames.py`.
 
 To check a track without playing it, `--track` picks the track and `--tour` captures the start of every segment:
 
@@ -213,5 +238,8 @@ The project's plans are in `.claude/plans/`, one file per plan, each in its fina
 - `preview_museum.md` — the page in `preview/` that keeps every past README GIF, with the date and commit of each one
 - `car_turn_sprite.md` — the turning car sprite (`car_left_light`, mirrored for the right) in the five car colors, and the nitro flames placed on it
 - `phase_2.md` — phase 2, a complete game: the title screen and menus, pause and results, four cars, the manual gearbox, two local players, the pit stop and the new Red Dunes track, plus the driving-feel changes asked for after playing it
+- `phase_2_5.md` — phase 2.5, four new tracks (Mesa Flats, Palm Coast, Night Avenue and Harbor Loop) with their props and backdrops, and what came with them: night, two-color skies, big messages, a longer nitro, and the start and finish cameras
+
+`.claude/reference/` holds the study behind phase 2.5: notes on how the tracks of the original *Top Gear* work. The tracks here are original.
 
 `changelog.txt` at the repo root is a dated log of changes. In Claude Code, `/update-docs` refreshes `CLAUDE.md`, `README.md` and `changelog.txt` from the changes made since the last changelog entry (and the GIF at the top of this page when the game changed), `/commit` splits the current work into small commits in the project's message format (it never pushes), `/pull-request` writes the title and description of a pull request for you to paste into GitHub (it never creates it), and `/preview` replaces that GIF with the best moment of a race. They run only when you type them.

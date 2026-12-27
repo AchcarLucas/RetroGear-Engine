@@ -1,0 +1,49 @@
+# a nitro pushes for 4.5 seconds, then the speed it left fades slowly on the gas; letting the gas go,
+# the brakes and the grass take it sooner
+set traffic=0
+set rival_gap=-1000
+wait_until state==1 timeout=5
+hold accelerate
+wait 1
+set z=3150
+set x=0
+set speed=60
+tap nitro
+wait 4.3
+expect nitro_active==1
+expect speed>77
+capture end_of_push
+wait 0.3
+expect nitro_active==0
+expect speed>76
+wait 0.5
+expect speed>76
+capture fading
+# coasting: about 7 slices per second lost every second
+release accelerate
+wait 0.5
+expect speed<74.5
+expect speed>71
+# off the road it is gone at once
+set z=3000
+set x=1.5
+set speed=78
+hold accelerate
+wait 1
+expect speed<50
+# the same in the last manual gear: the engine does not brake
+set gearbox=1
+set traffic=0
+set rival_gap=-1000
+wait_until state==1 timeout=5
+wait 0.5
+tap gear_up
+tap gear_up
+tap gear_up
+tap gear_up
+set z=3000
+set x=0
+set speed=78
+wait 2
+expect gear==5
+expect speed>74

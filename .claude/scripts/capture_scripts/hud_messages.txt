@@ -1,0 +1,46 @@
+# the big messages: position changes, laps left, fuel low; one message at a time, the next one waits
+wait_until state==1 timeout=5
+hold accelerate
+wait 3
+wait_until position<=17 timeout=20
+wait_frames 3
+capture callout
+set traffic=0
+set rival_gap=-1000
+set z=3230
+set x=0
+wait_until lap==2 timeout=5
+wait_frames 8
+capture laps_left
+wait 1.6
+set z=3230
+set x=0
+wait_until lap==3 timeout=5
+# both at once: the laps first, then the fuel
+set fuel=0.15
+wait_frames 8
+capture final_lap
+wait 1.5
+capture fuel_low
+# a nitro gets a cheer once the messages are over
+wait 1.5
+set z=100
+set x=0
+tap nitro
+wait 0.2
+capture cheer
+# passing a car gets a taunt, 20 seconds into the race or after the last one
+set speed=0
+set fuel=1
+release accelerate
+wait 10
+hold accelerate
+set z=2400
+set speed=40
+set rival_gap=6
+expect position==2
+set x=0.6
+set speed=70
+wait_until position==1 timeout=5
+wait_frames 6
+capture taunt

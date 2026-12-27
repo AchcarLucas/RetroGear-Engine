@@ -58,7 +58,7 @@ class TrackLibraryRacing():
     # known keys at each level of a file ('note' is free text anywhere); others are logged and ignored
     TRACK_KEYS = ('version', 'id', 'name', 'stage', 'laps', 'theme', 'start', 'curve_signs', 'segments', 'rows',
                   'fuel_use', 'pit', 'note')
-    THEME_KEYS = ('backdrop', 'sky', 'grass', 'road', 'kerb', 'note')
+    THEME_KEYS = ('backdrop', 'sky', 'night', 'grass', 'road', 'kerb', 'lane', 'note')
     COLORS_KEYS = ('grass', 'road', 'kerb', 'note')
     PIT_KEYS = ('at', 'length', 'side', 'note')
     PIT_SIDES = {'left': -1, 'right': 1}
@@ -175,7 +175,8 @@ class TrackLibraryRacing():
         track_racing.laps = data.get('laps', SettingsRacing.RACE_LAPS)
         track_racing.backdrop = theme.get('backdrop')
         if 'sky' in theme:
-            track_racing.sky = TrackLibraryRacing.parse_color(theme['sky'])
+            track_racing.sky = TrackLibraryRacing.parse_sky(theme['sky'])
+        track_racing.night = theme.get('night', False)
 
         theme_colors = TrackLibraryRacing.make_colors(theme, SegmentColorsRacing())
 
@@ -214,18 +215,28 @@ class TrackLibraryRacing():
     @staticmethod
     def make_colors(source: dict, base: SegmentColorsRacing) -> SegmentColorsRacing:
         """
-            Copy of 'base' with the color pairs found in 'source' (theme or segment 'colors').
+            Copy of 'base' with the colors found in 'source' (theme or segment 'colors').
         """
         values = {name: getattr(base, name) for pair in TrackLibraryRacing.COLOR_KEYS.values() for name in pair}
         for key, (name_a, name_b) in TrackLibraryRacing.COLOR_KEYS.items():
             if key in source:
                 values[name_a] = TrackLibraryRacing.parse_color(source[key][0])
                 values[name_b] = TrackLibraryRacing.parse_color(source[key][1])
+        values['lane_color'] = TrackLibraryRacing.parse_color(source['lane']) if 'lane' in source else base.lane_color
         return SegmentColorsRacing(**values)
 
     @staticmethod
     def parse_color(text: str) -> tuple:
         return tuple(int(text[index:index + 2], 16) for index in (1, 3, 5))
+
+    @staticmethod
+    def parse_sky(sky) -> tuple:
+        """
+            One color, or a (top, horizon) pair of colors.
+        """
+        if isinstance(sky, list):
+            return tuple(TrackLibraryRacing.parse_color(color) for color in sky)
+        return TrackLibraryRacing.parse_color(sky)
 
     @staticmethod
     def make_prop(sprite: str, z: int, x: float, catalog: dict, flip: bool = False) -> PropRacing:
@@ -422,8 +433,11 @@ class TrackLibraryRacing():
 
         if 'backdrop' in theme and theme['backdrop'] is not None:
             TrackLibraryRacing.check_asset(problems, "theme", theme, 'backdrop')
-        if 'sky' in theme and not TrackLibraryRacing.is_color(theme['sky']):
-            problems.append(f"theme: 'sky' must be a color like \"#87ceeb\", got {json.dumps(theme['sky'])}")
+        if 'sky' in theme and not TrackLibraryRacing.is_color(theme['sky']) and not TrackLibraryRacing.is_color_pair(theme['sky']):
+            problems.append(f"theme: 'sky' must be a color like \"#87ceeb\", or two (top, horizon), got {json.dumps(theme['sky'])}")
+        if 'lane' in theme and not TrackLibraryRacing.is_color(theme['lane']):
+            problems.append(f"theme: 'lane' must be a color like \"#ffffff\", got {json.dumps(theme['lane'])}")
+        TrackLibraryRacing.check_flag(problems, "theme", theme, 'night')
 
         problems += TrackLibraryRacing.validate_colors(theme, "theme")
         return problems
@@ -435,7 +449,7 @@ class TrackLibraryRacing():
             if key not in source:
                 continue
             pair = source[key]
-            if not isinstance(pair, list) or len(pair) != 2 or not all(TrackLibraryRacing.is_color(color) for color in pair):
+            if not TrackLibraryRacing.is_color_pair(pair):
                 problems.append(f"{where}: '{key}' must be two colors like [\"#007d00\", \"#006400\"], got {json.dumps(pair)}")
         return problems
 
@@ -717,3 +731,7 @@ class TrackLibraryRacing():
     @staticmethod
     def is_color(value) -> bool:
         return isinstance(value, str) and TrackLibraryRacing.HEX_COLOR.match(value) is not None
+
+    @staticmethod
+    def is_color_pair(value) -> bool:
+        return isinstance(value, list) and len(value) == 2 and all(TrackLibraryRacing.is_color(color) for color in value)

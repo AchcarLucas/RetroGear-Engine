@@ -1,4 +1,5 @@
 # split screen: the player on top, the rival on the bottom, each half with its own camera, car and HUD
+wait 1.3
 capture grid
 capture top_half crop=0,0,256,112 zoom=3
 capture bottom_half crop=0,112,256,112 zoom=3

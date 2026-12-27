@@ -37,7 +37,7 @@
                                                the player's car (0: keys again), autopilot_2 the second player's,
                                                or the race choices, which rebuild the race: players=1|2,
                                                car / car_2=<1..4>, gearbox / gearbox_2=0|1 (1: manual),
-                                               or a cup: cup=<1..6> opens its tracks, cup_race=<1..4> puts it
+                                               or a cup: cup=<1..n> opens its tracks, cup_race=<1..4> puts it
                                                before that race (the earlier ones won by the player),
                                                cup_points=<n> changes player 1's points so far,
                                                or screen=<0..11> (title, players, car, cup, race, results, ending,

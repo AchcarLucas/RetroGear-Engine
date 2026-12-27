@@ -1,10 +1,10 @@
 # the last cup won: after its winner screen, the champion of all the cups, then the title
-set cup=6
-set cup_race=4
+set cup=7
+set cup_race=1
 tap menu_confirm
 wait_until state==1 timeout=5
-set lap=6
-set z=2015
+set lap=5
+set z=1420
 hold accelerate
 wait_until state==2 timeout=20
 release accelerate

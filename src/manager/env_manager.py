@@ -30,6 +30,9 @@ class EnvManager(metaclass=SingletonMeta):
         # track to race: an id from tracks/ ('green_hills') or a path to a .json file
         self.TRACK = self.get_env("TRACK", "") or "green_hills"
 
+        # first screen: 'title' (menus) or 'race' (straight into the race, ENTER restarts it)
+        self.START_SCREEN = (self.get_env("START_SCREEN", "") or "title").lower()
+
     def get_env(self, key, otherwise=None):
         return os.getenv(key, otherwise)
     

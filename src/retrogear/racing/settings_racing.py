@@ -1,5 +1,7 @@
 import pygame
 
+from src.retrogear.racing.car_spec_racing import CarSpecRacing
+
 from src.manager.locator_manager import LocatorManager
 
 locator = LocatorManager()
@@ -71,6 +73,11 @@ class SettingsRacing():
     CAR_HALF_WIDTH_WORLD = (CAR_SPRITE_WIDTH / 2) * PROP_WORLD_SCALE * 0.8
     ROAD_HALF_WIDTH_WORLD = env.RENDER_WIDTH * ROAD_WIDTH_PERSPECTIVE
 
+    # where the road steps to another width, the camera and the cars are drawn against a width
+    # eased over this many slices (before a narrowing, after a widening), so a car off the
+    # center slides instead of jumping sideways; the road edge itself still steps at once
+    WIDTH_EASE = 24
+
     # -------------------------
     # player car (speed in subsegments per second, lane x: -1 left edge, +1 right edge)
     # -------------------------
@@ -88,7 +95,20 @@ class SettingsRacing():
 
     STEER_RATE = 1.9
     STEER_FULL_SPEED_RATIO = 0.25
+    # push to the outside of a curve at top speed, per unit of curve; a curve sharper than
+    # SHARP_CURVE pushes harder, by SHARP_CENTRIFUGAL per unit above it
     CENTRIFUGAL = 1.6
+    SHARP_CURVE = 0.4
+    SHARP_CENTRIFUGAL = 3.0
+
+    # the car is drawn turning from this much steer until it falls under the second value
+    # (the AI steers in analog, so one single value would make it flicker)
+    TURN_STEER = (0.3, 0.12)
+
+    # a car turning into a curve smokes its tires when the push of the curve takes this share of
+    # the steering, and for this many seconds more (only drawn, the handling is the same)
+    SKID_LOAD = 0.4
+    SKID_HOLD = 0.6
 
     OFFROAD_LIMIT = 1.0
     OFFROAD_SPEED_FACTOR = 0.4
@@ -173,10 +193,23 @@ class SettingsRacing():
     # cruise speed after the finish (ratio of MAX_SPEED)
     COOLDOWN_SPEED = 0.6
 
-    # seconds a bot keeps its lane before it may weave to the next one
-    LANE_HOLD = (2.0, 6.0)
-    # steering gain toward the lane center (steer per unit of x)
+    # a bot settles in one lane, its home, and picks another one only after this many seconds
+    HOME_HOLD = (20.0, 45.0)
+    # seconds it keeps the lane it has just taken before it may leave it by choice (a prop in the
+    # way does not wait), and before it moves again while blocking
+    LANE_SETTLE = 2.0
+    BLOCK_SETTLE = 0.8
+    # it goes back to its home lane only when no prop and no slower car is this near there (slices)
+    HOME_LOOKAHEAD = 80
+    # it overtakes a slower car this near (slices) when the next lane is this much faster
+    # (subsegments per second), so two lanes blocked alike do not make it swing between them
+    OVERTAKE_LOOKAHEAD = 40
+    OVERTAKE_GAIN = 1.0
+    # steering gain toward the lane center (steer per unit of x), and the steer spent on a lane
+    # change that is in no hurry; under this many seconds from the car ahead it is in a hurry
     LANE_STEER_GAIN = 3.0
+    LANE_CHANGE_STEER = 0.5
+    HURRY_TIME = 1.2
     # look-ahead for solid props on the road and for traffic (slices)
     OBSTACLE_LOOKAHEAD = 60
     TRAFFIC_LOOKAHEAD = 20
@@ -191,10 +224,12 @@ class SettingsRacing():
     # a lane is clear when no car is this many slices behind or ahead in it (alongside check)
     LANE_CLEAR_BEHIND = 6
     LANE_CLEAR_AHEAD = 12
-    # the human within this many slices behind may be blocked (chance per encounter)
+    # the human within this many slices behind may be blocked (chance per encounter, and the
+    # lanes a bot moves to stay in front of it)
     BLOCK_DISTANCE = 20
     BLOCK_CHANCE = 0.25
     RIVAL_BLOCK_CHANCE = 0.5
+    BLOCK_MOVES = 2
     # rival nitro: only with no curve this many slices ahead, above this speed ratio
     RIVAL_NITRO_LOOKAHEAD = 150
     RIVAL_NITRO_SPEED = 0.8
@@ -214,6 +249,78 @@ class SettingsRacing():
     MIN_CAR_DEPTH = 0.6
 
     # -------------------------
+    # selectable cars (the first one is the balanced car, also driven by the AI)
+    # -------------------------
+
+    CARS = (
+        CarSpecRacing(name="EMBER"),
+        CarSpecRacing(name="TIDE", color='blue', top_speed=1.02, acceleration=0.94, grip=0.88, fuel_use=1.12),
+        CarSpecRacing(name="SOLAR", color='yellow', top_speed=0.985, acceleration=1.15, grip=1.12, fuel_use=1.04),
+        CarSpecRacing(name="FROST", color='silver', top_speed=0.985, acceleration=1.00, grip=1.00, fuel_use=0.80),
+    )
+
+    # manual gearbox: acceleration inside the right gear, the least kept in a gear too high,
+    # and the deceleration in a gear too low (subsegments per second squared)
+    MANUAL_ACCELERATION = 1.12
+    MANUAL_BOG_FACTOR = 0.25
+    MANUAL_ENGINE_BRAKE = 25.0
+
+    # -------------------------
+    # pit stop: on a stretch of road with at least PIT_MIN_LANES lanes, a line of barrel stacks
+    # runs along a lane line near the pit side; the PIT_LANES outer lanes behind it are the pit.
+    # A human's car is taken in as soon as it is there: it brakes by itself (BRAKE_DECELERATION)
+    # and moves to the outer lane; the AI does both on its own. Then the stop is seen from above:
+    # every car rolls slowly into its box, is refuelled and rolls slowly out of it
+    # (times in seconds, speeds in subsegments per second)
+    # -------------------------
+
+    PIT_MIN_LANES = 7
+    PIT_LANES = 2
+    # slices between two barrel stacks (a slow car can slip between them)
+    PIT_BARREL_GAP = 5
+    # slices before the pit where the road must already have its lanes, and where the AI
+    # leaves the pit lane and the lane beside the barrels to the cars going in
+    PIT_LEAD = 60
+    # shortest pit a track may ask for (slices)
+    PIT_MIN_LENGTH = 100
+    # slices a car rolls to its box, and from it until its driver has it back, and how long each
+    # takes: the slow part of the stop, the same for every car. It keeps one slow speed, and
+    # brakes (or pulls away) over PIT_ROLL_EASE, a share of that time, next to the box
+    PIT_ROLL_SLICES = 7.5
+    PIT_ROLL_IN_TIME = 3.0
+    PIT_ROLL_OUT_TIME = 2.6
+    PIT_ROLL_EASE = 0.4
+    # tank share filled per second, and the shortest service (a reflex press does not end it)
+    PIT_FUEL_RATE = 0.16
+    PIT_MIN_TIME = 1.0
+    # a row of signs beside the pit lane (off the road), from this many slices before the pit
+    # to its start
+    PIT_SIGN_BEFORE = 240
+    PIT_SIGN_EVERY = 10
+    PIT_SIGN_X = 1.2
+    # the HUD calls "PIT!" this many slices before the pit when the tank, with this margin, does
+    # not last until the end of the next lap's pit (or until the finish)
+    PIT_CALL_DISTANCE = 240
+    PIT_CALL_MARGIN = 1.1
+    # AI: slices before the pit where a car that needs fuel heads for the pit lane,
+    # and the margin on its fuel estimate
+    PIT_APPROACH = 170
+    PIT_FUEL_MARGIN = 1.06
+    # AI: slices driven since the start or the last fill before it trusts its measured fuel use,
+    # and the extra share it takes on top of its estimate (the use measured after a stop runs
+    # higher: the standing start, the rival's nitros)
+    PIT_AI_MEASURE = 1000
+    PIT_FILL_MARGIN = 1.08
+    # AI: where along the pit it stops (shares of its length, picked by the hash), how many slices
+    # before that it moves from the inner pit lane to the outer one, its planned braking, the speed
+    # it keeps until it is behind the barrels, and its braking margin there
+    PIT_AI_STOP = (0.25, 0.75)
+    PIT_AI_PULL_IN = 30
+    PIT_AI_DECELERATION = 20.0
+    PIT_AI_CREEP = 4.0
+    PIT_AI_BRAKE_MARGIN = 1.0
+
+    # -------------------------
     # input
     # -------------------------
 
@@ -224,6 +331,42 @@ class SettingsRacing():
         'right': (pygame.K_RIGHT, pygame.K_d),
         'nitro': (pygame.K_SPACE,),
         'restart': (pygame.K_RETURN,),
+        'gear_down': (pygame.K_q,),
+        'gear_up': (pygame.K_e,),
+    }
+
+    # two players on one keyboard: the top half and the bottom half
+    KEY_ACTIONS_P1 = {
+        'accelerate': (pygame.K_w,),
+        'brake': (pygame.K_s,),
+        'left': (pygame.K_a,),
+        'right': (pygame.K_d,),
+        'nitro': (pygame.K_SPACE,),
+        'restart': (pygame.K_RETURN,),
+        'gear_down': (pygame.K_q,),
+        'gear_up': (pygame.K_e,),
+    }
+    KEY_ACTIONS_P2 = {
+        'accelerate': (pygame.K_UP,),
+        'brake': (pygame.K_DOWN,),
+        'left': (pygame.K_LEFT,),
+        'right': (pygame.K_RIGHT,),
+        'nitro': (pygame.K_RCTRL, pygame.K_m),
+        'gear_down': (pygame.K_COMMA,),
+        'gear_up': (pygame.K_PERIOD,),
+    }
+
+    # actions read once per press
+    EDGE_ACTIONS = ('nitro', 'restart', 'gear_down', 'gear_up')
+
+    # menus, and ESC / ENTER during a race
+    KEY_ACTIONS_MENU = {
+        'menu_up': (pygame.K_UP, pygame.K_w),
+        'menu_down': (pygame.K_DOWN, pygame.K_s),
+        'menu_left': (pygame.K_LEFT, pygame.K_a),
+        'menu_right': (pygame.K_RIGHT, pygame.K_d),
+        'menu_confirm': (pygame.K_RETURN, pygame.K_SPACE),
+        'menu_back': (pygame.K_ESCAPE,),
     }
 
     # debug keys (DEBUG_MODE=true)

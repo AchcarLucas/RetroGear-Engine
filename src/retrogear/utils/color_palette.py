@@ -32,5 +32,29 @@ class ColorPalette():
     HUD_RIVAL_DOT = (176, 96, 255)
     HUD_OPPONENT_DOT = (255, 236, 39)
 
+    # a car's color outside its sprite (minimap dots, results), by body color
+    CAR_DOTS = {
+        None: HUD_PLAYER_DOT,
+        'blue': (64, 128, 255),
+        'yellow': (255, 200, 40),
+        'silver': (200, 200, 216),
+        'purple': HUD_RIVAL_DOT,
+    }
+
+    # menus
+    MENU_BAR = (90, 230, 69)
+    MENU_BAR_EMPTY = (68, 68, 68)
+
+    # title: the sky from the top to the horizon, the sun from its top, the stars (bright, dim)
+    # and the light of the sunset, multiplied over the race
+    TITLE_SKY = ((20, 14, 44), (44, 22, 74), (86, 32, 94), (146, 46, 92), (206, 78, 76), (240, 130, 72), (252, 186, 104))
+    TITLE_SUN = ((255, 244, 170), (255, 214, 82), (255, 150, 60), (255, 84, 84))
+    TITLE_STARS = ((255, 255, 255), (140, 120, 170))
+    TITLE_LIGHT = (214, 150, 158)
+    # option plates (top edge, upper half, lower half), lit and not, in the colors of the logo
+    TITLE_PLATE_HOT = ((255, 255, 255), (255, 236, 39), (240, 160, 48))
+    TITLE_PLATE = ((116, 62, 104), (52, 28, 66), (36, 20, 50))
+    TITLE_PLATE_TEXT = (226, 206, 226)
+
     # line between the two halves of the split screen
     SPLIT_LINE = (0, 0, 0)

@@ -37,6 +37,13 @@ class TrackRacing():
         self.laps = SettingsRacing.RACE_LAPS
         self.sky = ColorPalette.SKY
 
+        # fuel consumption multiplier, and the pit strip (PitAreaRacing, None = no pit)
+        self.fuel_use = 1.0
+        self.pit = None
+
+        # road width the camera and the cars are drawn against, per slice (built on first use)
+        self.view_widths = None
+
     @staticmethod
     def segment_slices(segment_racing: SegmentRacing) -> int:
         """
@@ -63,6 +70,34 @@ class TrackRacing():
         self.segments_racing.append(segment_racing)
         for _ in range(TrackRacing.segment_slices(segment_racing)):
             self.subsegments_racing.append(SubSegmentRacing.from_parent(segment_racing))
+        self.view_widths = None
+
+    def view_width_factor(self, distance) -> float:
+        """
+            Width factor the camera and the cars are drawn against at this distance: the road's
+            own width, except within WIDTH_EASE slices of a step to another width, where it eases
+            from one to the other on the wider side of the step. A car keeps its lane x (relative
+            to the road edges), so without this it would jump sideways when the road steps.
+        """
+        if self.view_widths is None:
+            self.view_widths = self.build_view_widths()
+        return self.view_widths[MathTools.floor(distance) % len(self.view_widths)]
+
+    def build_view_widths(self) -> List[float]:
+        widths = [subsegment.racing_width_factor for subsegment in self.subsegments_racing]
+        count = len(widths)
+        span = SettingsRacing.WIDTH_EASE + 1
+
+        views = []
+        for index in range(count):
+            behind = [widths[(index - step) % count] for step in range(span)]
+            ahead = [widths[(index + step) % count] for step in range(span)]
+            if min(behind) == max(behind) and min(ahead) == max(ahead):
+                views.append(widths[index])
+            else:
+                # before a narrowing the mean ahead is the smaller, after a widening the mean behind
+                views.append(min(sum(behind), sum(ahead)) / span)
+        return views
 
     def append_prop(self, prop_racing: PropRacing):
         """

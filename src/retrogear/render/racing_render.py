@@ -298,7 +298,8 @@ class RacingRender(IEngine):
 
             base_y = MathTools.lerp(road_far.relative_z, road_near.relative_z, fraction)
             center_x = MathTools.lerp(road_far.center_road, road_near.center_road, fraction)
-            half_width = MathTools.lerp(road_far.road_width, road_near.road_width, fraction) / 2
+            # its own slice gives the width: the nearer one has another width where the road steps
+            half_width = self.unit_half_width(road_far, road_near, fraction) * road_far.width_factor
             perspective = MathTools.lerp(self.perspective(slice_z), self.perspective(slice_z - 1), fraction)
             clip_y = self.clip_y[slice_z]
 
@@ -350,10 +351,17 @@ class RacingRender(IEngine):
         cars.sort(key=lambda item: (-item[0], item[1].grid_index))
         return cars
 
+    @staticmethod
+    def unit_half_width(road_a: RoadRacing, road_b: RoadRacing, t: float) -> float:
+        """
+            Half the width a road of width factor 1.0 has on the screen between two projected slices.
+        """
+        return MathTools.lerp(road_a.road_width / road_a.width_factor, road_b.road_width / road_b.width_factor, t) / 2
+
     def road_at_depth(self, depth: float) -> tuple:
         """
-            (center_x, base_y, half_width, perspective, clip_y) of the road at a fractional depth,
-            interpolated like the props between the projected slices around it.
+            (center_x, base_y, half width of a road of width factor 1.0, perspective, clip_y) at a
+            fractional depth, interpolated like the props between the projected slices around it.
         """
         index = MathTools.floor(depth)
         t = depth - index
@@ -363,13 +371,17 @@ class RacingRender(IEngine):
 
         center_x = MathTools.lerp(road_near.center_road, road_far.center_road, t)
         base_y = MathTools.lerp(road_near.relative_z, road_far.relative_z, t)
-        half_width = MathTools.lerp(road_near.road_width, road_far.road_width, t) / 2
+        unit_half_width = self.unit_half_width(road_near, road_far, t)
         perspective = MathTools.lerp(self.perspective(index), self.perspective(index + 1), t)
 
-        return center_x, base_y, half_width, perspective, self.clip_y[index + 1]
+        return center_x, base_y, unit_half_width, perspective, self.clip_y[index + 1]
 
     def render_traffic_car(self, screen, depth: float, racer):
-        center_x, base_y, half_width, perspective, clip_y = self.road_at_depth(depth)
+        center_x, base_y, unit_half_width, perspective, clip_y = self.road_at_depth(depth)
+
+        # lane x against the eased view width, like the camera, so the car slides where the road steps
+        half_width = unit_half_width * self.racing_track.view_width_factor(racer.car.z)
+
         self.traffic_render.render_car(
             screen=screen,
             racer=racer,

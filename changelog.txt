@@ -2,6 +2,11 @@
 
 ### 2026-12-27
 
+- Curve signs along the whole curve (src/retrogear/ and tracks/)
+  The close row of chevrons now runs from just before each sharp curve to
+  its end, on both tracks. The track guide, the phase 2 plan and CLAUDE.md
+  say so too.
+
 - CLAUDE.md and README.md: phase 2
   Refreshed with /update-docs:
   * CLAUDE.md: summary, status table, phase 2 decisions, commands, dev

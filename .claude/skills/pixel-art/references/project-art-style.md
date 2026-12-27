@@ -12,7 +12,7 @@ Everything here was **measured** from the tracked files in `assets/` (PNG export
 
 | Fact | Value |
 |---|---|
-| Editor | Pixelorama `v1.1.10-stable` (from `pixelorama_version` in every `.pxo`; README recommends it too) |
+| Editor | Pixelorama `v1.1.10-stable` (from `pixelorama_version` in every `.pxo`; `docs/assets.md` recommends it too) |
 | Folders | One folder per category: `assets/car/`, `assets/effects/`, `assets/hud/`, `assets/props/`, `assets/landscapes/`, each with its own `raw/` |
 | Source format | `.pxo` (pxo_version 6, color_mode RGBA8) in `assets/<category>/raw/`. From now on, `.pvx` sources from Pivxel are also accepted in `assets/<category>/raw/`, with the same naming. None exist yet |
 | Export | `.png` in `assets/<category>/` (the parent of `raw/`), pixel-identical to the `.pxo` layer |
@@ -121,7 +121,7 @@ The road is rendered procedurally, not from sprites. Sprites must read well agai
 - Every PNG in `assets/<category>/` has a source with the same name in `assets/<category>/raw/`: a `.pxo` for assets made in Pixelorama, and a `.pvx` for assets made in Pivxel.
 - Names are unique across categories, because the code loads a PNG by its bare file name.
 - Some props use `<object>_model_<n>` (`tree_model_1`, `grass_model_1`), others a bare name (`sign`, `stone`, `cactus`). The two forms were used interchangeably (`cactus` came after `tree_model_1`), so there is no fixed rule.
-- New assets must also be added to the README galleries. The README lists every asset in "Objects Pixel Art Gallery" or "Landscape Pixel Art Gallery".
+- New assets must also be added to the galleries in `docs/assets.md`, which list every asset, one gallery per group.
 
 Known inconsistencies (leave them alone unless the user asks):
 - The export settings stored in some `.pxo` files are wrong: `stone.pxo` and `landscape_2.pxo` say `untitled` to the old flat `assets/raw` folder, which no longer exists, and `sign.pxo` says `board` to the Desktop. Always check the export name and folder (`assets/<category>/`) before exporting.

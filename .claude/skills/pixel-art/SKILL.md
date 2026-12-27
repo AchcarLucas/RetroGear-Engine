@@ -32,7 +32,7 @@ Reference files (read them when the task needs them):
    - **Names must be unique across categories.** The code loads a PNG by its bare file name, wherever it sits under `assets/`.
    - Props are named `<object>_model_<n>` or with a bare name. There is no fixed rule, so ask. Backgrounds are `landscape_<n>`.
    - An asset with several states of one object is **one sprite sheet** named `<name>_sprite.png`. See "Sprite sheets for multi-state assets" below.
-   - Add the asset to the README gallery.
+   - Add the asset to its gallery in `docs/assets.md`.
 10. **Validate visually and objectively.** Run `inspect_sprite.py` for the metrics, and view an upscaled preview before you call the asset done. In Pivxel, use `lint` and `preview` too.
 
 Never overwrite or modify an existing asset (`assets/<category>/*.png`, `assets/<category>/raw/*.pxo`, `assets/<category>/raw/*.pvx`) unless the user explicitly asks. Write drafts to the session scratchpad, and only write to `assets/` after the user approves.
@@ -125,7 +125,7 @@ python3 .claude/skills/pixel-art/scripts/inspect_sprite.py <landscape.png> --bac
   - the source to `assets/<category>/raw/<name>.pvx` (Pivxel `save_project`) or `assets/<category>/raw/<name>.pxo` (Pixelorama);
   - the export to `assets/<category>/<name>.png` (Pivxel `export_png` with `scale` 1);
   - check first that no PNG under `assets/` already uses that name, in any category;
-  - the asset to the README gallery section.
+  - the asset to its gallery in `docs/assets.md`.
 - Commit only if asked. Commit messages use the project style: ` - <short Portuguese subject>`, for example ` - criado pixel art da ponte`.
 
 ## Sprite sheets for multi-state assets

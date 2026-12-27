@@ -73,10 +73,10 @@ If they want new sprites, ask which ones, and whether the car crashes into them 
 | Question | Options to offer |
 |---|---|
 | Name | 3 suggestions of yours; their own through the free answer |
-| Where it goes | **outside the cups** (recommended for a single track: played directly, nothing else changes); **in place of a track of a cup** (that one leaves the menu, but its file stays); **a new cup** (needs 4 tracks) |
+| Where it goes | **a new cup of its own** (recommended for a single track: a cup can have 1 to 4 races, and the other cups stay as they are); **in place of a track of a cup** (that one leaves the menu, but its file stays); **outside the cups** (played directly, not in the menu) |
 
 - **Name:** two short words in English like the others, at most 13 characters, only what the font has: A to Z without accents, digits, spaces. The `id` is the name in snake_case. Check that no track, song or image uses it.
-- **Cups:** each track belongs to one cup, and the last race of a cup has a pit stop. Keep both, or tell the user which one their choice breaks. The cup menu fits 6 cups: a 7th runs into the help line at the bottom, which needs a small code change, so ask.
+- **Cups:** each track belongs to one cup, and the last race of a cup has a pit stop. Keep both, or tell the user which one their choice breaks. A new cup needs a name of at most 13 characters, in capitals. There is no limit of cups, and a new one goes at the end of the list, so the numbers of the others stay the same for the capture scripts; if it becomes the last cup, `cup_final.txt` and the wrap in `menu_flow.txt` need the new number.
 
 ## 3. Propose the plan
 
@@ -118,7 +118,7 @@ Fix every `PROBLEM`. For a `NOTE`, fix it or have a reason. The loader accepts o
 - the song: speed, mood, main instruments;
 - where it goes in the game, and what that changes.
 
-After approval, save the plan as `.claude/plans/track_<id>.md`, in English and short.
+After approval, save the plan as `.claude/plans/track/<id>.md`, in English and short.
 
 ## 4. Build it in a draft copy
 

@@ -2,6 +2,34 @@
 
 ### 2026-12-27
 
+- CLAUDE.md and README.md: phase 2.6
+  Refreshed with /update-docs:
+  * CLAUDE.md: summary, status table, phase 2.6 decisions, dev tools and
+    architecture;
+  * README.md: the table of 22 tracks, the pit stops, and the new plan in the
+    plan list.
+
+- preview/preview.gif
+  New GIF of a race on Sunset Shore, with overtakes and a nitro.
+
+- .claude/scripts/capture_scripts/
+  New folders for the 16 new tracks (run with --track): a full race on each,
+  plus the pit stop on the four harbor tracks.
+
+- Sixteen new tracks (tracks/)
+  Stages 7 to 22, variations of the four tracks of phase 2.5; the track menu
+  now lists 22. Each group has a dry plains, a coast, a night and a harbor
+  track, and the harbor one has a pit stop:
+  * stages 7 to 10: Cactus Bend, Coral Bay, Neon Mile and Dockside;
+  * stages 11 to 14: Dry Creek, Lagoon Pass, Midnight Row and Crane Yard;
+  * stages 15 to 18: Rust Canyon, Sunset Shore, Moonlit Coast and Anchor
+    Point;
+  * stages 19 to 22: Thunder Mesa, Palm Heights, Blackout and Lighthouse;
+  * README.md: the new tracks in the file table and the sample messages.
+
+- .claude/plans/phase_2_6.md
+  The approved plan for phase 2.6: 16 new tracks, as data only.
+
 - CLAUDE.md and README.md: phase 2.5
   Refreshed with /update-docs:
   * CLAUDE.md: summary, status table, phase 2.5 decisions, dev tools,

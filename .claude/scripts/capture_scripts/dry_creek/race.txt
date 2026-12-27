@@ -1,0 +1,13 @@
+# track: dry_creek (run with --track dry_creek)
+# a full race driven by the AI: everybody finishes on one tank
+set autopilot=0.96
+wait_until state==1 timeout=5
+wait_until lap==2 timeout=80
+capture lap2
+wait_until state==2 timeout=300
+expect lap==5
+capture finish
+expect hits==0
+wait_until finished_cars>=20 timeout=60
+expect dry_cars==0
+expect fuel>0.2

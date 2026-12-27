@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "id": "rust_canyon",
+  "name": "Rust Canyon",
+  "stage": 15,
+  "laps": 4,
+  "note": "Stage 15: a red canyon at sunset. Rows of stones squeeze three lanes, and the road opens to five only once (1600 slices, about 27 seconds a lap).",
+
+  "fuel_use": 1.25,
+
+  "theme": {
+    "backdrop": "landscape_3",
+    "sky": ["#6a3a78", "#f8a050"],
+    "grass": ["#b45a34", "#a6502e"],
+    "road": ["#4a4248", "#554c52"],
+    "kerb": ["#f0dcc4", "#a82424"]
+  },
+
+  "start": { "gantry": "gantry_start" },
+
+  "curve_signs": { "sprite": "sign", "min_curve": 0.35, "x": 1.5, "before": 40, "cover": 1, "every": 5 },
+
+  "segments": [
+    { "length": 160, "width": 1.55, "curve": 0.0, "hill": 0.0, "note": "start straight, three lanes" },
+    { "length": 90, "width": 1.55, "curve": 0.6, "hill": 0.0, "note": "sharp right" },
+    { "length": 10, "width": 1.55, "curve": 0.0, "hill": 0.0 },
+    { "length": 15, "width": 1.55, "curve": 0.0, "hill": 0.14, "note": "blind crest" },
+    { "length": 30, "width": 1.55, "curve": 0.0, "hill": 0.45 },
+    { "length": 15, "width": 1.55, "curve": 0.0, "hill": 0.14 },
+    { "length": 15, "width": 1.55, "curve": 0.0, "hill": -0.14 },
+    { "length": 30, "width": 1.55, "curve": 0.0, "hill": -0.45 },
+    { "length": 15, "width": 1.55, "curve": 0.0, "hill": -0.14 },
+    { "length": 10, "width": 1.55, "curve": 0.0, "hill": 0.0 },
+    { "length": 180, "width": 1.55, "curve": 0.45, "hill": 0.0, "note": "the longest right" },
+    { "length": 160, "width": 1.55, "curve": 0.0, "hill": 0.0 },
+    { "length": 60, "width": 1.55, "curve": -0.5, "hill": 0.0, "note": "the S: left..." },
+    { "length": 140, "width": 1.55, "curve": 0.5, "hill": 0.0, "note": "...straight into a long right" },
+    { "length": 75, "width": 2.2, "curve": 0.0, "hill": 0.0, "note": "the canyon opens: five lanes at the curve exit" },
+    { "length": 10, "width": 2.2, "curve": 0.0, "hill": 0.08, "note": "a soft crest" },
+    { "length": 20, "width": 2.2, "curve": 0.0, "hill": 0.25 },
+    { "length": 10, "width": 2.2, "curve": 0.0, "hill": 0.08 },
+    { "length": 10, "width": 2.2, "curve": 0.0, "hill": -0.08 },
+    { "length": 20, "width": 2.2, "curve": 0.0, "hill": -0.25 },
+    { "length": 10, "width": 2.2, "curve": 0.0, "hill": -0.08 },
+    { "length": 75, "width": 2.2, "curve": 0.0, "hill": 0.0 },
+    { "length": 70, "width": 2.2, "curve": 0.6, "hill": 0.0, "note": "sharp right, still five lanes" },
+    { "length": 100, "width": 1.55, "curve": 0.0, "hill": 0.0, "note": "back into the canyon, three lanes" },
+    { "length": 90, "width": 1.55, "curve": 0.4, "hill": 0.0, "note": "right, the last curve" },
+    { "length": 180, "width": 1.55, "curve": 0.0, "hill": 0.0, "note": "last straight to the line" }
+  ],
+
+  "rows": [
+    { "sprite": "stone", "from": 6, "to": 160, "every": 5, "x": [-1.35, 1.35, -1.6, 1.6], "note": "canyon walls: stones at the kerb" },
+    { "sprite": "stone", "from": 256, "to": 390, "every": 5, "x": [-1.35, 1.35, -1.6, 1.6] },
+    { "sprite": "stone", "from": 576, "to": 730, "every": 5, "x": [-1.35, 1.35, -1.6, 1.6] },
+    { "sprite": "stone", "from": 1036, "to": 1130, "every": 5, "x": [-1.35, 1.35, -1.6, 1.6] },
+    { "sprite": "stone", "from": 1426, "to": 1600, "every": 5, "x": [-1.35, 1.35, -1.6, 1.6] },
+    { "sprite": "stone", "from": 10, "to": 830, "every": 6, "x": [2.0, -2.1, 2.6, -2.8], "note": "more rock behind" },
+    { "sprite": "stone", "from": 1040, "to": 1130, "every": 6, "x": [2.0, -2.1, 2.6, -2.8] },
+    { "sprite": "stone", "from": 1340, "to": 1600, "every": 6, "x": [2.0, -2.1, 2.6, -2.8] },
+    { "sprite": "cactus", "from": 30, "to": 830, "every": 60, "x": [2.9, -3.1], "note": "a few cacti" },
+    { "sprite": "cactus", "from": 1060, "to": 1130, "every": 60, "x": [2.9, -3.1] },
+    { "sprite": "cactus", "from": 1360, "to": 1600, "every": 60, "x": [2.9, -3.1] }
+  ]
+}

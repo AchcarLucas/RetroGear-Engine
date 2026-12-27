@@ -18,6 +18,22 @@ Each track is one file in this folder, `tracks/<id>.json`. `TrackLibraryRacing.l
 | `palm_coast.json` | Palm Coast, stage 4: a green coast with rows of palms and blind crests. |
 | `night_avenue.json` | Night Avenue, stage 5: a city at night, on a road that changes width. |
 | `harbor_loop.json` | Harbor Loop, stage 6: six short laps of a harbor city, with a pit stop and three fields of road blocks. |
+| `cactus_bend.json` | Cactus Bend, stage 7: dry plains in the morning, one very long bend between cacti. |
+| `coral_bay.json` | Coral Bay, stage 8: white sand and palms, flowing and almost flat. |
+| `neon_mile.json` | Neon Mile, stage 9: a violet night, with a 700-slice, seven-lane straight. |
+| `dockside.json` | Dockside, stage 10: overcast docks on short straights, with a pit stop on the left. |
+| `dry_creek.json` | Dry Creek, stage 11: orange plains, dips through green creek beds and stones on the road. |
+| `lagoon_pass.json` | Lagoon Pass, stage 12: grass and sand take turns, on three and five lanes. |
+| `midnight_row.json` | Midnight Row, stage 13: a cold night on three narrow lanes, with ten curves. |
+| `crane_yard.json` | Crane Yard, stage 14: three dense fields of road blocks, with a pit stop on the right. |
+| `rust_canyon.json` | Rust Canyon, stage 15: a red canyon at sunset, between rows of stones. |
+| `sunset_shore.json` | Sunset Shore, stage 16: the coast at sunset, over long rolling hills. |
+| `moonlit_coast.json` | Moonlit Coast, stage 17: the night colors on a palm coast. |
+| `anchor_point.json` | Anchor Point, stage 18: the harbor at dawn, a crest on almost every straight, with a pit stop on the left. |
+| `thunder_mesa.json` | Thunder Mesa, stage 19: dark plains before a storm, two slaloms and two very sharp lefts. |
+| `palm_heights.json` | Palm Heights, stage 20: three blind crests, each just before a strong right. |
+| `blackout.json` | Blackout, stage 21: the darkest night, with road blocks and a seven-lane stretch. |
+| `lighthouse.json` | Lighthouse, stage 22: the finale, the longest race, with a pit stop on the right. |
 | `props.json` | The prop catalog: every object a track can place (trees, signs, cones...), shared by all tracks. |
 | `README.md` | This tutorial. |
 
@@ -635,13 +651,13 @@ The mistake is usually at the end of the line before the one named. Look for a m
 ### Track not found
 
 ```
-TRACK ERROR: track not found: <repo>/tracks/my_trak.json (tracks in <repo>/tracks: green_hills, harbor_loop, mesa_flats, my_track, night_avenue, palm_coast, red_dunes)
+TRACK ERROR: track not found: <repo>/tracks/my_trak.json (tracks in <repo>/tracks: anchor_point, blackout, cactus_bend, coral_bay, crane_yard, dockside, dry_creek, green_hills, harbor_loop, lagoon_pass, lighthouse, mesa_flats, midnight_row, moonlit_coast, my_track, neon_mile, night_avenue, palm_coast, palm_heights, red_dunes, rust_canyon, sunset_shore, thunder_mesa)
 ```
 
 The id has a typo. The list in brackets shows the ids that exist. A value ending in `.json` is read as a path from the folder you run in, so write the id without `.json`, or the path with its folder:
 
 ```
-TRACK ERROR: track not found: my_track.json (tracks in <repo>/tracks: green_hills, harbor_loop, mesa_flats, my_track, night_avenue, palm_coast, red_dunes)
+TRACK ERROR: track not found: my_track.json (tracks in <repo>/tracks: anchor_point, blackout, cactus_bend, coral_bay, crane_yard, dockside, dry_creek, green_hills, harbor_loop, lagoon_pass, lighthouse, mesa_flats, midnight_row, moonlit_coast, my_track, neon_mile, night_avenue, palm_coast, palm_heights, red_dunes, rust_canyon, sunset_shore, thunder_mesa)
 ```
 
 The game shows the same message as a `ValueError`.

@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "id": "dry_creek",
+  "name": "Dry Creek",
+  "stage": 11,
+  "laps": 5,
+  "note": "Stage 11: orange plains at noon. The road dips twice through green, dry creek beds, and stones lie on the longest straight (1250 slices, about 21 seconds a lap).",
+
+  "fuel_use": 1.3,
+
+  "theme": {
+    "backdrop": "landscape_3",
+    "sky": ["#3c90dc", "#fbe6b4"],
+    "grass": ["#d08a50", "#c47e46"],
+    "road": ["#4c4a4c", "#575557"],
+    "kerb": ["#e4e4e4", "#c42a2a"]
+  },
+
+  "start": { "gantry": "gantry_start" },
+
+  "curve_signs": { "sprite": "sign", "min_curve": 0.35, "x": 1.5, "before": 40, "cover": 1, "every": 5 },
+
+  "segments": [
+    { "length": 30, "width": 2.2, "curve": 0.0, "hill": 0.0, "note": "start straight" },
+    { "length": 10, "width": 2.2, "curve": 0.0, "hill": -0.08, "note": "the first creek bed", "colors": { "grass": ["#7c8a3c", "#717e36"] } },
+    { "length": 20, "width": 2.2, "curve": 0.0, "hill": -0.25, "colors": { "grass": ["#7c8a3c", "#717e36"] } },
+    { "length": 10, "width": 2.2, "curve": 0.0, "hill": -0.08, "colors": { "grass": ["#7c8a3c", "#717e36"] } },
+    { "length": 10, "width": 2.2, "curve": 0.0, "hill": 0.08, "colors": { "grass": ["#7c8a3c", "#717e36"] } },
+    { "length": 20, "width": 2.2, "curve": 0.0, "hill": 0.25, "colors": { "grass": ["#7c8a3c", "#717e36"] } },
+    { "length": 10, "width": 2.2, "curve": 0.0, "hill": 0.08, "colors": { "grass": ["#7c8a3c", "#717e36"] } },
+    { "length": 40, "width": 2.2, "curve": 0.0, "hill": 0.0 },
+    { "length": 120, "width": 2.2, "curve": -0.5, "hill": 0.0, "note": "long left" },
+    { "length": 100, "width": 2.2, "curve": 0.0, "hill": 0.0 },
+    { "length": 70, "width": 2.2, "curve": -0.6, "hill": 0.0, "note": "short sharp left" },
+    { "length": 230, "width": 2.2, "curve": 0.0, "hill": 0.0, "note": "stones on the road, always a free lane",
+      "props": [
+        { "sprite": "sign_warning", "at": 30, "x": 1.45, "note": "obstacles ahead" },
+        { "sprite": "stone", "at": 105, "x": -0.4 },
+        { "sprite": "stone", "at": 130, "x": 0.4 },
+        { "sprite": "stone", "at": 155, "x": -0.8 },
+        { "sprite": "stone", "at": 180, "x": 0.0 }
+      ] },
+    { "length": 40, "width": 2.2, "curve": 0.4, "hill": 0.0, "note": "the only right" },
+    { "length": 60, "width": 2.2, "curve": 0.0, "hill": 0.0 },
+    { "length": 150, "width": 2.2, "curve": -0.5, "hill": 0.0, "note": "the longest left" },
+    { "length": 10, "width": 2.2, "curve": 0.0, "hill": -0.08, "note": "the second creek bed", "colors": { "grass": ["#7c8a3c", "#717e36"] } },
+    { "length": 20, "width": 2.2, "curve": 0.0, "hill": -0.25, "colors": { "grass": ["#7c8a3c", "#717e36"] } },
+    { "length": 10, "width": 2.2, "curve": 0.0, "hill": -0.08, "colors": { "grass": ["#7c8a3c", "#717e36"] } },
+    { "length": 10, "width": 2.2, "curve": 0.0, "hill": 0.08, "colors": { "grass": ["#7c8a3c", "#717e36"] } },
+    { "length": 20, "width": 2.2, "curve": 0.0, "hill": 0.25, "colors": { "grass": ["#7c8a3c", "#717e36"] } },
+    { "length": 10, "width": 2.2, "curve": 0.0, "hill": 0.08, "colors": { "grass": ["#7c8a3c", "#717e36"] } },
+    { "length": 10, "width": 2.2, "curve": 0.0, "hill": 0.0 },
+    { "length": 80, "width": 2.2, "curve": -0.4, "hill": 0.0, "note": "left" },
+    { "length": 160, "width": 2.2, "curve": 0.0, "hill": 0.0, "note": "last straight to the line" }
+  ],
+
+  "rows": [
+    { "sprite": "cactus", "from": 20, "to": 1250, "every": 45, "x": [2.3, -2.0, 2.8, -2.4, 2.0, -2.9], "note": "cacti on the sand" },
+    { "sprite": "tumbleweed", "from": 8, "to": 1250, "every": 28, "x": [1.3, -1.45, 1.7, -1.3, 1.5, -1.75], "note": "dry bushes" }
+  ]
+}

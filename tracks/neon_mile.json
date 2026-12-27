@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "id": "neon_mile",
+  "name": "Neon Mile",
+  "stage": 9,
+  "laps": 3,
+  "note": "Stage 9: a city at night under a violet sky. A 700-slice straight, seven lanes wide, rolls over three crests: the place for the nitro (2095 slices, about 35 seconds a lap).",
+
+  "fuel_use": 1.3,
+
+  "theme": {
+    "backdrop": "landscape_5",
+    "sky": ["#12051f", "#7a2070"],
+    "grass": ["#140f1c", "#100c17"],
+    "road": ["#1c1a24", "#23212c"],
+    "kerb": ["#50465a", "#6a1c50"],
+    "lane": "#9a8cac",
+    "night": true
+  },
+
+  "start": { "gantry": "gantry_start" },
+
+  "curve_signs": { "sprite": "sign", "min_curve": 0.35, "x": 1.5, "before": 40, "cover": 1, "every": 5 },
+
+  "segments": [
+    { "length": 200, "width": 1.55, "curve": 0.0, "hill": 0.0, "note": "start straight, three lanes" },
+    { "length": 160, "width": 1.55, "curve": -0.5, "hill": 0.0, "note": "long left" },
+    { "length": 100, "width": 1.55, "curve": 0.0, "hill": 0.0 },
+    { "length": 60, "width": 1.55, "curve": -0.45, "hill": 0.0, "note": "left" },
+    { "length": 80, "width": 3.2, "curve": 0.0, "hill": 0.0, "note": "the mile: seven lanes at once, at the curve exit" },
+    { "length": 15, "width": 3.2, "curve": 0.0, "hill": 0.1, "note": "crest 1" },
+    { "length": 30, "width": 3.2, "curve": 0.0, "hill": 0.3 },
+    { "length": 15, "width": 3.2, "curve": 0.0, "hill": 0.1 },
+    { "length": 15, "width": 3.2, "curve": 0.0, "hill": -0.1 },
+    { "length": 30, "width": 3.2, "curve": 0.0, "hill": -0.3 },
+    { "length": 15, "width": 3.2, "curve": 0.0, "hill": -0.1 },
+    { "length": 70, "width": 3.2, "curve": 0.0, "hill": 0.0 },
+    { "length": 15, "width": 3.2, "curve": 0.0, "hill": 0.1, "note": "crest 2" },
+    { "length": 30, "width": 3.2, "curve": 0.0, "hill": 0.3 },
+    { "length": 15, "width": 3.2, "curve": 0.0, "hill": 0.1 },
+    { "length": 15, "width": 3.2, "curve": 0.0, "hill": -0.1 },
+    { "length": 30, "width": 3.2, "curve": 0.0, "hill": -0.3 },
+    { "length": 15, "width": 3.2, "curve": 0.0, "hill": -0.1 },
+    { "length": 70, "width": 3.2, "curve": 0.0, "hill": 0.0 },
+    { "length": 15, "width": 3.2, "curve": 0.0, "hill": 0.1, "note": "crest 3" },
+    { "length": 30, "width": 3.2, "curve": 0.0, "hill": 0.3 },
+    { "length": 15, "width": 3.2, "curve": 0.0, "hill": 0.1 },
+    { "length": 15, "width": 3.2, "curve": 0.0, "hill": -0.1 },
+    { "length": 30, "width": 3.2, "curve": 0.0, "hill": -0.3 },
+    { "length": 15, "width": 3.2, "curve": 0.0, "hill": -0.1 },
+    { "length": 120, "width": 3.2, "curve": 0.0, "hill": 0.0 },
+    { "length": 170, "width": 3.2, "curve": -0.5, "hill": 0.0, "note": "long left, still seven lanes" },
+    { "length": 120, "width": 1.55, "curve": 0.0, "hill": 0.0, "note": "three lanes again at the curve exit" },
+    { "length": 45, "width": 1.55, "curve": 0.45, "hill": 0.0, "note": "the only right, a kink" },
+    { "length": 90, "width": 1.55, "curve": 0.0, "hill": 0.0 },
+    { "length": 150, "width": 1.55, "curve": -0.45, "hill": 0.0, "note": "long left" },
+    { "length": 300, "width": 1.55, "curve": 0.0, "hill": 0.0, "note": "last straight to the line" }
+  ],
+
+  "rows": [
+    { "sprite": "street_lamp", "from": 5, "to": 420, "every": 30, "x": -1.15, "note": "street lamps on the left, the arm over the road" },
+    { "sprite": "street_lamp", "from": 625, "to": 1290, "every": 30, "x": -1.15 },
+    { "sprite": "street_lamp", "from": 1495, "to": 2095, "every": 30, "x": -1.15 },
+    { "sprite": "street_lamp", "from": 20, "to": 420, "every": 30, "x": 1.15, "flip": true, "note": "street lamps on the right, mirrored" },
+    { "sprite": "street_lamp", "from": 640, "to": 1290, "every": 30, "x": 1.15, "flip": true },
+    { "sprite": "street_lamp", "from": 1510, "to": 2095, "every": 30, "x": 1.15, "flip": true },
+    { "sprite": "hydrant", "from": 12, "to": 420, "every": 32, "x": [1.25, -1.25], "note": "hydrants, alternating sides" },
+    { "sprite": "hydrant", "from": 632, "to": 1290, "every": 32, "x": [1.25, -1.25] },
+    { "sprite": "hydrant", "from": 1502, "to": 2095, "every": 32, "x": [1.25, -1.25] },
+    { "sprite": "billboard", "from": 45, "to": 420, "every": 110, "x": [-2.0, 2.2], "note": "billboards, set back" },
+    { "sprite": "billboard", "from": 665, "to": 1290, "every": 110, "x": [-2.0, 2.2] },
+    { "sprite": "billboard", "from": 1535, "to": 2095, "every": 110, "x": [-2.0, 2.2] }
+  ]
+}

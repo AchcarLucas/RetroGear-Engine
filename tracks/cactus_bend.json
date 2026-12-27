@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "id": "cactus_bend",
+  "name": "Cactus Bend",
+  "stage": 7,
+  "laps": 4,
+  "note": "Stage 7: dry plains on a clear morning. One very long bend opens the lap between dense cacti, and a light slalom waits in the middle (1350 slices, about 22 seconds a lap).",
+
+  "fuel_use": 1.4,
+
+  "theme": {
+    "backdrop": "landscape_3",
+    "sky": ["#4aa0e0", "#dff0f4"],
+    "grass": ["#e0c090", "#d4b484"],
+    "road": ["#54565c", "#5f6168"],
+    "kerb": ["#ececec", "#c42a2a"]
+  },
+
+  "start": { "gantry": "gantry_start" },
+
+  "curve_signs": { "sprite": "sign", "min_curve": 0.35, "x": 1.5, "before": 40, "cover": 1, "every": 5 },
+
+  "segments": [
+    { "length": 140, "width": 2.2, "curve": 0.0, "hill": 0.0, "note": "start straight" },
+    { "length": 220, "width": 2.2, "curve": 0.4, "hill": 0.0, "note": "the long opening bend, between dense cacti" },
+    { "length": 20, "width": 2.2, "curve": 0.0, "hill": 0.0 },
+    { "length": 10, "width": 2.2, "curve": 0.0, "hill": 0.08, "note": "the one crest, soft" },
+    { "length": 20, "width": 2.2, "curve": 0.0, "hill": 0.25 },
+    { "length": 10, "width": 2.2, "curve": 0.0, "hill": 0.08 },
+    { "length": 10, "width": 2.2, "curve": 0.0, "hill": -0.08 },
+    { "length": 20, "width": 2.2, "curve": 0.0, "hill": -0.25 },
+    { "length": 10, "width": 2.2, "curve": 0.0, "hill": -0.08 },
+    { "length": 20, "width": 2.2, "curve": 0.0, "hill": 0.0 },
+    { "length": 70, "width": 2.2, "curve": 0.55, "hill": 0.0, "note": "right" },
+    { "length": 200, "width": 2.2, "curve": 0.0, "hill": 0.0, "note": "light slalom, always a free lane",
+      "props": [
+        { "sprite": "sign_warning", "at": 30, "x": 1.45, "note": "obstacles ahead" },
+        { "sprite": "road_block", "at": 100, "x": -0.8 },
+        { "sprite": "road_block", "at": 120, "x": 0.8 },
+        { "sprite": "road_block", "at": 140, "x": 0.0 },
+        { "sprite": "road_block", "at": 160, "x": -0.8 }
+      ] },
+    { "length": 50, "width": 2.2, "curve": -0.35, "hill": 0.0, "note": "the only left" },
+    { "length": 80, "width": 2.2, "curve": 0.0, "hill": 0.0 },
+    { "length": 160, "width": 2.2, "curve": 0.45, "hill": 0.0, "note": "long right" },
+    { "length": 90, "width": 2.2, "curve": 0.0, "hill": 0.0 },
+    { "length": 60, "width": 2.2, "curve": 0.6, "hill": 0.0, "note": "short sharp right" },
+    { "length": 160, "width": 2.2, "curve": 0.0, "hill": 0.0, "note": "last straight to the line" }
+  ],
+
+  "rows": [
+    { "sprite": "cactus", "from": 150, "to": 355, "every": 12, "x": [2.0, -2.2, 2.6, -2.7], "note": "dense cacti along the opening bend" },
+    { "sprite": "cactus", "from": 20, "to": 1350, "every": 45, "x": [2.3, -2.0, 2.8, -2.4, 2.0, -2.9], "note": "cacti on the sand" },
+    { "sprite": "tumbleweed", "from": 8, "to": 1350, "every": 28, "x": [1.3, -1.45, 1.7, -1.3, 1.5, -1.75], "note": "dry bushes" }
+  ]
+}

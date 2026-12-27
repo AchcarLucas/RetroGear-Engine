@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "id": "moonlit_coast",
+  "name": "Moonlit Coast",
+  "stage": 17,
+  "laps": 3,
+  "note": "Stage 17: a palm coast in the moonlight, across from the city. Nine curves to both sides, one of them behind a blind crest (2200 slices, about 37 seconds a lap).",
+
+  "fuel_use": 1.3,
+
+  "theme": {
+    "backdrop": "landscape_5",
+    "sky": ["#0a1a3c", "#3c64a0"],
+    "grass": ["#12302e", "#0e2828"],
+    "road": ["#1c2430", "#232c38"],
+    "kerb": ["#5a6678", "#5a2834"],
+    "lane": "#98a4b8",
+    "night": true
+  },
+
+  "start": { "gantry": "gantry_start" },
+
+  "curve_signs": { "sprite": "sign", "min_curve": 0.35, "x": 1.5, "before": 40, "cover": 1, "every": 5 },
+
+  "segments": [
+    { "length": 150, "width": 1.55, "curve": 0.0, "hill": 0.0, "note": "start straight, the only one with lamps" },
+    { "length": 70, "width": 1.55, "curve": -0.5, "hill": 0.0, "note": "left" },
+    { "length": 90, "width": 1.55, "curve": 0.0, "hill": 0.0 },
+    { "length": 160, "width": 1.55, "curve": -0.45, "hill": 0.0, "note": "long left" },
+    { "length": 200, "width": 1.55, "curve": 0.0, "hill": 0.0, "note": "the longest straight" },
+    { "length": 15, "width": 1.55, "curve": 0.0, "hill": 0.14, "note": "blind crest into the S" },
+    { "length": 30, "width": 1.55, "curve": 0.0, "hill": 0.45 },
+    { "length": 15, "width": 1.55, "curve": 0.0, "hill": 0.14 },
+    { "length": 15, "width": 1.55, "curve": 0.0, "hill": -0.14 },
+    { "length": 30, "width": 1.55, "curve": 0.0, "hill": -0.45 },
+    { "length": 15, "width": 1.55, "curve": 0.0, "hill": -0.14 },
+    { "length": 10, "width": 1.55, "curve": 0.0, "hill": 0.0 },
+    { "length": 60, "width": 1.55, "curve": 0.5, "hill": 0.0, "note": "the S: right..." },
+    { "length": 170, "width": 1.55, "curve": -0.5, "hill": 0.0, "note": "...straight into a long left" },
+    { "length": 180, "width": 1.55, "curve": 0.0, "hill": 0.0 },
+    { "length": 50, "width": 1.55, "curve": -0.55, "hill": 0.0, "note": "short left" },
+    { "length": 90, "width": 1.55, "curve": 0.0, "hill": 0.0 },
+    { "length": 10, "width": 1.55, "curve": 0.0, "hill": 0.08, "note": "a soft crest" },
+    { "length": 20, "width": 1.55, "curve": 0.0, "hill": 0.25 },
+    { "length": 10, "width": 1.55, "curve": 0.0, "hill": 0.08 },
+    { "length": 10, "width": 1.55, "curve": 0.0, "hill": -0.08 },
+    { "length": 20, "width": 1.55, "curve": 0.0, "hill": -0.25 },
+    { "length": 10, "width": 1.55, "curve": 0.0, "hill": -0.08 },
+    { "length": 90, "width": 1.55, "curve": 0.0, "hill": 0.0 },
+    { "length": 190, "width": 1.55, "curve": -0.5, "hill": 0.0, "note": "the longest left" },
+    { "length": 60, "width": 1.55, "curve": 0.0, "hill": 0.0 },
+    { "length": 50, "width": 1.55, "curve": 0.4, "hill": 0.0, "note": "right" },
+    { "length": 160, "width": 1.55, "curve": 0.0, "hill": 0.0 },
+    { "length": 60, "width": 1.55, "curve": -0.45, "hill": 0.0, "note": "left, the last curve" },
+    { "length": 160, "width": 1.55, "curve": 0.0, "hill": 0.0, "note": "last straight to the line" }
+  ],
+
+  "rows": [
+    { "sprite": "palm_model_1", "from": 228, "to": 310, "every": 22, "x": [-1.7, 1.7], "note": "palm rows along the straights" },
+    { "sprite": "palm_model_1", "from": 478, "to": 800, "every": 22, "x": [-1.7, 1.7] },
+    { "sprite": "palm_model_1", "from": 1038, "to": 1210, "every": 22, "x": [-1.7, 1.7] },
+    { "sprite": "palm_model_1", "from": 1268, "to": 1520, "every": 22, "x": [-1.7, 1.7] },
+    { "sprite": "palm_model_1", "from": 1718, "to": 1770, "every": 22, "x": [-1.7, 1.7] },
+    { "sprite": "palm_model_1", "from": 1828, "to": 1980, "every": 22, "x": [-1.7, 1.7] },
+    { "sprite": "street_lamp", "from": 5, "to": 150, "every": 30, "x": -1.15, "note": "street lamps only around the line" },
+    { "sprite": "street_lamp", "from": 2045, "to": 2200, "every": 30, "x": -1.15 },
+    { "sprite": "street_lamp", "from": 20, "to": 150, "every": 30, "x": 1.15, "flip": true },
+    { "sprite": "street_lamp", "from": 2060, "to": 2200, "every": 30, "x": 1.15, "flip": true },
+    { "sprite": "bush_model_1", "from": 160, "to": 2030, "every": 24, "x": [-1.4, 1.45, -1.9, 2.0, -1.6], "note": "bushes" },
+    { "sprite": "tree_model_1", "from": 25, "to": 2200, "every": 45, "x": [2.6, -2.8, 3.1, -2.5], "note": "round trees, set back" }
+  ]
+}

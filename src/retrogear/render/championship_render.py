@@ -29,7 +29,7 @@ assets = locator.get_locator('assets')
 
 class ChampionshipRender(IEngine):
     """
-        The screens of a cup: the choice, its four tracks, the points, the winner and the end of
+        The screens of a cup: the choice, its tracks, the points, the winner and the end of
         the last cup. MenuRender ('menu') hands them over and lends its panels, headings and
         track outlines.
     """
@@ -40,10 +40,28 @@ class ChampionshipRender(IEngine):
     RACE_COLUMNS = (128, 150, 172, 194)
     TOTAL_COLUMN = 236
 
-    # cards of the tracks: size, and the left edges and tops of the two by two
+    # the choice of a cup: its panel, the box of the track outlines (up to two of them fit at
+    # twice their size), and the rows of the name, the count and the tracks
+    CUP_PANEL = (200, 156)
+    CUP_PANEL_TOP = 40
+    CUP_MAPS = (150, 48)
+    CUP_MAPS_TOP = 9
+    CUP_MAPS_BIG = 2
+    CUP_NAME_TOP = 64
+    CUP_COUNT_TOP = 84
+    CUP_TRACKS_TOP = 103
+    CUP_TRACK_LINE = 12
+
+    # cards of the tracks: size, gap, and the tops of the two rows; a cup of one or two races has
+    # a single row, between them
     CARD_SIZE = (118, 80)
-    CARD_LEFTS = (8, 130)
+    CARD_GAP = 4
     CARD_TOPS = (42, 125)
+    CARDS_PER_ROW = 2
+
+    # end of the last cup: rows of a cup (most, fewest) and the first one
+    HISTORY_TOP = 62
+    HISTORY_LINES = (17, 9)
 
     # the winner: left edge and bottom of the driver, seconds per frame, center of the texts
     DRIVER_LEFT = 14
@@ -84,20 +102,29 @@ class ChampionshipRender(IEngine):
 
     def render_cup(self, screen):
         """
-            The cups, and the tracks of the one under the cursor.
+            One cup at a time, so there is room for any number of them: the outlines of its
+            tracks, its name and what is raced in it.
         """
         flow = self.flow
+        cup = flow.cups[flow.cursor]
+        tracks = cup['tracks']
         center_x = screen.get_width() // 2
         self.menu.render_heading(screen, "CHAMPIONSHIP")
 
-        names = tuple(cup['name'] for cup in flow.cups)
-        self.menu.render_panel(screen, pygame.Rect(center_x - 100, 36, 200, 14 + len(names) * self.menu.LINE))
-        self.menu.render_options(screen, names, center_x, 44)
+        width, height = self.CUP_PANEL
+        panel = pygame.Rect(center_x - width // 2, self.CUP_PANEL_TOP, width, height)
+        self.menu.render_panel(screen, panel)
+        if len(flow.cups) > 1:
+            self.menu.render_side_arrows(screen, panel, panel.y + self.CUP_MAPS_TOP + self.CUP_MAPS[1] // 2)
+        self.render_cup_maps(screen, tracks, center_x, panel.y + self.CUP_MAPS_TOP)
 
-        top = 58 + len(names) * self.menu.LINE
-        self.menu.render_panel(screen, pygame.Rect(center_x - 100, top, 200, 62))
-        for index, info in enumerate(flow.cups[flow.cursor]['tracks']):
-            y = top + 9 + index * 12
+        self.font.draw_centered(screen, cup['name'], center_x, panel.y + self.CUP_NAME_TOP, scale=2)
+        races = "1 RACE" if len(tracks) == 1 else f"{len(tracks)} RACES"
+        self.font.draw_centered(screen, f"CUP {flow.cursor + 1}/{len(flow.cups)}   {races}", center_x,
+                                panel.y + self.CUP_COUNT_TOP, color=ColorPalette.HUD_WARNING)
+
+        for index, info in enumerate(tracks):
+            y = panel.y + self.CUP_TRACKS_TOP + index * self.CUP_TRACK_LINE
             self.font.draw(screen, info['name'], center_x - 88, y)
             self.font.draw_right(screen, f"{info['laps']} LAPS", center_x + 88, y)
             if info['pit']:
@@ -105,9 +132,41 @@ class ChampionshipRender(IEngine):
 
         self.menu.render_help(screen, "ENTER: TRACKS   ESC: BACK")
 
+    def render_cup_maps(self, screen, tracks: list, center_x: int, top: int):
+        """
+            The outlines of the tracks side by side, each in the middle of its share of the box.
+        """
+        width, height = self.CUP_MAPS
+        scale = 2 if len(tracks) <= self.CUP_MAPS_BIG else 1
+        share = width // len(tracks)
+        left = center_x - share * len(tracks) // 2
+        for index, info in enumerate(tracks):
+            picture = self.track_picture(info, scale)
+            x = left + index * share + (share - picture.get_width()) // 2
+            screen.blit(picture, (x, top + (height - picture.get_height()) // 2))
+
+    def track_picture(self, info: dict, scale: int) -> pygame.Surface:
+        """
+            The outline of the minimap, without its frame.
+        """
+        area = HudRender.MINIMAP_AREA.inflate(2, 2)
+        outline = self.menu.track_outline(info['track']).subsurface(area)
+        return assets.get_scaled(f"card_{info['track']}", area.width * scale, area.height * scale, surface=outline)
+
+    def card_rect(self, screen, index: int, races: int) -> pygame.Rect:
+        """
+            Place of a card: two to a row, every row centered.
+        """
+        width, height = self.CARD_SIZE
+        row = index // self.CARDS_PER_ROW
+        in_row = min(self.CARDS_PER_ROW, races - row * self.CARDS_PER_ROW)
+        left = (screen.get_width() - in_row * width - (in_row - 1) * self.CARD_GAP) // 2
+        top = self.CARD_TOPS[row] if races > self.CARDS_PER_ROW else sum(self.CARD_TOPS) // 2
+        return pygame.Rect(left + (index % self.CARDS_PER_ROW) * (width + self.CARD_GAP), top, width, height)
+
     def render_tracks(self, screen):
         """
-            The four tracks of the cup, the next one framed; the ones done show the human places.
+            The tracks of the cup, the next one framed; the ones done show the human places.
         """
         cup = self.flow.championship
         center_x = screen.get_width() // 2
@@ -116,8 +175,7 @@ class ChampionshipRender(IEngine):
                                 color=ColorPalette.HUD_WARNING)
 
         for index, info in enumerate(cup.cup['tracks']):
-            card = pygame.Rect((self.CARD_LEFTS[index % 2], self.CARD_TOPS[index // 2]), self.CARD_SIZE)
-            self.render_card(screen, card, info, index)
+            self.render_card(screen, self.card_rect(screen, index, cup.races), info, index)
 
         first = cup.race == 0
         self.menu.render_help(screen, "ENTER: RACE   ESC: BACK" if first else "ENTER: RACE   ESC: QUIT CUP")
@@ -131,11 +189,7 @@ class ChampionshipRender(IEngine):
 
         self.font.draw(screen, info['name'], card.x + 6, card.y + 5, color=ColorPalette.HUD_WARNING if chosen else None)
 
-        # the outline of the minimap, without its frame
-        area = HudRender.MINIMAP_AREA.inflate(2, 2)
-        outline = self.menu.track_outline(info['track']).subsurface(area)
-        picture = assets.get_scaled(f"card_{info['track']}", area.width * 2, area.height * 2, surface=outline)
-        screen.blit(picture, (card.x + 5, card.y + 15))
+        screen.blit(self.track_picture(info, scale=2), (card.x + 5, card.y + 15))
 
         kilometers = info['length'] * SettingsRacing.TOP_SPEED_KMH / 3600.0 / SettingsRacing.MAX_SPEED
         lines = [(f"{info['laps']} LAPS", None), (f"{kilometers:.1f} KM", None)]
@@ -173,7 +227,9 @@ class ChampionshipRender(IEngine):
             screen.blit(trophy, (14, 7))
             screen.blit(trophy, (width - 14 - trophy.get_width(), 7))
 
-        for race, right in enumerate(self.RACE_COLUMNS):
+        # a short cup has fewer columns, next to the total
+        columns = self.RACE_COLUMNS[-cup.races:]
+        for race, right in enumerate(columns):
             self.font.draw_right(screen, f"R{race + 1}", right, self.TABLE_TOP - 10)
         self.font.draw_right(screen, "TOTAL", self.TOTAL_COLUMN, self.TABLE_TOP - 10)
 
@@ -185,7 +241,7 @@ class ChampionshipRender(IEngine):
             self.font.draw_right(screen, f"{index + 1}", 30, y, color=color)
             self.driver_dot(screen, entry, 36, y)
             self.font.draw(screen, cup.name_of(entry), 48, y, color=color)
-            for race, right in enumerate(self.RACE_COLUMNS):
+            for race, right in enumerate(columns):
                 result = cup.result_of(entry, race)
                 self.font.draw_right(screen, "-" if result is None else f"{result[1]}", right, y, color=color)
             self.font.draw_right(screen, f"{cup.total(entry)}", self.TOTAL_COLUMN, y, color=color)
@@ -267,7 +323,8 @@ class ChampionshipRender(IEngine):
 
     def render_all_cups(self, screen):
         """
-            No cups left: the champion of them all, and the place in each cup since the title.
+            No cups left: the champion of them all, and the place in each cup since the title
+            (closer together when there are many, and only the latest that fit).
         """
         flow = self.flow
         self.render_confetti(screen)
@@ -277,11 +334,15 @@ class ChampionshipRender(IEngine):
         self.font.draw_outlined(screen, "CHAMPION", center_x, 10, color=ColorPalette.HUD_WARNING, scale=3)
         self.font.draw_outlined(screen, "OF ALL THE CUPS", center_x, 38)
 
-        top = 62
-        self.menu.render_panel(screen, pygame.Rect(122, top, 126, 12 + len(flow.history) * 17))
-        for index, (name, place) in enumerate(flow.history):
-            y = top + 11 + index * 17
-            if place == 1 and assets.exists('trophy_icon'):
+        top = self.HISTORY_TOP
+        room = TitleRender.FOOTER_Y - top - 14
+        most, fewest = self.HISTORY_LINES
+        history = flow.history[-(room // fewest):]
+        line = min(most, room // max(1, len(history)))
+        self.menu.render_panel(screen, pygame.Rect(122, top, 126, 12 + len(history) * line))
+        for index, (name, place) in enumerate(history):
+            y = top + 6 + (line - 7) // 2 + index * line
+            if place == 1 and line == most and assets.exists('trophy_icon'):
                 screen.blit(assets.get('trophy_icon'), (125, y - 5))
             self.font.draw(screen, name.replace(" CUP", ""), 144, y)
             self.font.draw_right(screen, BitmapFontRender.format_position(place), 242, y, color=ColorPalette.HUD_WARNING)

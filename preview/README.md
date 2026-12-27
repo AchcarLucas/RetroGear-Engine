@@ -2,6 +2,17 @@
 
 How RetroGear - Engine looked over time: every GIF that has been at the top of the [main README](../README.md), newest first.
 
+### 7. Cups and sound
+
+2026-12-27 · commit [`4fcee92`](https://github.com/AchcarLucas/RetroGear-Engine/commit/4fcee92)
+
+- A championship of six cups, with points, standings and a podium
+- Eighteen new tracks, for a total of 24
+- An original song for every track, engines and sound effects, and an options screen for the volumes
+- Every race ends with a final place for all 20 cars
+
+![Cups and sound](history/07_cups_and_sound.gif)
+
 ### 6. New tracks and night
 
 2026-12-27 · commit [`8b0fbcf`](https://github.com/AchcarLucas/RetroGear-Engine/commit/8b0fbcf)

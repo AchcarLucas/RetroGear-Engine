@@ -2,7 +2,7 @@
 
 A pseudo-3D racing game and engine in the style of the 16-bit era, written in Python with pygame. The road is drawn line by line, and all the art, music and sound is original.
 
-![A race in RetroGear](preview/preview.gif)
+![A tour of RetroGear: the menus, 11 tracks, a pit stop and the podium](preview/showcase.gif)
 
 - **1 or 2 players** on a split screen, against up to 19 other cars
 - **7 cups and 25 tracks:** deserts, coasts, harbors and cities at night
@@ -69,9 +69,11 @@ Pick a cup and race its tracks in order: four of them, or a single one in the So
 
 ### How it evolved
 
-| 1. First preview | 2. Phase 1 | 3. Wider road | 4. Opponents and split screen | 5. Phase 2 | 6. New tracks and night |
-| :---: | :---: | :---: | :---: | :---: | :---: |
-| [![First preview](preview/history/thumbs/01_first_preview.gif)](preview/README.md) | [![Phase 1](preview/history/thumbs/02_phase_1.gif)](preview/README.md) | [![Wider road](preview/history/thumbs/03_wider_road.gif)](preview/README.md) | [![Opponents and split screen](preview/history/thumbs/04_overtakes_nitro.gif)](preview/README.md) | [![Phase 2](preview/history/thumbs/05_red_dunes.gif)](preview/README.md) | [![New tracks and night](preview/history/thumbs/06_night_avenue.gif)](preview/README.md) |
-| 2026-05-30 | 2026-12-24 | 2026-12-24 | 2026-12-25 | 2026-12-27 | 2026-12-27 |
+![A race in RetroGear](preview/preview.gif)
+
+| 1. First preview | 2. Phase 1 | 3. Wider road | 4. Opponents and split screen | 5. Phase 2 | 6. New tracks and night | 7. Cups and sound |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| [![First preview](preview/history/thumbs/01_first_preview.gif)](preview/README.md) | [![Phase 1](preview/history/thumbs/02_phase_1.gif)](preview/README.md) | [![Wider road](preview/history/thumbs/03_wider_road.gif)](preview/README.md) | [![Opponents and split screen](preview/history/thumbs/04_overtakes_nitro.gif)](preview/README.md) | [![Phase 2](preview/history/thumbs/05_red_dunes.gif)](preview/README.md) | [![New tracks and night](preview/history/thumbs/06_night_avenue.gif)](preview/README.md) | [![Cups and sound](preview/history/thumbs/07_cups_and_sound.gif)](preview/README.md) |
+| 2026-05-30 | 2026-12-24 | 2026-12-24 | 2026-12-25 | 2026-12-27 | 2026-12-27 | 2026-12-27 |
 
 Click a picture to open the [preview museum](preview/README.md), with the full GIFs and what changed in each version.

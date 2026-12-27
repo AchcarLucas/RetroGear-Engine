@@ -1,0 +1,26 @@
+# ESC freezes the race; resume goes on from the same step, restart and title leave it
+set traffic=0
+set rival_gap=-1000
+wait_until state==1 timeout=5
+set z=300
+set speed=0
+tap menu_back
+expect paused==1
+wait 2
+expect z==300
+expect time<0.2
+capture paused
+# SPACE resumes and must not fire a nitro
+tap menu_confirm
+expect paused==0
+expect nitro==3
+tap menu_back
+tap menu_down
+tap menu_confirm
+expect paused==0
+expect state==0
+tap menu_back
+tap menu_up
+capture title_option
+tap menu_confirm
+expect screen==0

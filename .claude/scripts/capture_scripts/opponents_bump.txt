@@ -1,5 +1,5 @@
 # car-vs-car contact, with the rival as the only other car (traffic=0)
-# rear: the player runs into the rival from behind: held to 3/4 of its speed, sparks on both cars, OUCH
+# rear: the player runs into the rival from behind: held to 3/4 of its speed, sparks on both cars
 set traffic=0
 wait_until state==1 timeout=5
 hold accelerate

@@ -236,7 +236,7 @@ def main():
 
     def play(on_step) -> int:
         engine = RetroGearEngine(env.CAPTION, env.SCREEN_WIDTH, env.SCREEN_HEIGHT, env.FPS)
-        actions = list(SettingsRacing.KEY_ACTIONS.keys()) + list(driver.DEBUG_ACTIONS)
+        actions = driver.script_actions(SettingsRacing, RetroGearEngine)
         commands = driver.parse_script(text, actions, engine.debug_state().keys(), RetroGearEngine.DEBUG_SET_KEYS)
         runner = HighlightRunner(name, engine, pygame, SettingsRacing, CaptureTools, on_step=on_step)
         return runner.run(commands)

@@ -1,0 +1,12 @@
+# track: red_dunes (run with --track red_dunes)
+# a full race driven by the AI: every car stops exactly once and none runs dry
+set autopilot=0.96
+wait_until state==1 timeout=5
+wait_until state==2 timeout=260
+capture finish
+expect pit_stops==1
+expect rival_pit_stops==1
+wait_until finished_cars>=19 timeout=60
+expect pit_cars==20
+expect most_stops==1
+expect dry_cars==0

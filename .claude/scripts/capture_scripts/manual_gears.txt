@@ -1,0 +1,33 @@
+# manual gearbox: each gear holds its speed, a gear too high pulls weakly, a gear too low brakes
+set gearbox=1
+set traffic=0
+set rival_gap=-1000
+wait_until state==1 timeout=5
+hold accelerate
+wait 3
+expect gear==1
+expect speed<=10.81
+expect rpm==1
+capture first_limit
+tap gear_up
+wait 1.5
+expect gear==2
+expect speed>12
+capture second
+# straight to the last gear: bogged down
+tap gear_up
+tap gear_up
+tap gear_up
+tap gear_up
+expect gear==5
+expect rpm<0.3
+capture bogged
+set z=0
+set speed=58
+wait 0.2
+expect rpm>0.8
+tap gear_down
+tap gear_down
+wait 1.5
+expect speed<=33.01
+capture engine_brake

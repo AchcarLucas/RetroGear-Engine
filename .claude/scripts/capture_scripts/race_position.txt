@@ -17,4 +17,4 @@ expect rival_gap>-300
 capture finish
 wait 3
 capture results
-capture results_panel crop=48,46,160,124 zoom=2
+capture results_panel crop=40,28,176,142 zoom=2

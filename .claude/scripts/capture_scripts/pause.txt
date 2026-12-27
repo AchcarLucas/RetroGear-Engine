@@ -24,3 +24,25 @@ tap menu_up
 capture title_option
 tap menu_confirm
 expect screen==0
+# from the title a cup plays as usual: ENTER during a race does nothing, and at its end it goes on
+# to the results (it no longer restarts the race, as it does before the title)
+tap menu_confirm
+tap menu_confirm
+tap menu_confirm
+tap menu_confirm
+expect screen==7
+expect cup==1
+tap menu_confirm
+wait_until state==1 timeout=6
+wait 1
+tap restart
+expect state==1
+expect time>1
+set lap=3
+set z=1900
+hold accelerate
+wait_until state==2 timeout=30
+release accelerate
+tap menu_confirm
+expect screen==6
+wait_until screen==5 timeout=5

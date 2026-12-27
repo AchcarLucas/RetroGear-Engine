@@ -258,6 +258,58 @@ There are four cars, the same body in four colors: EMBER (red, balanced), TIDE (
 
 Six tracks need a pit stop, because a full tank does not last the race: it runs out after about two thirds of it, or a little over two of the three laps on Red Dunes. One full refuel is enough. The pit is on the main straight, where the road has 7 lanes: a line of barrels with the pit lane behind it and pit signs before it. It is on the left on Red Dunes, Dockside and Anchor Point, and on the right on Harbor Loop, Crane Yard and Lighthouse. When you need to stop, `PIT` and an arrow show the side. Drive behind the barrels and the car brakes and stops in its box by itself, while your half of the screen shows the stop from above. The tank fills while the race clock keeps running; press accelerate again to leave (held down, the car leaves when the tank is full). The AI cars plan their own stops. The other tracks have no pit, and one tank is enough.
 
+### Create a new track with Claude Code
+
+The `/new-track` skill helps you make a track, from the idea to a race you can drive. You say what you want, and Claude asks for the rest, draws the layout, builds the track file, makes the song and tests it. You do not need to know the JSON format. To write a track by hand instead, follow the tutorial in [`tracks/README.md`](tracks/README.md), which the skill also uses as its rules.
+
+In Claude Code, from the project folder, type one of these (or just ask for a new track in your own words, in any language):
+
+```
+/new-track
+/new-track a coast at dawn, medium lap, wide and easy, with one tight S at the end
+/new-track surprise me
+```
+
+**How to describe the track.** Say as much or as little as you like. Claude asks about what is missing, and you can always answer "you choose":
+
+| Tell it | For example |
+|---|---|
+| Place and time of day | "a canyon at sunset", "a city at night" |
+| Pace and difficulty | "short laps, full of tight curves", "long and flowing, easy" |
+| One idea of its own | "a very long straight for the nitro", "blind crests before every curve" |
+| Scenery and obstacles | "palms and bushes", "stones on the road to dodge" |
+| New sprites, if any | "a beach hut by the road" |
+| Song | a mood or a style, not a real song: "calm, with a guitar", "fast and dark, electronic" |
+| Name | yours (up to 13 characters, no accents), or let Claude suggest some |
+| Where it goes | outside the cups, in place of a track of a cup, or in a new cup of 4 tracks |
+
+**What happens next.** Claude works in a copy of the project, and stops for your approval along the way:
+
+1. **Questions**, in up to three short rounds.
+2. **The plan**, with a map of the lap. *You approve it.*
+3. **New sprites**, only if you asked for them, shown in the game. *You approve them.*
+4. **The road and the song**, tested in full races without a window.
+5. **The track in motion**: a GIF, a video with the song, and a command to drive it. *You approve it or ask for changes.*
+6. **The files go into the project.** Nothing is committed.
+
+**What it needs:**
+
+- `ffmpeg` in the PATH, for the song and the video, and `rsync`, for the copy.
+- **The Pivxel MCP, only for new sprites:** open the Pivxel app and enable the `pivxel` server in `/mcp`. Without it, the track can use the sprites that already exist.
+- Your ears: Claude cannot hear, so listen to the song before you approve it.
+
+To drive the finished track without changing `.env`:
+
+```
+START_SCREEN=race TRACK=<id> python3 -m src.main
+```
+
+The skill has a tool of its own, which you can also run on a track you wrote by hand. It checks that the outline never crosses itself, estimates the race time and the fuel, and draws a map of the lap:
+
+```
+python3 .claude/skills/new-track/scripts/check_track.py <id | file.json> --map <folder outside the repo>
+```
+
 ### Debug tools (`DEBUG_MODE=true`)
 
 Debug mode is on in `.env.example`.
@@ -312,4 +364,4 @@ The project's plans are in `.claude/plans/`, one file per plan, each in its fina
 
 `.claude/reference/` holds the study behind phase 2.5: notes on how the tracks of the original *Top Gear* work. The tracks here are original.
 
-`changelog.txt` at the repo root is a dated log of changes. In Claude Code, `/update-docs` refreshes `CLAUDE.md`, `README.md` and `changelog.txt` from the changes made since the last changelog entry (and the GIF at the top of this page when the game changed), `/commit` splits the current work into small commits in the project's message format (it never pushes), `/pull-request` writes the title and description of a pull request for you to paste into GitHub (it never creates it), and `/preview` replaces that GIF with the best moment of a race. They run only when you type them.
+`changelog.txt` at the repo root is a dated log of changes. In Claude Code, `/update-docs` refreshes `CLAUDE.md`, `README.md` and `changelog.txt` from the changes made since the last changelog entry (and the GIF at the top of this page when the game changed), `/commit` splits the current work into small commits in the project's message format (it never pushes), `/pull-request` writes the title and description of a pull request for you to paste into GitHub (it never creates it), and `/preview` replaces that GIF with the best moment of a race. They run only when you type them. `/new-track` [guides you through a new track](#create-a-new-track-with-claude-code), and also starts when you ask for one in your own words.

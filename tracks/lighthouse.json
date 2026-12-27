@@ -4,7 +4,7 @@
   "name": "Lighthouse",
   "stage": 22,
   "laps": 6,
-  "note": "Stage 22: the finale, the harbor late in the afternoon. Road blocks, blind crests, a three-lane neck and the pit on the right: the longest race (2045 slices, about 34 seconds a lap).",
+  "note": "Stage 22: the end of the Storm Cup, the harbor late in the afternoon. Road blocks, blind crests, a three-lane neck and the pit on the right: the longest race (2045 slices, about 34 seconds a lap).",
 
   "fuel_use": 1.5,
   "pit": { "at": 1845, "length": 110, "side": "right", "note": "on the seven-lane main straight, ending 90 slices before the line" },

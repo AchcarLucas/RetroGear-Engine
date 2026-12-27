@@ -33,7 +33,7 @@ Each track is one file in this folder, `tracks/<id>.json`. `TrackLibraryRacing.l
 | `thunder_mesa.json` | Thunder Mesa, stage 19: dark plains before a storm, two slaloms and two very sharp lefts. |
 | `palm_heights.json` | Palm Heights, stage 20: three blind crests, each just before a strong right. |
 | `blackout.json` | Blackout, stage 21: the darkest night, with road blocks and a seven-lane stretch. |
-| `lighthouse.json` | Lighthouse, stage 22: the finale, the longest race, with a pit stop on the right. |
+| `lighthouse.json` | Lighthouse, stage 22: the end of the Storm Cup, the longest race, with a pit stop on the right. |
 | `clover_vale.json` | Clover Vale, stage 23: green farmland in the early morning, the easy opener of the first cup. |
 | `salt_basin.json` | Salt Basin, stage 24: a pale salt plain at dawn, with long sweeping lefts and a few stones. |
 | `rolling_surf.json` | Rolling Surf, stage 25: a harbor coast in a storm, with an empty roadside and a roller coaster of five waves, each one higher than the last. The easy race of the Solo Cup. |

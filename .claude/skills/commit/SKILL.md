@@ -38,7 +38,7 @@ Skip this step if the staged files already form one clean group. If `git write-t
 | Tools | `.claude/scripts/` gets its own commit. |
 | Plans | `.claude/plans/` gets its own commit. |
 | Skills | Each skill in `.claude/skills/` gets its own commit. |
-| Docs | `CLAUDE.md`, `README.md`, `changelog.txt` and `preview/` go last, after the work they describe. |
+| Docs | `CLAUDE.md`, `README.md`, `docs/`, `changelog.txt` and `preview/` go last, after the work they describe. |
 
 - **Whole files only.** Interactive staging (`git add -p`) is not available. If one file mixes changes for two groups, put it in the later commit.
 - **Renames:** stage the old path and the new path together, so git records a rename.

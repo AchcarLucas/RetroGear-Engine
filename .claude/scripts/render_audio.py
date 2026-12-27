@@ -62,7 +62,7 @@ TABLE_SIZE = 4096
 MUSIC_LOUDNESS = -16.0
 MUSIC_PEAK = -1.0
 MUSIC_SECONDS = (60.0, 90.0)
-MUSIC_MAX_BYTES = 800 * 1024
+MUSIC_MAX_BYTES = 1024 * 1024
 # the encoder only ends a file on a multiple of this many samples
 MUSIC_FRAME = 128
 

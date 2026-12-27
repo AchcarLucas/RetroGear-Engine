@@ -92,6 +92,10 @@ class MenuRender(IEngine):
     def render(self, screen):
         flow = self.flow
 
+        if flow.in_options and flow.in_race:
+            self.render_dim(screen, self.PAUSE_DIM)
+            self.render_volumes(screen)
+            return
         if flow.paused and flow.in_race:
             self.render_pause(screen)
             return
@@ -106,6 +110,9 @@ class MenuRender(IEngine):
             return
 
         self.render_dim(screen, self.SCENE_DIM)
+        if flow.in_options:
+            self.render_volumes(screen)
+            return
         if flow.screen == FlowRacing.SCREEN_PLAYERS:
             self.render_players(screen)
         elif flow.screen == FlowRacing.SCREEN_CAR:
@@ -242,10 +249,39 @@ class MenuRender(IEngine):
         self.render_dim(screen, self.PAUSE_DIM)
 
         center_x = screen.get_width() // 2
-        panel = pygame.Rect(center_x - 60, 70, 120, 84)
+        options = self.flow.options
+        height = 42 + len(options) * self.LINE
+        panel = pygame.Rect(center_x - 60, (screen.get_height() - height) // 2, 120, height)
         self.render_panel(screen, panel)
         self.font.draw_centered(screen, "PAUSE", center_x, panel.y + 8, scale=2)
-        self.render_options(screen, self.flow.options, center_x, panel.y + 34)
+        self.render_options(screen, options, center_x, panel.y + 34)
+
+    def render_volumes(self, screen):
+        """
+            OPTIONS: one bar of VOLUME_MAX blocks for the music and one for the effects.
+        """
+        flow = self.flow
+        center_x = screen.get_width() // 2
+        panel = pygame.Rect(center_x - 100, 54, 200, 116)
+        self.render_panel(screen, panel)
+        self.font.draw_centered(screen, "OPTIONS", center_x, panel.y + 8, scale=2)
+
+        for index, label in enumerate(FlowRacing.VOLUME_OPTIONS):
+            y = panel.y + 38 + index * 18
+            chosen = index == flow.cursor
+            color = ColorPalette.HUD_WARNING if chosen else None
+            if chosen:
+                self.render_cursor(screen, panel.x + 8, y)
+            self.font.draw(screen, label, panel.x + 22, y, color=color)
+            for block in range(FlowRacing.VOLUME_MAX):
+                filled = block < flow.volumes[index] and not flow.muted
+                bar = pygame.Rect(panel.x + 82 + block * 9, y, 7, 7)
+                pygame.draw.rect(screen, ColorPalette.MENU_BAR if filled else ColorPalette.MENU_BAR_EMPTY, bar)
+            self.font.draw_right(screen, f"{flow.volumes[index]}", panel.right - 8, y, color=color)
+
+        text = "SOUND OFF   F9: ON" if flow.muted else "F9: SOUND OFF"
+        self.font.draw_centered(screen, text, center_x, panel.y + 84, color=ColorPalette.HUD_REC if flow.muted else None)
+        self.font.draw_centered(screen, "ESC: BACK", center_x, panel.y + 98)
 
     def render_ending(self, screen):
         """

@@ -8,8 +8,11 @@
 
   "fuel_use": 1.3,
 
+  "music": "dry_creek",
+
   "theme": {
     "backdrop": "landscape_3",
+    "ambience": "wind",
     "sky": ["#3c90dc", "#fbe6b4"],
     "grass": ["#d08a50", "#c47e46"],
     "road": ["#4c4a4c", "#575557"],

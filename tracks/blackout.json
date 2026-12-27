@@ -8,8 +8,11 @@
 
   "fuel_use": 1.15,
 
+  "music": "blackout",
+
   "theme": {
     "backdrop": "landscape_5",
+    "ambience": "night",
     "sky": ["#000000", "#2a1016"],
     "grass": ["#080808", "#060606"],
     "road": ["#141416", "#1a1a1d"],

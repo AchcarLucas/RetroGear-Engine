@@ -8,8 +8,11 @@
 
   "fuel_use": 1.35,
 
+  "music": "clover_vale",
+
   "theme": {
     "backdrop": "landscape_1",
+    "ambience": "birds",
     "sky": ["#78b8e0", "#ffe8c0"],
     "grass": ["#3c8c1c", "#327c18"],
     "road": ["#464a4c", "#54585a"],

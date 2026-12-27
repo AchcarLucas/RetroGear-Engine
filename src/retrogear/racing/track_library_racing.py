@@ -25,6 +25,9 @@ logging = locator.get_locator('logging')
 # getting asset manager
 assets = locator.get_locator('assets')
 
+# getting sound manager
+sounds = locator.get_locator('sounds')
+
 class TrackLibraryRacing():
     """
         Loads tracks from JSON files in 'tracks/' (format and tutorial in tracks/README.md):
@@ -41,6 +44,9 @@ class TrackLibraryRacing():
 
     # newest file format this loader reads
     FORMAT_VERSION = 1
+
+    # song of a track without the key 'music'
+    DEFAULT_MUSIC = "green_hills"
 
     # narrowest road a segment may have (width factor)
     MIN_WIDTH = 0.5
@@ -59,8 +65,8 @@ class TrackLibraryRacing():
 
     # known keys at each level of a file ('note' is free text anywhere); others are logged and ignored
     TRACK_KEYS = ('version', 'id', 'name', 'stage', 'laps', 'theme', 'start', 'curve_signs', 'segments', 'rows',
-                  'fuel_use', 'pit', 'note')
-    THEME_KEYS = ('backdrop', 'sky', 'night', 'grass', 'road', 'kerb', 'lane', 'note')
+                  'fuel_use', 'pit', 'music', 'note')
+    THEME_KEYS = ('backdrop', 'sky', 'night', 'grass', 'road', 'kerb', 'lane', 'ambience', 'note')
     COLORS_KEYS = ('grass', 'road', 'kerb', 'note')
     PIT_KEYS = ('at', 'length', 'side', 'note')
     PIT_SIDES = {'left': -1, 'right': 1}
@@ -138,6 +144,14 @@ class TrackLibraryRacing():
         }
 
     @staticmethod
+    def stage_of(track: str) -> int:
+        """
+            Stage of a track by its id (a song has the name of its track), 0 when there is none.
+        """
+        path = TrackLibraryRacing.TRACKS_DIR / f"{track}.json"
+        return TrackLibraryRacing.read_json(path).get('stage', 0) if path.is_file() else 0
+
+    @staticmethod
     def count_curves(segments: list) -> int:
         """
             Curves of a lap: segments that follow one another to the same side are one curve.
@@ -190,6 +204,9 @@ class TrackLibraryRacing():
         if 'sky' in theme:
             track_racing.sky = TrackLibraryRacing.parse_sky(theme['sky'])
         track_racing.night = theme.get('night', False)
+        track_racing.ambience = theme.get('ambience')
+        track_racing.music = data.get('music', TrackLibraryRacing.DEFAULT_MUSIC)
+        track_racing.music_stage = TrackLibraryRacing.stage_of(track_racing.music)
 
         theme_colors = TrackLibraryRacing.make_colors(theme, SegmentColorsRacing())
 
@@ -405,6 +422,9 @@ class TrackLibraryRacing():
         TrackLibraryRacing.check_number(problems, "track", data, 'stage', minimum=1, whole=True)
         TrackLibraryRacing.check_number(problems, "track", data, 'laps', minimum=1, whole=True)
 
+        if data.get('music') is not None and not TrackLibraryRacing.is_known(data['music'], sounds.has_music):
+            problems.append(f"track: 'music' {json.dumps(data['music'])} is not a song in assets/music/")
+
         problems += TrackLibraryRacing.validate_theme(data.get('theme', {}))
         problems += TrackLibraryRacing.validate_start(data.get('start', {}))
         problems += TrackLibraryRacing.validate_curve_signs(data.get('curve_signs', False), catalog)
@@ -451,6 +471,8 @@ class TrackLibraryRacing():
         if 'lane' in theme and not TrackLibraryRacing.is_color(theme['lane']):
             problems.append(f"theme: 'lane' must be a color like \"#ffffff\", got {json.dumps(theme['lane'])}")
         TrackLibraryRacing.check_flag(problems, "theme", theme, 'night')
+        if theme.get('ambience') is not None and not TrackLibraryRacing.is_known(theme['ambience'], sounds.has_effect):
+            problems.append(f"theme: 'ambience' {json.dumps(theme['ambience'])} is not a sound in assets/sounds/")
 
         problems += TrackLibraryRacing.validate_colors(theme, "theme")
         return problems
@@ -732,6 +754,10 @@ class TrackLibraryRacing():
         name = data[key]
         if not isinstance(name, str) or not assets.exists(name):
             problems.append(f"{where}: '{key}' {json.dumps(name)} is not an image in assets/")
+
+    @staticmethod
+    def is_known(value, exists) -> bool:
+        return isinstance(value, str) and exists(value)
 
     @staticmethod
     def is_number(value) -> bool:

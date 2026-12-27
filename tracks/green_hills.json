@@ -6,8 +6,11 @@
   "laps": 3,
   "note": "Stage 1: about one minute per lap. Distances are in slices (one road row each); the lap is 3250 slices.",
 
+  "music": "green_hills",
+
   "theme": {
     "backdrop": "landscape_1",
+    "ambience": "birds",
     "sky": "#87ceeb",
     "grass": ["#007d00", "#006400"],
     "road": ["#284646", "#435753"],

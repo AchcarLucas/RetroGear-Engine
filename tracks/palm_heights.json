@@ -8,8 +8,11 @@
 
   "fuel_use": 1.3,
 
+  "music": "palm_heights",
+
   "theme": {
     "backdrop": "landscape_4",
+    "ambience": "sea",
     "sky": ["#0c3c94", "#7cc0f0"],
     "grass": ["#14602c", "#105426"],
     "road": ["#383e46", "#434952"],

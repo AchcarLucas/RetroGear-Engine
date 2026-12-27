@@ -7,6 +7,7 @@ from src.retrogear.interface.engine_interface import IEngine
 
 from src.retrogear.render.view_render import ViewRender
 from src.retrogear.render.menu_render import MenuRender
+from src.retrogear.render.sound_render import SoundRender
 
 from src.retrogear.racing.track_racing import TrackRacing
 from src.retrogear.racing.track_library_racing import TrackLibraryRacing
@@ -19,6 +20,7 @@ from src.retrogear.racing.flow_racing import FlowRacing
 from src.retrogear.racing.input_racing import InputRacing
 from src.retrogear.racing.input_recorder_racing import InputRecorderRacing
 from src.retrogear.racing.settings_racing import SettingsRacing
+from src.retrogear.racing.sound_racing import SoundRacing
 
 from src.retrogear.utils.capture_tools import CaptureTools
 from src.retrogear.utils.color_palette import ColorPalette
@@ -124,6 +126,8 @@ class RetroGearEngine(IEngine):
         '''
         self.flow = FlowRacing(track=env.TRACK, direct=env.START_SCREEN == 'race')
         self.menu_render = MenuRender(self.flow)
+        self.sound_racing = SoundRacing(self.flow)
+        self.sound_render = SoundRender(self.flow, self.sound_racing)
 
         self.loaded_track = None
         self.start_race()
@@ -177,6 +181,7 @@ class RetroGearEngine(IEngine):
             drivers=cup.grid_drivers() if cup is not None else None
         )
         self.menu_render.field_racing = self.field_racing
+        self.sound_racing.start(self.racing_track, self.field_racing)
 
         self.player_view = ViewRender(
             racing_track=self.racing_track,
@@ -243,6 +248,10 @@ class RetroGearEngine(IEngine):
         if(event.type == pygame.QUIT):
             self.running = False
 
+        if event.type == pygame.KEYDOWN and event.key == SettingsRacing.KEY_MUTE:
+            self.flow.muted = not self.flow.muted
+            return
+
         if env.DEBUG_MODE and event.type == pygame.KEYDOWN:
             if event.key == SettingsRacing.KEY_RECORD:
                 if self.flow.running:
@@ -288,6 +297,8 @@ class RetroGearEngine(IEngine):
         if steps == SettingsRacing.MAX_STEPS_PER_FRAME:
             self.step_accumulator = 0.0
 
+        self.sound_render.update(delta_time)
+
     def step(self, delta_time):
         '''
             One fixed simulation step
@@ -298,6 +309,7 @@ class RetroGearEngine(IEngine):
             self.step_menu(delta_time)
         elif self.menu_input.consume('menu_back'):
             self.flow.pause()
+            self.sound_racing.update_menu()
         elif not self.flow.direct and self.race_over() and self.menu_input.consume('menu_confirm'):
             self.stop_recording()
             self.flow.go(FlowRacing.SCREEN_ENDING)
@@ -325,6 +337,7 @@ class RetroGearEngine(IEngine):
 
         if self.flow.ending:
             self.step_ending(delta_time)
+        self.sound_racing.update_menu()
 
     def step_ending(self, delta_time):
         '''
@@ -368,6 +381,8 @@ class RetroGearEngine(IEngine):
 
         for view in self.views:
             view.update(delta_time)
+
+        self.sound_racing.update(delta_time)
 
         for human_input in self.inputs:
             human_input.end_step()
@@ -641,6 +656,11 @@ class RetroGearEngine(IEngine):
             'screen': self.flow.screen,
             'paused': int(self.flow.paused),
             'cursor': self.flow.cursor,
+            'music': self.sound_racing.music_number,
+            'sound_events': self.sound_racing.event_count,
+            'muted': int(self.flow.muted),
+            'music_volume': self.flow.volumes[0],
+            'effects_volume': self.flow.volumes[1],
             **self.cup_values(),
             **self.setup_values(),
         }
@@ -684,7 +704,7 @@ class RetroGearEngine(IEngine):
             self.set_autopilot(1, value)
         elif name == 'screen':
             self.flow.direct = False
-            self.flow.go(MathTools.clamp_range(int(value), FlowRacing.SCREEN_TITLE, FlowRacing.SCREEN_ALL_CUPS))
+            self.flow.go(MathTools.clamp_range(int(value), FlowRacing.SCREEN_TITLE, FlowRacing.SCREEN_OPTIONS))
         elif name in ('cup', 'cup_race', 'cup_points'):
             self.set_cup(name, int(value))
         elif name in self.SETUP_KEYS:

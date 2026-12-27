@@ -8,8 +8,11 @@
 
   "fuel_use": 1.4,
 
+  "music": "lagoon_pass",
+
   "theme": {
     "backdrop": "landscape_4",
+    "ambience": "sea",
     "sky": ["#7ab8d8", "#fdf0d0"],
     "grass": ["#5aa860", "#509c58"],
     "road": ["#444a50", "#4f555c"],

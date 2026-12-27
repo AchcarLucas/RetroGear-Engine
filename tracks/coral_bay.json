@@ -8,8 +8,11 @@
 
   "fuel_use": 1.45,
 
+  "music": "coral_bay",
+
   "theme": {
     "backdrop": "landscape_4",
+    "ambience": "sea",
     "sky": ["#18a0d8", "#c4f4f0"],
     "grass": ["#f0e2b8", "#e6d6aa"],
     "road": ["#4c5258", "#585e64"],

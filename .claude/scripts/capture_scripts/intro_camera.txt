@@ -1,0 +1,22 @@
+# the camera flies to the grid during the first 1.2 seconds of the countdown, then stays behind the
+# car (3.7 slices); the name of each half shows meanwhile
+expect state==0
+expect z==3166
+expect camera_z<3020
+wait 0.2
+capture flying
+wait 0.5
+expect camera_z>3110
+capture closer
+wait 0.3
+capture arriving
+wait 0.25
+expect camera_z>3162
+expect camera_z<3163
+capture arrived
+wait_until state==1 timeout=3
+expect time<0.02
+# two players: PLAYER 1 on top, PLAYER 2 below
+set players=2
+wait 0.2
+capture two_players

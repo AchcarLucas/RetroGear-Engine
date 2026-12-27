@@ -1,4 +1,4 @@
-# low fuel: blinking warning lamp and a FUEL bubble
+# low fuel: blinking warning lamp and a FUEL LOW message
 # no other cars: only the player's car is under test
 set traffic=0
 set rival_gap=-1000

@@ -1,0 +1,20 @@
+# track: night_avenue (run with --track night_avenue)
+# night: a pool of light under every car in place of the shadow, grey lane dashes, a sky of two colors
+wait 1.3
+capture grid
+capture grid_pools crop=0,40,256,72 zoom=3
+wait_until state==1 timeout=5
+set traffic=0
+set z=300
+set x=0
+set speed=50
+set rival_gap=6
+hold accelerate
+wait 0.2
+capture road
+capture pools crop=48,40,160,72 zoom=4
+# into a turn, the pool stays under the car
+hold left
+wait 0.2
+capture turning crop=48,40,160,72 zoom=4
+expect hits==0

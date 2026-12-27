@@ -13,17 +13,17 @@ expect nitro==2
 expect nitro_active==1
 capture flames
 capture flames_car crop=80,64,96,48 zoom=4
-wait 1.8
+wait 3.8
 expect speed_kmh>260
 capture boosted
-wait 1
+wait 0.5
 expect nitro_active==0
 tap nitro
 tap nitro
 expect nitro==1
-wait 3
+wait 5
 tap nitro
-wait 3
+wait 5
 tap nitro
 expect nitro==0
 expect nitro_active==0

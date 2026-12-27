@@ -32,10 +32,12 @@ class TrackRacing():
         # horizon backdrop asset name (None = sky only)
         self.backdrop = None
 
-        # from the track file: display name, laps per race and sky color
+        # from the track file: display name, laps per race, sky (a color or a (top, horizon) pair)
+        # and night (a pool of light under each car, in place of its shadow)
         self.name = 'untitled'
         self.laps = SettingsRacing.RACE_LAPS
         self.sky = ColorPalette.SKY
+        self.night = False
 
         # fuel consumption multiplier, and the pit strip (PitAreaRacing, None = no pit)
         self.fuel_use = 1.0

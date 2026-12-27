@@ -177,8 +177,7 @@ class RetroGearEngine(IEngine):
             racing_track=self.racing_track,
             racer=self.player_racer,
             field_racing=self.field_racing,
-            input_recorder=self.input_recorder,
-            show_banner=self.flow.players > 1
+            input_recorder=self.input_recorder
         )
         self.rival_view = ViewRender(
             racing_track=self.racing_track,
@@ -194,6 +193,9 @@ class RetroGearEngine(IEngine):
 
         # debug only: AI drivers at the humans' wheels
         self.autopilots = [None] * len(self.humans)
+
+        # they drive the humans' cars on after the finish, while the camera stays at the line
+        self.cooldown_drivers = [DriverRacing(seed=index * 1000, speed_cap=1.0) for index in range(len(self.humans))]
 
         for human_input in self.inputs:
             human_input.end_step()
@@ -344,13 +346,17 @@ class RetroGearEngine(IEngine):
 
         race.update(delta_time)
 
-        inputs = self.human_inputs(index, delta_time) if controls else {}
+        inputs = {}
+        if controls:
+            inputs = self.human_inputs(index, delta_time)
+        elif race.state == RaceRacing.STATE_FINISHED:
+            inputs = self.cooldown_drivers[index].inputs(self.humans[index], self.field_racing, delta_time)
 
         crossings = car.update(
             delta_time,
             steer=inputs.get('steer', 0),
             accelerate=inputs.get('accelerate', False),
-            brake=inputs.get('brake', False) or race.state == RaceRacing.STATE_FINISHED,
+            brake=inputs.get('brake', False),
             nitro=inputs.get('nitro', False),
             active=controls,
             gear_up=inputs.get('gear_up', False),
@@ -415,9 +421,10 @@ class RetroGearEngine(IEngine):
             self.menu_render.render(self.canvas)
             return
 
-        # a lone player's results cover both halves, so the rival's banner gives way to them
-        if len(self.humans) == 1:
-            self.rival_view.hud_render.show_banner = not self.race_racing.ended
+        # a lone player's results cover both halves, so the banners give way to them
+        covered = len(self.humans) == 1 and self.hud_render.results_ready()
+        for view in self.views:
+            view.hud_render.show_banner = not covered
 
         for view, surface in zip(self.views, self.view_surfaces):
             view.render(surface)
@@ -425,10 +432,9 @@ class RetroGearEngine(IEngine):
         divider_y = SettingsRacing.VIEW_HEIGHT - 1
         pygame.draw.line(self.canvas, ColorPalette.SPLIT_LINE, (0, divider_y), (self.canvas.get_width() - 1, divider_y))
 
-        # a lone player's results cover both halves; two players keep their banners
-        if len(self.humans) == 1:
+        if covered:
             self.hud_render.render_results(self.canvas)
-        elif self.race_over():
+        elif len(self.humans) > 1 and self.race_over():
             self.hud_render.render_prompt(self.canvas)
 
         if self.flow.paused:

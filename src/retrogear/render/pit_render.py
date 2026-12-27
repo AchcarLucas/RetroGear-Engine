@@ -131,7 +131,7 @@ class PitRender(IEngine):
 
         dash, gap = self.LANE_DASH
         for left in range(0, width, dash + gap):
-            pygame.draw.rect(screen, ColorPalette.WHITE, (left, self.LANE_DASH_Y, dash, 1))
+            pygame.draw.rect(screen, colors.lane_color, (left, self.LANE_DASH_Y, dash, 1))
 
     def car_size(self) -> tuple:
         if assets.exists(self.CAR_NAME):

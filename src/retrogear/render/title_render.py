@@ -37,11 +37,8 @@ class TitleRender(IEngine):
     SCENE_Y = 100
     FOOTER_Y = SCENE_Y + SettingsRacing.VIEW_HEIGHT
 
-    # sky: the colors are spread down to this row, each one dithered into the next over this
-    # share of its height (2x2 thresholds)
+    # sky: the colors are spread down to this row, each one dithered into the next
     SKY_BOTTOM = 152
-    DITHER = ((0.125, 0.625), (0.875, 0.375))
-    DITHER_SHARE = 0.5
     STARS = 46
     STARS_BOTTOM = 84
     TWINKLE_TIME = 0.35
@@ -139,20 +136,10 @@ class TitleRender(IEngine):
         sky = pygame.Surface(size)
         for y in range(height):
             for x in range(width):
-                sky.set_at((x, y), self.dithered(colors, y / self.SKY_BOTTOM, x, y))
+                sky.set_at((x, y), MathTools.dithered(colors, y / self.SKY_BOTTOM, x, y))
 
         self.draw_sun(sky, width // 2)
         return sky
-
-    def dithered(self, colors: tuple, share: float, x: int, y: int) -> tuple:
-        """
-            Color of a pixel at this share (0 to 1) of a run of colors: flat bands, dithered into
-            one another.
-        """
-        place = MathTools.clamp_range(share, 0.0, 1.0) * (len(colors) - 1)
-        index = min(int(place), len(colors) - 2)
-        blend = (place - index - 0.5) / self.DITHER_SHARE + 0.5
-        return colors[index + 1 if blend > self.DITHER[y % 2][x % 2] else index]
 
     def draw_sun(self, sky, center_x: int):
         gaps = {self.SUN_Y + row + step for row, thickness in self.SUN_SLITS for step in range(thickness)}
@@ -162,7 +149,7 @@ class TitleRender(IEngine):
             rows = y + 0.5 - self.SUN_Y
             half = int(round(math.sqrt(max(0.0, self.SUN_RADIUS ** 2 - rows ** 2))))
             for x in range(center_x - half, center_x + half):
-                sky.set_at((x, y), self.dithered(ColorPalette.TITLE_SUN, rows / self.SUN_RADIUS + 1.0, x, y))
+                sky.set_at((x, y), MathTools.dithered(ColorPalette.TITLE_SUN, rows / self.SUN_RADIUS + 1.0, x, y))
 
     def build_stars(self, width: int) -> list:
         """

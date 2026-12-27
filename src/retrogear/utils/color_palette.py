@@ -23,6 +23,10 @@ class ColorPalette():
     WINDOW_BARS = (0, 0, 0)
 
     # hud
+    # light added to the road under each car at night: the rim and the core of the pool
+    NIGHT_POOL_RIM = (42, 42, 36)
+    NIGHT_POOL_CORE = (84, 84, 72)
+
     HUD_SHADOW = (0, 0, 0)
     HUD_PANEL = (16, 16, 24)
     HUD_PANEL_BORDER = (255, 255, 255)

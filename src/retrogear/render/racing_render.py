@@ -9,9 +9,9 @@ from src.retrogear.racing.road_racing import RoadRacing, ColorsRacing, ObjectsRa
 from src.retrogear.racing.prop_racing import PropRacing
 
 from src.retrogear.render.backdrop_render import BackdropRender
+from src.retrogear.render.sky_render import SkyRender
 from src.retrogear.render.traffic_render import TrafficRender
 
-from src.retrogear.utils.color_palette import ColorPalette
 from src.retrogear.utils.math_tools import MathTools
 
 from src.manager.locator_manager import LocatorManager
@@ -48,11 +48,12 @@ class RacingRender(IEngine):
         self.p_road = []
         self.clip_y = []
 
+        self.sky_render = SkyRender()
         self.backdrop_render = BackdropRender(racing_track.backdrop if racing_track is not None else None)
 
         # other cars on the road (racers), drawn between the props by depth
         self.traffic = []
-        self.traffic_render = TrafficRender()
+        self.traffic_render = TrafficRender(night=racing_track is not None and racing_track.night)
 
     def set_racing_track(self,
                          racing_track: TrackRacing
@@ -62,6 +63,7 @@ class RacingRender(IEngine):
         """
         self.racing_track = racing_track
         self.backdrop_render.backdrop = racing_track.backdrop
+        self.traffic_render.night = racing_track.night
 
     def set_traffic(self, racers: list):
         """
@@ -225,14 +227,15 @@ class RacingRender(IEngine):
         self.p_road = p_road
         self.clip_y = self.build_clip(p_road)
 
-        # draw sky (track color, ColorPalette.SKY by default)
-        screen.fill(self.racing_track.sky)
-
-        # draw backdrop, flush on the farthest road row
+        # draw sky and backdrop, flush on the farthest road row
+        horizon_y = self.horizon_y
         if len(r_road) > 0:
-            self.backdrop_render.horizon_y = min(road.relative_z for road, _ in r_road)
-        else:
-            self.backdrop_render.horizon_y = self.horizon_y
+            horizon_y = min(road.relative_z for road, _ in r_road)
+
+        self.sky_render.horizon_y = horizon_y
+        self.sky_render.render(screen, self.racing_track.sky)
+
+        self.backdrop_render.horizon_y = horizon_y
         self.backdrop_render.render(screen)
 
         # draw road line
@@ -450,7 +453,7 @@ class RacingRender(IEngine):
         self.blit_clipped(screen, left_half, center - width, top, clip_y)
         self.blit_clipped(screen, right_half, center, top, clip_y)
 
-    def blit_clipped(self, screen, surface, left: int, top: int, clip_y: float):
+    def blit_clipped(self, screen, surface, left: int, top: int, clip_y: float, special_flags: int = 0):
         """
             Blit only the rows above clip_y (a nearer hill hides the rest).
         """
@@ -462,7 +465,7 @@ class RacingRender(IEngine):
         if visible_height <= 0:
             return
 
-        screen.blit(surface, (left, top), area=pygame.Rect(0, 0, width, visible_height))
+        screen.blit(surface, (left, top), area=pygame.Rect(0, 0, width, visible_height), special_flags=special_flags)
 
     def render_road(self,
                     screen,
@@ -514,7 +517,7 @@ class RacingRender(IEngine):
             road,
             SettingsRacing.LANE_TRACK_STRIBE_FACTOR
         ):
-            stribe_color = ColorPalette.WHITE
+            stribe_color = colors.lane_color
         else:
             stribe_color = colors.road_color_b
 

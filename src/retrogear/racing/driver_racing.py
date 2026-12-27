@@ -37,6 +37,8 @@ class DriverRacing():
 
     # simulation steps between two lane decisions (staggered by the seed); speed and steering run every step
     DECISION_STEPS = 6
+    # target speed ratio above the current one, so the gas stays on after a nitro
+    SURPLUS_MARGIN = 0.02
 
     def __init__(self,
                  seed: int,
@@ -280,15 +282,18 @@ class DriverRacing():
             if behind > SettingsRacing.RIVAL_CATCHUP_GAP:
                 ratio *= 1.0 + SettingsRacing.RIVAL_CATCHUP_BONUS
 
+        if car.nitro_active:
+            ratio *= SettingsRacing.NITRO_SPEED_FACTOR
+        elif not car.offroad and car.speed > car.top_speed():
+            # ride out what a nitro left, on the gas
+            ratio = car.speed_ratio / car.spec.top_speed + self.SURPLUS_MARGIN
+
         curve = field.curve_ahead[field.slice_of(car.z)]
         ratio *= 1.0 - SettingsRacing.CURVE_EASE * curve
 
         # keep the steer needed against the push under STEER_MARGIN
         if curve > 0.0:
             ratio = min(ratio, math.sqrt(SettingsRacing.STEER_MARGIN * SettingsRacing.STEER_RATE / car.curve_push(curve)) * car.spec.grip)
-
-        if car.nitro_active:
-            ratio *= SettingsRacing.NITRO_SPEED_FACTOR
 
         return ratio * SettingsRacing.MAX_SPEED * car.spec.top_speed
 

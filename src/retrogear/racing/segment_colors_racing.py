@@ -20,7 +20,8 @@ class SegmentColorsRacing():
         road_color_a: tuple = ColorPalette.ROAD_BRIGHT,
         road_color_b: tuple = ColorPalette.ROAD_DARK,
         lane_border_color_a:tuple = ColorPalette.LANE_BORDER_A,
-        lane_border_color_b:tuple = ColorPalette.LANE_BORDER_B
+        lane_border_color_b:tuple = ColorPalette.LANE_BORDER_B,
+        lane_color: tuple = ColorPalette.WHITE
     ):
         self.glass_color_a = glass_color_a
         self.glass_color_b = glass_color_b
@@ -28,6 +29,7 @@ class SegmentColorsRacing():
         self.road_color_b = road_color_b
         self.lane_border_color_a = lane_border_color_a
         self.lane_border_color_b = lane_border_color_b
+        self.lane_color = lane_color
 
     @classmethod
     def avarage(cls,
@@ -41,4 +43,5 @@ class SegmentColorsRacing():
             MathTools.avarage_tuple(parent_a.road_color_b, parent_b.road_color_b),
             MathTools.avarage_tuple(parent_a.lane_border_color_a, parent_b.lane_border_color_a),
             MathTools.avarage_tuple(parent_a.lane_border_color_b, parent_b.lane_border_color_b),
+            MathTools.avarage_tuple(parent_a.lane_color, parent_b.lane_color),
         )

@@ -1,3 +1,5 @@
+import math
+
 from src.retrogear.racing.track_racing import TrackRacing
 from src.retrogear.racing.segment_racing import SubSegmentRacing
 from src.retrogear.racing.car_spec_racing import CarSpecRacing
@@ -213,11 +215,11 @@ class PlayerRacing():
 
     def gear_limit(self) -> float:
         """
-            Manual gearbox: top speed of the chosen gear (the last one has no limit of its own).
+            Manual gearbox: top speed of the chosen gear (the last one has no limit).
         """
         ratios = SettingsRacing.GEAR_SPEED_RATIOS
         if self.manual_gear >= len(ratios) - 1:
-            return self.top_speed()
+            return math.inf
         return ratios[self.manual_gear] * SettingsRacing.MAX_SPEED * self.spec.top_speed
 
     def update_speed(self, delta_time: float):
@@ -240,9 +242,9 @@ class PlayerRacing():
         elif not self.accelerating:
             self.speed = max(0.0, self.speed - SettingsRacing.COAST_DECELERATION * delta_time)
 
-        # above the current top speed (after nitro, or off the road): slow down to it
+        # above the current top speed: slow down to it, hard off the road, slowly after a nitro
         if self.speed > top:
-            deceleration = SettingsRacing.OFFROAD_DECELERATION if self.offroad else SettingsRacing.OVERSPEED_DECELERATION
+            deceleration = SettingsRacing.OFFROAD_DECELERATION if self.offroad else SettingsRacing.NITRO_DECAY
             self.speed = max(top, self.speed - deceleration * delta_time)
 
         # manual gearbox in a gear too low

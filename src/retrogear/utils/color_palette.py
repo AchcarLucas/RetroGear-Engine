@@ -48,6 +48,10 @@ class ColorPalette():
     # menus
     MENU_BAR = (90, 230, 69)
     MENU_BAR_EMPTY = (68, 68, 68)
+    MENU_NIGHT = (150, 170, 255)
+
+    # paper thrown over the winner of a cup
+    CONFETTI = ((255, 236, 39), (255, 64, 64), (64, 128, 255), (90, 230, 69), (255, 255, 255), (190, 90, 230))
 
     # title: the sky from the top to the horizon, the sun from its top, the stars (bright, dim)
     # and the light of the sunset, multiplied over the race

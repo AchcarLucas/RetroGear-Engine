@@ -439,7 +439,7 @@ class DriverRacing():
         car = racer.car
         width_x = self.car_width_x(field, car.z)
         pace = target
-        for other in field.racers:
+        for other in field.on_road:
             if other is racer or other.car.speed >= pace:
                 continue
             gap = MathTools.wrap_delta(car.z, other.car.z, field.length)
@@ -481,7 +481,7 @@ class DriverRacing():
         """
         car = racer.car
         width_x = self.car_width_x(field, car.z)
-        for other in field.racers:
+        for other in field.on_road:
             if other is racer:
                 continue
             gap = MathTools.wrap_delta(car.z, other.car.z, field.length)
@@ -498,7 +498,7 @@ class DriverRacing():
         car = racer.car
         width_x = self.car_width_x(field, car.z)
         nearest = None
-        for other in field.racers:
+        for other in field.on_road:
             if other is racer:
                 continue
             gap = MathTools.wrap_delta(car.z, other.car.z, field.length)

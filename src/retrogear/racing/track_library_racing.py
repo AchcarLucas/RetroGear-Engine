@@ -36,6 +36,8 @@ class TrackLibraryRacing():
 
     TRACKS_DIR = Path(__file__).resolve().parents[3] / "tracks"
     CATALOG_FILE = "props.json"
+    # the cups (ChampionshipLibraryRacing)
+    CHAMPIONSHIPS_FILE = "championships.json"
 
     # newest file format this loader reads
     FORMAT_VERSION = 1
@@ -111,7 +113,7 @@ class TrackLibraryRacing():
     def list_tracks() -> list:
         return sorted(
             file.stem for file in TrackLibraryRacing.TRACKS_DIR.glob("*.json")
-            if file.name != TrackLibraryRacing.CATALOG_FILE
+            if file.name not in (TrackLibraryRacing.CATALOG_FILE, TrackLibraryRacing.CHAMPIONSHIPS_FILE)
         )
 
     @staticmethod
@@ -130,7 +132,18 @@ class TrackLibraryRacing():
             'stage': data.get('stage', 0),
             'laps': data.get('laps', SettingsRacing.RACE_LAPS),
             'pit': 'pit' in data,
+            'night': data.get('theme', {}).get('night', False),
+            'length': sum(segment['length'] for segment in data['segments']),
+            'curves': TrackLibraryRacing.count_curves(data['segments']),
         }
+
+    @staticmethod
+    def count_curves(segments: list) -> int:
+        """
+            Curves of a lap: segments that follow one another to the same side are one curve.
+        """
+        sides = [MathTools.sign(segment.get('curve', 0)) for segment in segments]
+        return sum(1 for index, side in enumerate(sides) if side != 0 and side != sides[index - 1])
 
     @staticmethod
     def read_json(path: Path):

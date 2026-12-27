@@ -1,0 +1,33 @@
+# the last race of a cup, won: the winner, then the tracks of the next cup with no points
+set cup=1
+set cup_race=4
+expect screen==7
+expect cup_race==4
+expect points==60
+capture last_race
+tap menu_confirm
+wait_until state==1 timeout=5
+set lap=3
+set z=3470
+hold accelerate
+wait_until state==2 timeout=20
+release accelerate
+tap menu_confirm
+wait_until screen==5 timeout=5
+tap menu_confirm
+expect screen==8
+expect points==80
+capture standings
+tap menu_confirm
+expect screen==9
+expect cup_place==1
+wait 0.5
+capture winner
+wait 0.35
+capture winner_2
+tap menu_confirm
+expect screen==7
+expect cup==2
+expect cup_race==1
+expect points==0
+capture next_cup

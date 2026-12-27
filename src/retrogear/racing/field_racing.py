@@ -1,3 +1,5 @@
+import math
+
 from bisect import bisect_left
 from typing import List
 
@@ -24,12 +26,16 @@ class FieldRacing():
     """
         Every car of a race: the starting grid, the AI racers' steps, car-vs-car contacts,
         the finish order and the standings.
+        - drivers: the championship bot of every grid slot, from the pole (None outside one)
         - racers: grid order (0 = pole); the human and the rival (or the second human) share the back row
         - rival: the car of the bottom half, an AI or the second human
         - standings: finished cars by finish order, then by race distance, ties by grid order
+        - on_road: the cars the others see and touch; one that ran dry is out of the way
+        - ending: the humans are done and the others finish out of sight (start_ending)
     """
-    def __init__(self, racing_track: TrackRacing, humans: List[RacerRacing]):
+    def __init__(self, racing_track: TrackRacing, humans: List[RacerRacing], drivers: List[int] = None):
         self.racing_track = racing_track
+        self.drivers = drivers
         self.length: int = racing_track.get_max_distance()
 
         self.humans: List[RacerRacing] = list(humans)
@@ -39,9 +45,17 @@ class FieldRacing():
 
         self.finish_order: List[RacerRacing] = []
         self.standings: List[RacerRacing] = []
+        self.on_road: List[RacerRacing] = []
+
+        self.ending: bool = False
+        # slices driven at speed during the ending by the AI cars, and the slices their speed caps
+        # alone would have given: the share of its cap a car really keeps on this track
+        self.driven: float = 0.0
+        self.capped: float = 0.0
 
         self.build_lookups()
         self.build_grid()
+        self.update_on_road()
         self.update_standings()
 
     # -------------------------
@@ -154,22 +168,26 @@ class FieldRacing():
             high, low = SettingsRacing.OPPONENT_SPEED_RANGE[1], SettingsRacing.OPPONENT_SPEED_RANGE[0]
             cap = high - (high - low) * share - 0.005 * (index % 2)
 
+            # the slot has the speed and the habits; a championship says who drives there
+            entry = index if self.drivers is None else self.drivers[index]
             racer = RacerRacing(
                 car=PlayerRacing(self.racing_track),
                 race=RaceRacing(laps=laps),
                 driver=DriverRacing(seed=index + 1, speed_cap=cap, block_chance=SettingsRacing.BLOCK_CHANCE),
-                color=colors[index % len(colors)],
-                grid_index=index
+                color=colors[entry % len(colors)],
+                grid_index=index,
+                entry=entry,
+                name=None if self.drivers is None else SettingsRacing.DRIVER_NAMES[entry % len(SettingsRacing.DRIVER_NAMES)]
             )
             self.place(racer, row=row, side=index % 2)
             self.racers.append(racer)
 
         self.rival = self.humans[1] if len(self.humans) > 1 else self.make_rival(seed=count, laps=laps)
-        self.rival.grid_index = count - 2
+        self.rival.grid_index = self.rival.entry = count - 2
         self.place(self.rival, row=back_row, side=1)
         self.racers.append(self.rival)
 
-        self.human.grid_index = count - 1
+        self.human.grid_index = self.human.entry = count - 1
         self.place(self.human, row=back_row, side=0)
         self.racers.append(self.human)
 
@@ -243,6 +261,13 @@ class FieldRacing():
         progress = self.progress(racer)
         return min(self.humans, key=lambda human: abs(self.progress(human) - progress))
 
+    @property
+    def all_ended(self) -> bool:
+        """
+            Every car has finished or run dry: the standings are final.
+        """
+        return all(racer.race.ended for racer in self.racers)
+
     def bots(self) -> List[RacerRacing]:
         return [racer for racer in self.racers if not racer.human and racer is not self.rival]
 
@@ -255,14 +280,19 @@ class FieldRacing():
             One step for the AI racers (the humans were stepped by the engine), then contacts,
             finishes and standings.
         """
+        self.update_on_road()
         for racer in self.racers:
-            if racer.human:
+            if racer.human or (self.ending and racer.race.ended):
                 continue
             self.step_ai(racer, delta_time)
+            if self.ending:
+                self.measure_pace(racer, delta_time)
 
         self.resolve_contacts()
         self.record_finishes()
-        self.update_standings()
+        # nobody sees the order behind the black screen: it is sorted when the last car is in
+        if not self.ending or self.all_ended:
+            self.update_standings()
 
     def step_ai(self, racer: RacerRacing, delta_time: float):
         race = racer.race
@@ -292,11 +322,15 @@ class FieldRacing():
             from behind, the car behind is held to BUMP_SPEED_FACTOR of the car ahead;
             side by side, both are pushed apart. Only speed and x change.
         """
-        count = len(self.racers)
-        for first_index in range(count):
-            first = self.racers[first_index]
-            for second_index in range(first_index + 1, count):
-                second = self.racers[second_index]
+        # most pairs are far apart, whichever way around the lap: leave them out first (contacts
+        # never change z)
+        places = [(racer, racer.car.z) for racer in self.on_road]
+        near = SettingsRacing.CAR_LENGTH
+        far = self.length - near
+        for index, (first, first_z) in enumerate(places):
+            for second, second_z in places[index + 1:]:
+                if near <= abs(first_z - second_z) <= far:
+                    continue
                 self.contact(first, second)
 
     def contact(self, first: RacerRacing, second: RacerRacing):
@@ -350,6 +384,71 @@ class FieldRacing():
         running.sort(key=lambda racer: (-self.progress(racer), racer.grid_index))
         self.standings = list(self.finish_order) + running
 
+    def update_on_road(self):
+        """
+            A car that ran dry would hold up everyone behind it for good, so the others drive
+            through it. During the ending the finished cars are out of the way too.
+        """
+        self.on_road = [
+            racer for racer in self.racers
+            if racer.race.state != RaceRacing.STATE_OUT_OF_FUEL and not (self.ending and racer.race.ended)
+        ]
+
+    # -------------------------
+    # ending: the others finish behind the black screen
+    # -------------------------
+
+    def start_ending(self):
+        self.ending = True
+        self.driven = 0.0
+        self.capped = 0.0
+
+    def cruise_speed(self, racer: RacerRacing) -> float:
+        return racer.driver.speed_cap * SettingsRacing.MAX_SPEED * racer.car.spec.top_speed
+
+    def measure_pace(self, racer: RacerRacing, delta_time: float):
+        # a launch, a pit stop or a jam is not its pace
+        if racer.race.racing and racer.car.speed > 0.5 * self.cruise_speed(racer):
+            self.driven += racer.car.speed * delta_time
+            self.capped += self.cruise_speed(racer) * delta_time
+
+    def finish_remaining(self):
+        """
+            Estimate the finish of the cars still running, so every car has a place and a time.
+            They come in after the cars that really crossed the line.
+        """
+        running = [racer for racer in self.racers if racer.race.racing and not racer.human]
+        times = {racer: racer.race.total_time + self.time_to_finish(racer) for racer in running}
+        running.sort(key=lambda racer: (times[racer], racer.grid_index))
+        for racer in running:
+            racer.race.finish_at(times[racer])
+            self.finish_order.append(racer)
+            logging.info(f"finish {len(self.finish_order)}: {racer} in {racer.race.total_time:.2f}s (estimated)")
+        self.update_standings()
+
+    def time_to_finish(self, racer: RacerRacing) -> float:
+        """
+            Seconds this AI car still needs: the distance left at its cruise speed (less what the
+            whole field loses to curves and traffic), plus the pit stops its tank asks for (or the
+            rest of the one it is in).
+        """
+        car = racer.car
+        driver = racer.driver
+        left = max(0.0, racer.race.laps * self.length - self.progress(racer))
+
+        share = self.driven / self.capped if self.capped > 0.0 else 1.0
+        time = left / (self.cruise_speed(racer) * share)
+
+        if car.pit.active:
+            fill = max(0.0, driver.pit_fuel - car.fuel)
+            return time + SettingsRacing.ENDING_PIT_TIME / 2 + fill / SettingsRacing.PIT_FUEL_RATE
+
+        needed = left * driver.fuel_per_slice(racer, self)
+        if self.racing_track.pit is not None and needed > car.fuel:
+            fill = needed * SettingsRacing.PIT_FILL_MARGIN - car.fuel
+            time += math.ceil(fill) * SettingsRacing.ENDING_PIT_TIME + fill / SettingsRacing.PIT_FUEL_RATE
+        return time
+
     # -------------------------
     # debug tools
     # -------------------------
@@ -362,6 +461,7 @@ class FieldRacing():
         removed = bots[max(0, count):]
         self.racers = [racer for racer in self.racers if racer not in removed]
         self.finish_order = [racer for racer in self.finish_order if racer not in removed]
+        self.update_on_road()
         self.update_standings()
 
     def place_rival(self, gap: float):

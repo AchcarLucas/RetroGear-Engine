@@ -1,0 +1,44 @@
+# a cup like a player: two races driven to their end by the AI, points added up, the same 20 drivers
+# (in a cup the pause has no RESTART: a race counts once)
+set screen=0
+tap menu_confirm
+tap menu_confirm
+tap menu_confirm
+tap menu_confirm
+expect screen==7
+expect cup==1
+expect cup_race==1
+expect points==0
+capture tracks
+tap menu_confirm
+wait_until state==1 timeout=5
+tap menu_back
+expect paused==1
+capture pause
+tap menu_back
+expect paused==0
+set autopilot=1
+wait_until state==2 timeout=240
+tap menu_confirm
+wait_until screen==5 timeout=5
+capture results_1
+expect points>=8
+tap menu_confirm
+expect screen==8
+capture standings_1
+tap menu_confirm
+expect screen==7
+expect cup_race==2
+capture tracks_2
+tap menu_confirm
+expect screen==4
+expect state==0
+wait_until state==1 timeout=5
+set autopilot=1
+wait_until state==2 timeout=300
+tap menu_confirm
+wait_until screen==5 timeout=5
+capture results_2
+expect points>=16
+tap menu_confirm
+capture standings_2

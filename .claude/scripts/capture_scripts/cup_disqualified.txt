@@ -1,0 +1,17 @@
+# an empty tank has no finish: disqualified, and the cup ends on the title
+set cup=2
+tap menu_confirm
+wait_until state==1 timeout=5
+set fuel=0.001
+hold accelerate
+wait_until state==3 timeout=60
+release accelerate
+capture out_of_fuel
+tap menu_confirm
+expect screen==6
+wait_until screen==5 timeout=5
+expect points==0
+capture disqualified
+tap menu_confirm
+expect screen==0
+expect cup==0

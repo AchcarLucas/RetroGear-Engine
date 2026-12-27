@@ -1,0 +1,25 @@
+# a cup driven to its end but off the podium: the winner is a bot, and the next stop is the title
+set cup=1
+set cup_race=4
+set cup_points=0
+expect points==0
+tap menu_confirm
+wait_until state==1 timeout=5
+set lap=3
+set z=3470
+hold accelerate
+wait_until state==2 timeout=20
+release accelerate
+tap menu_confirm
+wait_until screen==5 timeout=5
+tap menu_confirm
+expect screen==8
+expect points==20
+capture standings
+tap menu_confirm
+expect screen==9
+expect cup_place>3
+wait 0.5
+capture winner
+tap menu_confirm
+expect screen==0

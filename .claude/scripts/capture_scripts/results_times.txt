@@ -1,0 +1,28 @@
+# from the race to the results: ENTER fades the race to black, the other cars finish it behind the
+# black screen (nothing skips it), and the results open with the place and the time of all 20
+set screen=0
+tap menu_confirm
+tap menu_confirm
+tap menu_confirm
+tap menu_confirm
+tap menu_confirm
+expect screen==4
+set autopilot=1
+wait_until state==2 timeout=240
+expect finished_cars<20
+wait 1
+tap menu_confirm 1
+expect screen==6
+wait 0.2
+capture fade
+wait 0.4
+capture black
+tap menu_confirm
+tap menu_back
+expect screen==6
+wait_until screen==5 timeout=5
+expect finished_cars>=20
+capture results
+# ESC does not skip the points of a race
+tap menu_back
+expect screen==5

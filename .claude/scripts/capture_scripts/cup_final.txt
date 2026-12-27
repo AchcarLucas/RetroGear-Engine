@@ -1,0 +1,23 @@
+# the last cup won: after its winner screen, the champion of all the cups, then the title
+set cup=6
+set cup_race=4
+tap menu_confirm
+wait_until state==1 timeout=5
+set lap=6
+set z=2015
+hold accelerate
+wait_until state==2 timeout=20
+release accelerate
+tap menu_confirm
+wait_until screen==5 timeout=5
+tap menu_confirm
+tap menu_confirm
+expect screen==9
+wait 0.5
+capture winner
+tap menu_confirm
+expect screen==10
+wait 0.5
+capture all_cups
+tap menu_confirm
+expect screen==0

@@ -10,6 +10,7 @@ from src.retrogear.racing.settings_racing import SettingsRacing
 
 from src.retrogear.render.bitmap_font_render import BitmapFontRender
 from src.retrogear.render.car_render import CarRender
+from src.retrogear.render.championship_render import ChampionshipRender
 from src.retrogear.render.hud_render import HudRender
 from src.retrogear.render.title_render import TitleRender
 
@@ -31,20 +32,24 @@ assets = locator.get_locator('assets')
 
 class MenuRender(IEngine):
     """
-        Every screen outside the race, over the full canvas: title, players, car, track,
-        pause and results. It only draws what FlowRacing holds, over the scene of the title
+        Every screen outside the race, over the full canvas: title, players, car, pause, the
+        ending of a race and its results, and the cup screens (ChampionshipRender). It only draws what FlowRacing holds, over the scene of the title
         (TitleRender).
     """
     BLINK_TIME = 0.4
 
     LINE = 14
     RESULTS_LINE = 8
+    RESULTS_TOP = 29
+    # room for the line under the last place that stays in the cup
+    RESULTS_GAP = 3
 
     # panels let the scene show through (0 clear, 255 solid); the pause also darkens the race,
     # and the screens after the title darken its scene
     PANEL_ALPHA = 168
     PAUSE_DIM = 110
     SCENE_DIM = 90
+    FADE_STEPS = 8
 
     # bars of the car screen: (label, value of a spec), drawn between these two values
     BARS = (
@@ -61,6 +66,8 @@ class MenuRender(IEngine):
         self.title_render = TitleRender(default_track=flow.track)
         self.anim_time: float = 0.0
 
+        self.championship_render = ChampionshipRender(flow, self)
+
         # race shown by the results screen, set by the engine
         self.field_racing = None
 
@@ -75,8 +82,9 @@ class MenuRender(IEngine):
 
     def update(self, delta_time: float):
         self.anim_time += delta_time
-        if not self.flow.in_race:
+        if not self.flow.in_race and not self.flow.ending:
             self.title_render.update(delta_time)
+            self.championship_render.update(delta_time)
 
     def blink(self) -> bool:
         return int(self.anim_time / self.BLINK_TIME) % 2 == 0
@@ -84,8 +92,11 @@ class MenuRender(IEngine):
     def render(self, screen):
         flow = self.flow
 
-        if flow.paused:
+        if flow.paused and flow.in_race:
             self.render_pause(screen)
+            return
+        if flow.ending:
+            self.render_ending(screen)
             return
 
         self.title_render.render(screen)
@@ -99,10 +110,14 @@ class MenuRender(IEngine):
             self.render_players(screen)
         elif flow.screen == FlowRacing.SCREEN_CAR:
             self.render_car(screen)
-        elif flow.screen == FlowRacing.SCREEN_TRACK:
-            self.render_track(screen)
         elif flow.screen == FlowRacing.SCREEN_RESULTS:
             self.render_results(screen)
+        else:
+            self.championship_render.render(screen)
+
+        # leaving a cup between two races
+        if flow.paused:
+            self.render_pause(screen)
 
     # -------------------------
     # pieces
@@ -220,28 +235,6 @@ class MenuRender(IEngine):
             self.outlines[track] = hud.minimap_surface
         return self.outlines[track]
 
-    def render_track(self, screen):
-        flow = self.flow
-        info = flow.tracks[flow.cursor]
-        center_x = screen.get_width() // 2
-
-        self.render_heading(screen, "TRACK")
-        panel = pygame.Rect(center_x - 100, 44, 200, 144)
-        self.render_panel(screen, panel)
-        self.render_side_arrows(screen, panel, panel.y + 48)
-
-        outline = self.track_outline(info['track'])
-        width, height = outline.get_width() * 2, outline.get_height() * 2
-        picture = assets.get_scaled(f"outline_{info['track']}", width, height, surface=outline)
-        screen.blit(picture, (center_x - width // 2, panel.y + 12))
-
-        self.font.draw_centered(screen, info['name'], center_x, panel.y + 86, scale=2)
-        self.font.draw_centered(screen, f"{info['laps']} LAPS", center_x, panel.y + 108)
-        pit_text = "PIT STOP: WATCH THE FUEL" if info['pit'] else "NO PIT STOP"
-        self.font.draw_centered(screen, pit_text, center_x, panel.y + 122, color=ColorPalette.HUD_WARNING if info['pit'] else None)
-
-        self.render_help(screen, "ENTER: RACE   ESC: BACK")
-
     def render_pause(self, screen):
         """
             A small panel over the frozen, darkened race.
@@ -252,7 +245,24 @@ class MenuRender(IEngine):
         panel = pygame.Rect(center_x - 60, 70, 120, 84)
         self.render_panel(screen, panel)
         self.font.draw_centered(screen, "PAUSE", center_x, panel.y + 8, scale=2)
-        self.render_options(screen, FlowRacing.PAUSE_OPTIONS, center_x, panel.y + 34)
+        self.render_options(screen, self.flow.options, center_x, panel.y + 34)
+
+    def render_ending(self, screen):
+        """
+            The race fades to black; the black screen counts the cars that are in.
+        """
+        if self.flow.fading:
+            # in steps, like the palette fades of the time
+            share = self.flow.ending_time / SettingsRacing.ENDING_FADE
+            self.render_dim(screen, int(share * self.FADE_STEPS) * 255 // self.FADE_STEPS)
+            return
+
+        screen.fill(ColorPalette.BLACK)
+        racers = self.field_racing.racers
+        ended = sum(1 for racer in racers if racer.race.ended)
+        center_x, center_y = screen.get_width() // 2, screen.get_height() // 2
+        self.font.draw_centered(screen, "CARS STILL RACING", center_x, center_y - 12)
+        self.font.draw_centered(screen, f"{ended}/{len(racers)}", center_x, center_y + 4, color=ColorPalette.HUD_WARNING)
 
     def racer_name(self, racer) -> str:
         field = self.field_racing
@@ -262,18 +272,27 @@ class MenuRender(IEngine):
             return f"PLAYER {field.humans.index(racer) + 1}"
         if racer.rival:
             return "RIVAL"
-        return f"CAR {racer.grid_index + 1}"
+        return racer.name if racer.name is not None else f"CAR {racer.grid_index + 1}"
+
+    def race_points(self, racer) -> int:
+        championship = self.flow.championship
+        if championship is None:
+            return 0
+        result = championship.result_of(racer.entry, championship.race - 1)
+        return result[1] if result is not None else 0
 
     def render_results(self, screen):
         """
-            The 20 cars in order; cars still on the track have no time.
+            The 20 cars in order, with their time and, in a cup, the points of the race.
         """
         width, height = screen.get_size()
         self.render_panel(screen, pygame.Rect(8, 4, width - 16, height - 8))
         self.font.draw_centered(screen, "RESULTS", width // 2, 9, scale=2)
 
         for index, racer in enumerate(self.field_racing.standings):
-            y = 30 + index * self.RESULTS_LINE
+            y = self.RESULTS_TOP + index * self.RESULTS_LINE
+            if index >= SettingsRacing.RACE_QUALIFY:
+                y += self.RESULTS_GAP
             race = racer.race
             color = ColorPalette.HUD_WARNING if racer.human else None
 
@@ -289,11 +308,30 @@ class MenuRender(IEngine):
             self.font.draw(screen, self.racer_name(racer), 56, y, color=color)
             self.font.draw_right(screen, time, 176, y, color=color)
             if racer.car.pit.stops > 0:
-                self.font.draw(screen, f"PIT {racer.car.pit.stops}", 192, y, color=color)
+                self.font.draw(screen, f"PIT {racer.car.pit.stops}", 182, y, color=color)
 
-        for index, option in enumerate(FlowRacing.RESULTS_OPTIONS):
-            center_x = 56 + index * 72
-            chosen = index == self.flow.cursor
-            self.font.draw_centered(screen, option, center_x, height - 20, color=ColorPalette.HUD_WARNING if chosen else None)
-            if chosen:
-                self.render_cursor(screen, center_x - self.font.text_width(option) // 2 - 10, height - 20)
+            points = self.race_points(racer)
+            if points > 0:
+                self.font.draw_right(screen, f"+{points}", 242, y, color=color)
+
+        self.render_table_line(screen, self.RESULTS_TOP + SettingsRacing.RACE_QUALIFY * self.RESULTS_LINE)
+        self.render_verdict(screen, height - 17)
+
+    def render_table_line(self, screen, y: int):
+        """
+            Under the last place that goes on.
+        """
+        pygame.draw.line(screen, ColorPalette.HUD_WARNING, (16, y), (screen.get_width() - 17, y))
+
+    def render_verdict(self, screen, y: int):
+        """
+            Whether the humans stay in the cup.
+        """
+        center_x = screen.get_width() // 2
+        if self.flow.championship is None:
+            self.font.draw_centered(screen, "PRESS ENTER", center_x, y)
+        elif self.flow.championship.race_passed():
+            self.font.draw_centered(screen, "QUALIFIED!   PRESS ENTER", center_x, y, color=ColorPalette.HUD_WARNING)
+        else:
+            text = f"DISQUALIFIED: TOP {SettingsRacing.RACE_QUALIFY} NEEDED"
+            self.font.draw_centered(screen, text, center_x, y, color=ColorPalette.HUD_REC)

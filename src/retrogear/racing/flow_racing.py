@@ -1,4 +1,5 @@
-from src.retrogear.racing.track_library_racing import TrackLibraryRacing
+from src.retrogear.racing.championship_library_racing import ChampionshipLibraryRacing
+from src.retrogear.racing.championship_racing import ChampionshipRacing
 from src.retrogear.racing.settings_racing import SettingsRacing
 
 from src.manager.locator_manager import LocatorManager
@@ -15,15 +16,38 @@ class FlowRacing():
     """
         Which screen is on, and the choices made on the way to a race. No drawing (MenuRender)
         and no race logic: update() reads the menu keys and answers with a command for the engine.
-        - direct: the game opened in the race (START_SCREEN=race), ENTER restarts it
+        - direct: the game opened in the race (START_SCREEN=race), ENTER restarts it; the title
+          ends this mode
         - players, cars, manuals: one entry per human (car = index in SettingsRacing.CARS)
+        - championship: the cup being played, or None (START_SCREEN=race has none)
+        - history: the cups finished since the title, as (name, best place of the humans)
     """
     SCREEN_TITLE = 0
     SCREEN_PLAYERS = 1
     SCREEN_CAR = 2
-    SCREEN_TRACK = 3
+    SCREEN_CUP = 3
     SCREEN_RACE = 4
     SCREEN_RESULTS = 5
+    # the race fades to black and the other cars finish it, on the way to the results
+    SCREEN_ENDING = 6
+    # the rest of a cup: its four tracks (before every race), the points, the winner, and the end
+    # of the last cup
+    SCREEN_CUP_TRACKS = 7
+    SCREEN_STANDINGS = 8
+    SCREEN_WINNER = 9
+    SCREEN_ALL_CUPS = 10
+
+    # screens that only make sense with a cup being played
+    CUP_SCREENS = (SCREEN_CUP_TRACKS, SCREEN_STANDINGS, SCREEN_WINNER)
+
+    # where ESC goes from the screens that have a way back
+    BACK = {
+        SCREEN_PLAYERS: SCREEN_TITLE,
+        SCREEN_CAR: SCREEN_PLAYERS,
+        SCREEN_CUP: SCREEN_CAR,
+        SCREEN_CUP_TRACKS: SCREEN_CUP,
+        SCREEN_ALL_CUPS: SCREEN_TITLE,
+    }
 
     # commands for the engine
     START = 'start'
@@ -33,7 +57,8 @@ class FlowRacing():
     TITLE_OPTIONS = ('START', 'QUIT')
     PLAYERS_OPTIONS = ('1 PLAYER', '2 PLAYERS')
     PAUSE_OPTIONS = ('RESUME', 'RESTART', 'TITLE')
-    RESULTS_OPTIONS = ('AGAIN', 'CARS', 'TITLE')
+    # in a cup a race cannot be driven again
+    CUP_PAUSE_OPTIONS = ('RESUME', 'QUIT CUP')
 
     def __init__(self, track: str, direct: bool = False):
         self.direct = direct
@@ -43,10 +68,15 @@ class FlowRacing():
         self.manuals: list = [False, False]
         self.track: str = track
 
-        # tracks for the menu, read when it is first needed
-        self.tracks: list = []
+        # cups for the menu, read when they are first needed, and the one chosen
+        self.cups: list = []
+        self.cup: int = 0
+        self.championship: ChampionshipRacing = None
+        self.history: list = []
 
         self.paused: bool = False
+        # seconds since the ending began (its fade)
+        self.ending_time: float = 0.0
         # human choosing a car (0 = player 1)
         self.chooser: int = 0
         self.cursor: int = 0
@@ -61,16 +91,26 @@ class FlowRacing():
         return self.in_race and not self.paused
 
     @property
+    def ending(self) -> bool:
+        return self.screen == FlowRacing.SCREEN_ENDING
+
+    @property
+    def fading(self) -> bool:
+        """
+            True while the race can still be seen through the fade.
+        """
+        return self.ending and self.ending_time < SettingsRacing.ENDING_FADE
+
+    @property
     def options(self) -> tuple:
         """
             Options of a screen that is a plain list, or an empty tuple.
         """
         if self.paused:
-            return FlowRacing.PAUSE_OPTIONS
+            return FlowRacing.PAUSE_OPTIONS if self.championship is None else FlowRacing.CUP_PAUSE_OPTIONS
         return {
             FlowRacing.SCREEN_TITLE: FlowRacing.TITLE_OPTIONS,
             FlowRacing.SCREEN_PLAYERS: FlowRacing.PLAYERS_OPTIONS,
-            FlowRacing.SCREEN_RESULTS: FlowRacing.RESULTS_OPTIONS,
         }.get(self.screen, ())
 
     # -------------------------
@@ -81,32 +121,69 @@ class FlowRacing():
         self.screen = screen
         self.paused = False
         self.cursor = 0
+        self.ending_time = 0.0
 
-        if screen == FlowRacing.SCREEN_PLAYERS:
+        if screen in FlowRacing.CUP_SCREENS and self.championship is None:
+            self.start_cup()
+
+        if screen == FlowRacing.SCREEN_TITLE:
+            # from here on the menus lead the game, also when it opened straight in a race
+            self.direct = False
+            self.championship = None
+            self.history = []
+        elif screen == FlowRacing.SCREEN_PLAYERS:
             self.cursor = self.players - 1
         elif screen == FlowRacing.SCREEN_CAR:
             self.chooser = 0
             self.cursor = self.cars[0]
-        elif screen == FlowRacing.SCREEN_TRACK:
-            self.load_tracks()
-            names = [info['track'] for info in self.tracks]
-            self.cursor = names.index(self.track) if self.track in names else 0
+        elif screen == FlowRacing.SCREEN_CUP:
+            self.load_cups()
+            self.championship = None
+            self.cursor = self.cup
 
     def pause(self):
         self.paused = True
         self.cursor = 0
 
-    def load_tracks(self):
+    def load_cups(self):
+        if len(self.cups) == 0:
+            self.cups = ChampionshipLibraryRacing.load()
+
+    # -------------------------
+    # cups
+    # -------------------------
+
+    @property
+    def last_cup(self) -> bool:
+        return self.cup >= len(self.cups) - 1
+
+    def start_cup(self):
         """
-            Tracks by stage; the one from .env TRACK is listed even when it lives outside tracks/.
+            A new championship with the chosen cup: nobody has points yet.
         """
-        if len(self.tracks) > 0:
-            return
-        names = TrackLibraryRacing.list_tracks()
-        if self.track not in names:
-            names.append(self.track)
-        infos = [TrackLibraryRacing.track_info(name) for name in names]
-        self.tracks = sorted((info for info in infos if info is not None), key=lambda info: (info['stage'], info['name']))
+        self.load_cups()
+        self.championship = ChampionshipRacing(self.cups[self.cup], number=self.cup, players=self.players)
+
+    def end_cup(self):
+        """
+            The points are final: note the best human place for the last screen.
+        """
+        places = [self.championship.place_of(entry) for entry in self.championship.humans]
+        self.history.append((self.championship.cup['name'], min(places)))
+        self.go(FlowRacing.SCREEN_WINNER)
+
+    def next_cup(self):
+        """
+            On from the winner screen: the title, the next cup, or the end of them all.
+        """
+        if not self.championship.cup_passed():
+            self.go(FlowRacing.SCREEN_TITLE)
+        elif self.last_cup:
+            self.go(FlowRacing.SCREEN_ALL_CUPS)
+        else:
+            self.cup += 1
+            self.start_cup()
+            self.go(FlowRacing.SCREEN_CUP_TRACKS)
 
     # -------------------------
     # keys
@@ -121,19 +198,22 @@ class FlowRacing():
         confirm = menu_input.consume('menu_confirm')
         back = menu_input.consume('menu_back')
 
+        # nothing skips the ending: every car needs its place and its time
+        if self.ending:
+            return None
+
         if back:
             return self.go_back()
 
         if len(self.options) > 0:
-            # the results options sit side by side; in a vertical list the steering keys do nothing
-            step = horizontal if self.screen == FlowRacing.SCREEN_RESULTS else vertical
-            self.cursor = (self.cursor + step) % len(self.options)
+            # a vertical list: the steering keys do nothing
+            self.cursor = (self.cursor + vertical) % len(self.options)
         elif self.screen == FlowRacing.SCREEN_CAR:
             self.move_car(horizontal)
             if vertical != 0:
                 self.manuals[self.chooser] = not self.manuals[self.chooser]
-        elif self.screen == FlowRacing.SCREEN_TRACK:
-            self.cursor = (self.cursor + vertical + horizontal) % len(self.tracks)
+        elif self.screen == FlowRacing.SCREEN_CUP:
+            self.cursor = (self.cursor + vertical + horizontal) % len(self.cups)
 
         return self.confirm() if confirm else None
 
@@ -172,30 +252,53 @@ class FlowRacing():
                 if self.car_taken(self.cursor):
                     self.cursor = (self.cursor + 1) % len(SettingsRacing.CARS)
             else:
-                self.go(FlowRacing.SCREEN_TRACK)
+                self.go(FlowRacing.SCREEN_CUP)
 
-        elif self.screen == FlowRacing.SCREEN_TRACK:
-            self.track = self.tracks[self.cursor]['track']
+        elif self.screen == FlowRacing.SCREEN_CUP:
+            self.cup = self.cursor
+            self.start_cup()
+            self.go(FlowRacing.SCREEN_CUP_TRACKS)
+
+        elif self.screen == FlowRacing.SCREEN_CUP_TRACKS:
+            self.track = self.championship.track['track']
             self.go(FlowRacing.SCREEN_RACE)
             return FlowRacing.START
 
         elif self.screen == FlowRacing.SCREEN_RESULTS:
-            if self.cursor == 0:
-                self.go(FlowRacing.SCREEN_RACE)
-                return FlowRacing.START
-            self.go(FlowRacing.SCREEN_CAR if self.cursor == 1 else FlowRacing.SCREEN_TITLE)
+            stays = self.championship is not None and self.championship.race_passed()
+            self.go(FlowRacing.SCREEN_STANDINGS if stays else FlowRacing.SCREEN_TITLE)
+
+        elif self.screen == FlowRacing.SCREEN_STANDINGS:
+            if self.championship.finished:
+                self.end_cup()
+            else:
+                self.go(FlowRacing.SCREEN_CUP_TRACKS)
+
+        elif self.screen == FlowRacing.SCREEN_WINNER:
+            self.next_cup()
+
+        elif self.screen == FlowRacing.SCREEN_ALL_CUPS:
+            self.go(FlowRacing.SCREEN_TITLE)
 
         return None
 
     def confirm_pause(self):
-        if self.cursor == 2:
-            self.go(FlowRacing.SCREEN_TITLE)
-            return None
-        restart = self.cursor == 1
+        """
+            Resume first, leave last; RESTART only outside a cup.
+        """
+        option = self.options[self.cursor]
         self.paused = False
-        return FlowRacing.RESTART if restart else None
+        if option == self.PAUSE_OPTIONS[1]:
+            return FlowRacing.RESTART
+        if option != self.PAUSE_OPTIONS[0]:
+            self.go(FlowRacing.SCREEN_TITLE)
+        return None
 
     def go_back(self):
+        """
+            ESC: one screen back in the menus. Once a cup has begun it asks before leaving it, and
+            the screens after a race only go forward.
+        """
         if self.paused:
             self.paused = False
         elif self.screen == FlowRacing.SCREEN_TITLE:
@@ -203,8 +306,8 @@ class FlowRacing():
         elif self.screen == FlowRacing.SCREEN_CAR and self.chooser == 1:
             self.chooser = 0
             self.cursor = self.cars[0]
-        elif self.screen == FlowRacing.SCREEN_RESULTS:
-            self.go(FlowRacing.SCREEN_TITLE)
-        else:
-            self.go(self.screen - 1)
+        elif self.screen == FlowRacing.SCREEN_CUP_TRACKS and self.championship.race > 0:
+            self.pause()
+        elif self.screen in FlowRacing.BACK:
+            self.go(FlowRacing.BACK[self.screen])
         return None

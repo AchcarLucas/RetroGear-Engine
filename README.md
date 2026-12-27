@@ -225,7 +225,7 @@ To drive a single track, without a cup, set `START_SCREEN=race` in `.env` (the d
 | Enter / Space | Confirm in the menus |
 | Esc | Back in the menus, quit on the title, pause during a race (resume or quit the cup; with `START_SCREEN=race`: resume, restart or title). Between two races of a cup, the tracks screen asks before quitting |
 | Enter / Space | Go on to the results once the race is over (with two players, once both are done) |
-| Enter | With `START_SCREEN=race`: restart the race |
+| Enter | With `START_SCREEN=race`: restart the race, until you go to the title |
 
 Closing the window always quits.
 

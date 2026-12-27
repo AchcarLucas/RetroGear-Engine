@@ -2,6 +2,12 @@
 
 ### 2026-12-27
 
+- Cup started after opening straight in a race (src/retrogear/racing/)
+  With START_SCREEN=race, going to the title and starting a cup made ENTER
+  restart its races, so the cup could not go on. It now works as usual:
+  * pause.txt (capture script): also plays a cup race from there;
+  * CLAUDE.md and README.md: ENTER restarts a race only until the title.
+
 - CLAUDE.md and README.md: phases 2.7 and 3
   Refreshed with /update-docs:
   * CLAUDE.md: summary, status table, phase 2.7 and 3 decisions, dev tools,

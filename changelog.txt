@@ -2,6 +2,34 @@
 
 ### 2026-12-27
 
+- CLAUDE.md, README.md and docs/: the docs split by subject
+  The README is now a short front page, and the details have their own pages:
+  * README.md: cut down, with a table that links to the other pages;
+  * docs/how_to_play.md (new): rules, tracks, cars, pit stops, all the keys
+    and the .env settings;
+  * docs/assets.md (new): the galleries, and how to edit art, music and
+    effects;
+  * docs/development.md (new): debug keys, capture tools, Claude Code
+    commands and the list of plans;
+  * docs/new_track.md (new): how to use /new-track;
+  * CLAUDE.md: what goes in each page, the new-track skill, and a note on the
+    song check;
+  * tracks/README.md: new images are listed in docs/assets.md, and how to
+    compare a new song with the others.
+
+- .claude/skills/ (the skills follow the new docs)
+  * update-docs: knows which page each change goes to, and keeps the README
+    short;
+  * pixel-art and new-track: list new images in docs/assets.md;
+  * commit: counts docs/ as docs.
+
+- .claude/skills/new-track/
+  New skill, /new-track, that makes a new track together with the user:
+  * SKILL.md: from the idea to a tested track, with questions, a plan with a
+    map, sprites and a song, and the user's approval along the way;
+  * check_track.py: checks the outline of a track, estimates its race time
+    and fuel, and draws its map.
+
 - CLAUDE.md and README.md: phase 4
   Refreshed for the music and the sound:
   * CLAUDE.md: summary, status table, phase 4 decisions, commands, dev tools,

@@ -111,7 +111,7 @@ The engine is based on *Top Gear* (Gremlin Graphics / Kemco, 1992; *Top Racer* i
 - Ask before choosing among options the reference leaves open.
 - Make roadside props and backgrounds with the `pixel-art` skill, in the project's own style.
 - When the user approves a plan, save its final version as `.claude/plans/<snake_case_name>.md`. Keep one file per plan, holding only the latest approved version (no rejected drafts).
-- The docs (`CLAUDE.md`, `README.md`, `changelog.txt`) are refreshed with the `update-docs` skill, which only the user starts (`/update-docs`).
+- The docs are split by subject (see "Documentation"): put each fact in its page, and keep `README.md` short.
 
 ## Stack
 - Python 3. No version is pinned.
@@ -122,7 +122,7 @@ The engine is based on *Top Gear* (Gremlin Graphics / Kemco, 1992; *Top Racer* i
   - **Pivxel**, a local pixel editor exposed as the `pivxel` MCP server in `.mcp.json` (`http://127.0.0.1:3847/mcp`), which Claude can draw with directly. It saves `.pvx` and cannot open `.pxo`. All other assets come from it, including the current `cactus`, `grass_model_1` and `tree_model_1`.
   - Both source formats live in `assets/<category>/raw/`, and the PNG exports go in `assets/<category>/` (see "Assets and visual identity").
 
-## Commands (from README.md)
+## Commands
 ```
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
@@ -154,18 +154,37 @@ python3 .claude/scripts/render_audio.py [--check] [name ...]
   - `--out` must be outside the repository (default: `retrogear_captures` in the system temp folder). The other options and the exit codes are described at the top of the script. Only the `preview` and `update-docs` skills replace `preview/preview.gif`.
 - **Music and effects `.claude/scripts/render_audio.py`:**
   - It renders `assets/<music|sounds>/raw/<name>.json` to `<name>.ogg` (songs, stereo loops) or `<name>.wav` (effects, mono), in pure Python plus `ffmpeg`. With no name it renders everything, which takes a few minutes.
-  - `--check` measures sources and exports: length, loudness, size, clipping, clicks at the loop, notes out of the scale, and melodies or grooves shared by two songs. It does not compare how two songs begin.
+  - `--check` measures sources and exports: length, loudness, size, clipping, clicks at the loop, notes out of the scale, and melodies or grooves shared by two songs (only when run with no name: with one name it has nothing to compare). It does not compare how two songs begin.
   - The source format is at the top of the script; how to write a song is in `tracks/README.md` ("Songs").
 - **Keep the simulation deterministic** so captures and recordings replay exactly:
   - logic only in `RetroGearEngine.step()` with a fixed step and a fixed order (in a race: the humans, then `FieldRacing.update`, then the views, then `SoundRacing`, which only reads the race; in the ending: many race steps per step, without the views; outside it: `FlowRacing` and the menus' `DemoRacing`);
   - input only from key events (no `pygame.key.get_pressed`);
   - no randomness or wall clock inside a step: the only chance (AI choices, speech lines, the grid of a cup) is `MathTools.hash01`, a stateless hash.
 
+## Documentation
+Each subject has one home. The README is a short front page (under about 100 lines) that links to the rest from its "Documentation" table.
+
+| File | What goes there |
+|---|---|
+| `README.md` | What the game is, the GIF, install and run, the race controls, the cups in brief, how to make a track, the "Documentation" table, "How it evolved" |
+| `docs/how_to_play.md` | Rules and points, the table of every track, the race and the HUD messages, cars, pit stops, all the keys, the `.env` settings, driving a single track |
+| `docs/assets.md` | The galleries (every PNG once), and how to edit an image, a song or an effect |
+| `docs/development.md` | Debug keys, the capture and highlight tools, the Claude Code commands, the list of plans |
+| `docs/new_track.md` | How to use the `/new-track` skill |
+| `tracks/README.md` | The JSON format of tracks, props, songs and cups, and its error messages |
+| `preview/README.md` | The museum of past GIFs; entries only when the user asks |
+| `changelog.txt` | What changed, by date |
+
+- **In two places on purpose:** the race controls and the tracks of each cup are in `README.md` (brief) and `docs/how_to_play.md` (full). Change both together.
+- A new page goes in `docs/`, in snake_case, with a link back to the README and a line in its "Documentation" table.
+- `CLAUDE.md`, `README.md`, `docs/` and `changelog.txt` are refreshed with the `update-docs` skill, which only the user starts (`/update-docs`). `tracks/README.md` changes together with the track, prop or format it describes.
+
 ## Skills (`.claude/skills/`)
 | Skill | Runs | What it does |
 |---|---|---|
 | `pixel-art` | By Claude, for any art task | Draws and checks sprites in the game's style (small palettes, no anti-aliasing, even sizes) with Pivxel. Drafts go to the scratchpad; `assets/` is written only after the user approves |
-| `update-docs` | Only when the user types `/update-docs` | Refreshes `CLAUDE.md`, `README.md` and `changelog.txt`, one agent per file, and the README GIF when the game changed since the current one. A re-run only redoes what is missing. The changelog stays short, in the layout of the older entries |
+| `new-track` | By Claude, when the user asks for a new track, or types `/new-track` | Guides the user from the idea to a finished track: questions, a plan with a map, sprites (with Pivxel), the song and the tests, in a draft copy, with approval stops. `scripts/check_track.py` checks the outline, the race time and the fuel of a track |
+| `update-docs` | Only when the user types `/update-docs` | Refreshes `CLAUDE.md`, `README.md` with `docs/`, and `changelog.txt`, one agent for each, and the README GIF when the game changed since the current one. A re-run only redoes what is missing. The changelog stays short, in the layout of the older entries |
 | `preview` | Only when the user types `/preview` | Replaces the README GIF (`preview/preview.gif`) with the best moment of a race, using `highlight_gif.py`. Asks first if the current GIF is not committed. Never commits |
 | `commit` | Only when the user types `/commit` | Splits the work into small commits (assets, code, tools, skills, docs) as ` - <message>`, with no trailer and no push |
 | `pull-request` | Only when the user types `/pull-request` | Writes the pull request title and description in English, from the commits `main` does not have yet. Never creates the pull request or pushes |
@@ -223,10 +242,13 @@ tracks/                           track files (<id>.json, schema version 1), by 
                                   highlight_gif.py (best race moments as GIF or MP4), render_audio.py (songs and effects)
 .claude/plans/                    project plans, one .md per plan, each in its final approved version
 .claude/reference/                study of the reference game's tracks (top_gear_usa.md)
-.claude/skills/                   pixel-art (art workflow), update-docs (/update-docs: CLAUDE.md, README.md, changelog.txt),
+.claude/skills/                   pixel-art (art workflow), new-track (/new-track: a new track with the user, check_track.py),
+                                  update-docs (/update-docs: CLAUDE.md, README.md, docs/, changelog.txt),
                                   preview (/preview: new README gif from a race),
                                   commit (/commit: small commits in the project format, never pushes),
                                   pull-request (/pull-request: pull request title and description)
+docs/                             the details behind the README, one page per subject: how_to_play.md, assets.md,
+                                  development.md, new_track.md (see "Documentation")
 changelog.txt                     dated log of changes, newest first (new dates and entries go on top)
 assets/<category>/                PNG exports by category (car, drivers, effects, hud, props, landscapes)
 assets/<category>/raw/            editable sources (.pxo / .pvx), same name as the PNG
@@ -326,7 +348,7 @@ preview/                          README gif (preview.gif, replaced by /preview 
   - `cactus`, `grass_model_1` and `tree_model_1` have both. Their PNG matches the `.pvx`, and the `.pxo` holds the earlier drawing, so do not export from that `.pxo`: it would bring back the old image.
   - Assets with several states of one object (gauge levels, animation frames) are one horizontal sprite sheet named `<name>_sprite.png` (`tacho_sprite`, `fuel_gauge_sprite`), split in code. See the `pixel-art` skill.
 - **Audio:** `assets/music/` and `assets/sounds/` follow the same rule, with a `.json` source in `raw/` and the export from `render_audio.py` in the parent folder. A race song is named after its track, a jingle `jingle_<name>`, an engine `engine_<color>`. Change the source and render it again, never the export.
-- List new images in the README galleries.
+- List new images in the galleries of `docs/assets.md`.
 - If the `pivxel` MCP tools are missing from the session, ask the user to open the Pivxel app and enable the server in `/mcp`. Do not silently switch to another method.
 - **Never modify or overwrite existing assets** unless explicitly asked.
 

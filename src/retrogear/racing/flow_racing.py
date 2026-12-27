@@ -16,7 +16,8 @@ class FlowRacing():
     """
         Which screen is on, and the choices made on the way to a race. No drawing (MenuRender)
         and no race logic: update() reads the menu keys and answers with a command for the engine.
-        - direct: the game opened in the race (START_SCREEN=race), ENTER restarts it
+        - direct: the game opened in the race (START_SCREEN=race), ENTER restarts it; the title
+          ends this mode
         - players, cars, manuals: one entry per human (car = index in SettingsRacing.CARS)
         - championship: the cup being played, or None (START_SCREEN=race has none)
         - history: the cups finished since the title, as (name, best place of the humans)
@@ -126,6 +127,8 @@ class FlowRacing():
             self.start_cup()
 
         if screen == FlowRacing.SCREEN_TITLE:
+            # from here on the menus lead the game, also when it opened straight in a race
+            self.direct = False
             self.championship = None
             self.history = []
         elif screen == FlowRacing.SCREEN_PLAYERS:

@@ -1,4 +1,5 @@
-# the whole flow: title, players, car and gearbox, track, race, results, and back to the title
+# the whole flow: title, players, car and gearbox, cup, its tracks, race, results and points, and
+# back to the title from the pause
 set screen=0
 expect screen==0
 capture title
@@ -13,10 +14,21 @@ tap menu_down
 capture car_blue_manual
 tap menu_confirm
 expect screen==3
-capture track_1
-tap menu_right
-capture track_2
-tap menu_left
+capture cup_1
+tap menu_down
+capture cup_2
+# ESC goes back one screen at a time
+tap menu_confirm
+expect screen==7
+expect cup==2
+capture cup_2_tracks
+tap menu_back
+expect screen==3
+expect cup==0
+tap menu_up
+tap menu_confirm
+expect cup==1
+expect cup_race==1
 tap menu_confirm
 expect screen==4
 expect car==2
@@ -27,17 +39,31 @@ wait_until state==1 timeout=5
 wait 1
 tap menu_confirm
 expect state==1
-# end of the race: ENTER opens the results
+# end of the race: ENTER fades to black, the others finish, and the results open complete
 set lap=3
-set z=3200
+set z=1950
 hold accelerate
 wait_until state==2 timeout=20
 release accelerate
 capture finish
 tap menu_confirm
-expect screen==5
+expect screen==6
+wait_until screen==5 timeout=5
+expect finished_cars>=20
 capture results
-tap menu_right
-tap menu_right
+tap menu_confirm
+expect screen==8
+expect points==20
+capture standings
+tap menu_confirm
+expect screen==7
+expect cup_race==2
+capture next_race
+# between two races ESC asks before leaving the cup
+tap menu_back
+expect paused==1
+capture quit_cup
+tap menu_down
 tap menu_confirm
 expect screen==0
+expect cup==0

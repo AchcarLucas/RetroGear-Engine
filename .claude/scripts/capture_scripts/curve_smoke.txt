@@ -1,5 +1,6 @@
 # tire smoke in strong curves: it comes out while the car turns into a curve that takes a good
-# share of its steering, and only then (skidding: 1 while there is smoke)
+# share of its steering, and only while it is drawn turning (skidding: 1 while there is smoke)
+# with the gas held and no steering, the same curve makes none
 set traffic=0
 set rival_gap=-1000
 wait_until state==1 timeout=5
@@ -11,24 +12,30 @@ set x=0.1
 set speed=58
 wait_until z>=1251 timeout=3
 expect skidding==0
+wait 0.3
+expect skidding==0
+capture no_steering crop=72,56,116,56 zoom=4
+set z=1251
+set x=0.1
+set speed=58
 hold right
 wait 0.12
 expect skidding==1
 capture right_starting crop=72,56,116,56 zoom=4
 wait 0.5
 capture right_full crop=72,56,116,56 zoom=4
-# letting go of the key for a moment does not make it blink
+# letting go of the key straightens the car and ends the smoke at once; it is back with the key
 release right
-wait 0.15
-expect skidding==1
+wait_frames 2
+expect skidding==0
 capture key_released crop=72,56,116,56 zoom=4
 hold right
 wait 0.2
 expect skidding==1
-# steering out of the curve ends it, a little after
+# steering out of the curve ends it too
 release right
 hold left
-wait 0.7
+wait_frames 2
 expect skidding==0
 release left
 # the left curve (-0.45 from z=800 to 1050), with the nitro
@@ -42,7 +49,7 @@ wait 0.45
 expect skidding==1
 capture left_nitro crop=72,56,116,56 zoom=4
 release left
-wait 0.7
+wait_frames 2
 expect skidding==0
 # on a straight until the nitro is over
 set z=100

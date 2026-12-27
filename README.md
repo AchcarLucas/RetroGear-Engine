@@ -31,6 +31,7 @@ This project includes the following pixel art assets:
 ![Car Brake Lights Pixel Art](assets/car/car_brake_lights.png)
 ![Car Left Light Pixel Art](assets/car/car_left_light.png)
 ![Car Shadow Pixel Art](assets/car/car_shadow.png)
+![Car Shadow Left Pixel Art](assets/car/car_shadow_left.png)
 ![Car Straight Blue Pixel Art](assets/car/car_straight_blue.png)
 ![Car Brake Lights Blue Pixel Art](assets/car/car_brake_lights_blue.png)
 ![Car Left Light Blue Pixel Art](assets/car/car_left_light_blue.png)

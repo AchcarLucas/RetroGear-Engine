@@ -112,6 +112,15 @@ class CarRender(IEngine):
         return name
 
     @staticmethod
+    def shadow_name(name: str) -> str:
+        """
+            Shadow of a body frame: the turning car has its own, mirrored with the body.
+        """
+        if name.startswith('car_left') and assets.exists('car_shadow_left'):
+            return 'car_shadow_left'
+        return 'car_shadow'
+
+    @staticmethod
     def exhaust_centers(name: str, flip: bool) -> tuple:
         """
             Exhaust positions on the half-size car for a body frame, mirrored with it.
@@ -133,12 +142,14 @@ class CarRender(IEngine):
         self.render_sparks(screen, left, top)
 
     def render_shadow(self, screen, left: int, top: int):
-        if not assets.exists('car_shadow'):
+        body_name, flip = self.body_frame()
+        name = self.shadow_name(body_name)
+        if not assets.exists(name):
             return
-        image = assets.get('car_shadow')
+        image = assets.get(name)
         width = int(image.get_width() * SettingsRacing.CAR_SCREEN_SCALE)
         height = int(image.get_height() * SettingsRacing.CAR_SCREEN_SCALE)
-        shadow = assets.get_scaled('car_shadow', width, height)
+        shadow = assets.get_scaled(name, width, height, flip=flip)
         screen.blit(shadow, (left + (self.car_width - width) // 2, top + self.car_height - height + 3))
 
     def render_body(self, screen, left: int, top: int):

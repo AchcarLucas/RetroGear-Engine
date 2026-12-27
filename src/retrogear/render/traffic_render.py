@@ -76,7 +76,7 @@ class TrafficRender(IEngine):
         left = int(x - width / 2)
         top = int(round(base_y - bounds.bottom * scale))
 
-        self.render_shadow(screen, left, top, scale, clip_y, blit)
+        self.render_shadow(screen, left, top, scale, clip_y, blit, CarRender.shadow_name(name), flip)
 
         body = assets.get_scaled(name, width, height, flip=flip)
         blit(screen, body, left, top, clip_y)
@@ -87,17 +87,17 @@ class TrafficRender(IEngine):
         if car.spark_timer > 0.0:
             self.render_sparks(screen, car, left, top, scale, clip_y, blit)
 
-    def render_shadow(self, screen, left: int, top: int, scale: float, clip_y: float, blit):
-        if not assets.exists('car_shadow'):
+    def render_shadow(self, screen, left: int, top: int, scale: float, clip_y: float, blit, name: str, flip: bool):
+        if not assets.exists(name):
             return
-        image = assets.get('car_shadow')
+        image = assets.get(name)
         width = int(round(image.get_width() * scale))
         height = int(round(image.get_height() * scale))
         if width < 2 or height < 1:
             return
         car_width = int(round(SettingsRacing.CAR_SPRITE_WIDTH * scale))
         car_height = int(round(SettingsRacing.CAR_SPRITE_HEIGHT * scale))
-        shadow = assets.get_scaled('car_shadow', width, height)
+        shadow = assets.get_scaled(name, width, height, flip=flip)
         shadow_top = top + car_height - height + int(round(self.SHADOW_OFFSET * scale))
         blit(screen, shadow, left + (car_width - width) // 2, shadow_top, clip_y)
 

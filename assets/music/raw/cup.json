@@ -1,0 +1,65 @@
+{
+  "title": "Cup",
+  "bpm": 112,
+  "key": "G",
+  "scale": "dorian",
+  "voices": {
+    "lead": {"preset": "mallet", "level": -20.0},
+    "lead2": {"preset": "synth_lead", "level": -24.0, "pan": 0.25},
+    "chords": {
+      "preset": "pad",
+      "level": -26.5,
+      "env": [0.01, 0.5, 0.4, 0.08]
+    },
+    "arp": {"preset": "arp", "level": -29.0, "pan": -0.4},
+    "bass": {"preset": "pick_bass", "level": -19.5},
+    "drums": {"preset": "rock_kit", "level": -20.0}
+  },
+  "patterns": {
+    "lead": {
+      "a1": "G4/2 Bb4/2 D5/3 C5/3 Bb4/2 G4/4",
+      "a2": "E5/3 D5/3 C5/2 -/2 G4/2 C5/4",
+      "a3": "D5/2 F5/2 G5/3 F5/3 D5/2 Bb4/4",
+      "a4": "C5/3 E5/3 G5/6 E5/4",
+      "a5": "F5/3 D5/3 Bb4/2 D5/2 F5/2 Bb5/4",
+      "a6": "A5/3 F5/3 C5/2 F5/2 A5/2 C6/4",
+      "a7": "Bb5/2 A5/2 G5/3 F5/3 D5/2 F5/4",
+      "a8": "G5/6 E5/2 C5/8"
+    },
+    "lead2": {
+      "b1": "G5/6 Bb5/2 D6/4 Bb5/4",
+      "b2": "A5/6 C6/2 A5/4 F5/4",
+      "b3": "F5/4 A5/4 ~D6/6 C6/2",
+      "b4": "~Bb5/12 G5/4",
+      "b5": "G5/6 Bb5/2 D6/4 F6/4",
+      "b6": "C6/6 A5/2 F5/4 A5/4",
+      "b7": "G5/4 E5/4 G5/4 C6/4",
+      "b8": "A5/6 F#5!/2 ~D5/8"
+    },
+    "chords": {
+      "stab": "..X...X...X..X..",
+      "long": "X---------------"
+    },
+    "arp": {
+      "up": "1/2 2/2 3/2 4/2 5/2 4/2 3/2 2/2"
+    },
+    "bass": {
+      "funk": "R/3 R/1 -/2 O/2 -/2 F/2 S/2 O/2",
+      "walk": "R/4 F/2 O/2 R/2 R/2 F/2 T/2"
+    },
+    "drums": {
+      "main": {"kick": "X.....x.x.X.....", "snare": "....X..o....X..o", "hat": "x.xox.xox.xox.xo"},
+      "start": {"kick": "X.....x.x.X.....", "snare": "....X..o....X..o", "hat": "..xox.xox.xox.xo", "crash": "x..............."},
+      "light": {"kick": "X.........X.....", "hat": "x.x.x.x.x.x.x.x."},
+      "fill": {"kick": "X.....x.x.......", "snare": "....X..o..x.X.xx", "hat": "x.xox.xo........"}
+    }
+  },
+  "sections": {
+    "intro": {"harmony": "Gm7 | C7 | Gm7 | C7", "chords": "- - stab stab", "bass": "funk", "drums": "light light light fill"},
+    "theme": {"harmony": "Gm7 | C7 | Gm7 | C7 | Bb | F | Gm7 | C7", "lead": "a1 a2 a3 a4 a5 a6 a7 a8", "chords": "stab", "bass": "funk", "drums": "start main main main main main main fill"},
+    "theme_two": {"harmony": "Gm7 | C7 | Gm7 | C7 | Bb | F | Gm7 | C7", "lead": "a1 a2 a3 a4 a5 a6 a7 a8", "arp": "up", "chords": "stab", "bass": "funk", "drums": "start main main main main main main fill"},
+    "bridge": {"harmony": "Ebmaj7! | F | Dm | Gm | Ebmaj7! | F | C | D!", "lead2": "b1 b2 b3 b4 b5 b6 b7 b8", "chords": "long", "arp": "up", "bass": "walk", "drums": "start main main main main main main fill"},
+    "outro": {"harmony": "Gm7 | C7 | Gm7 | C7", "lead": "- a2 - a2", "chords": "stab", "bass": "funk", "drums": "start main main fill"}
+  },
+  "order": ["intro", "theme", "bridge", "theme_two", "outro"]
+}

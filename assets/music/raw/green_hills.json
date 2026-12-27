@@ -1,0 +1,103 @@
+{
+  "title": "Green Hills", "bpm": 150, "key": "E", "scale": "major",
+  "voices": {
+    "lead": {"preset": "guitar_lead", "level": -19.5, "pan": -0.08},
+    "lead2": {"preset": "guitar_lead", "level": -25.0, "pan": 0.35, "cab": 3600.0},
+    "chords": {"preset": "guitar_rhythm", "level": -23.5},
+    "arp": {"preset": "arp", "level": -29.0, "pan": -0.4},
+    "bass": {"preset": "pick_bass", "level": -21.0},
+    "drums": {"preset": "rock_kit", "level": -18.0}
+  },
+  "patterns": {
+    "lead": {
+      "a1": "B4/2 E5/2 G#5/3 F#5/3 E5/2 B4/4",
+      "a2": "C#5/2 E5/2 ~B5/6 A5/2 G#5/4",
+      "a3": "A5/3 G#5/3 E5/2 C#5/2 E5/2 A5/4",
+      "a4": "G#5/2 ~F#5/6 D#5/2 F#5/2 B5/4",
+      "a5": "C#5/2 E5/2 G#5/3 F#5/3 E5/2 G#5/4",
+      "a6": "A5/2 C#6/2 B5/3 A5/3 G#5/2 E5/4",
+      "a7": "F#5/3 G#5/3 A5/4 G#5/2 F#5/4",
+      "a8": "B5/4 A5/2 G#5/2 ~F#5/8",
+      "a7b": "A5/3 G#5/3 F#5/2 D#5/2 F#5/2 B5/4",
+      "a8b": "G#5/3 F#5/3 ~E5/10",
+      "b1": "G#5/6 E5/2 G#5/4 C#6/4",
+      "b2": "~B5/10 A5/2 G#5/2 F#5/2",
+      "b3": "A5/6 E5/2 A5/4 C#6/4",
+      "b4": "B5/3 G#5/3 ~E5/10",
+      "b6": "~D#6/6 C#6/2 B5/8",
+      "b7": "A5/2 B5/2 C#6/4 ~E6/4 C#6/4",
+      "b8": "D#6/6 C#6/2 B5/4 F#5/4",
+      "c1": "E5/2 A5/2 C#6/2 A5/2 E5/2 A5/2 C#6/2 E6/2",
+      "c2": "D#6/3 B5/3 F#5/2 B5/2 C#6/2 D#6/4",
+      "c3": "B5/2 G#5/2 D#5/2 G#5/2 B5/3 C#6/3 D#6/2",
+      "c4": "~E6/6 D#6/2 C#6/4 G#5/4",
+      "c5": "C#6/2 E5/2 A5/2 C#6/2 E6/3 C#6/3 A5/2",
+      "c6": "B5/2 D#5/2 F#5/2 B5/2 D#6/3 B5/3 F#5/2",
+      "c7": "G5!/3 C6!/3 ~E6/6 D6!/2 C6!/2",
+      "c8": "~D6!/3 A5/3 F#5/2 A5/4 B5/4"
+    },
+    "chords": {
+      "riff": "X--xX--xX-X-xxX-",
+      "riff_end": "X--xX--xX-X-X-X-",
+      "drive": "X--xx-X-xxX-x-xx",
+      "long": "X-------x-X-----",
+      "ring": "X---------------",
+      "push": "X-xxX-xxX-xxX-xx"
+    },
+    "arp": {
+      "up": "1/2 2/2 3/2 4/2 5/2 4/2 3/2 2/2",
+      "fast": "1/1 2/1 3/1 4/1 5/1 4/1 3/1 2/1 1/1 2/1 3/1 4/1 5/1 6/1 5/1 4/1"
+    },
+    "bass": {
+      "riff": "R/3 R/1 R/3 R/1 R/2 O/2 R/2 F/2",
+      "main": "R/2 R/1 R/1 O/2 R/2 R/2 R/1 R/1 F/2 O/2",
+      "long": "R/6 R/2 R/4 F/2 R/2",
+      "low": "R/8 -/4 F/4"
+    },
+    "drums": {
+      "riff": {"kick": "X..x..x.X..x..x.", "snare": "....X.......X..o", "hat": "x.x.x.x.x.x.x.x."},
+      "start": {"kick": "X..x..x.X..x..x.", "snare": "....X.......X..o", "hat": "..x.x.x.x.x.x.x.", "crash": "X..............."},
+      "main": {"kick": "X..x..x.X.x...x.", "snare": "....X..o.o..X...", "hat": "X.x.X.x.X.x.X.x."},
+      "main_start": {"kick": "X..x..x.X.x...x.", "snare": "....X..o.o..X...", "hat": "..x.X.x.X.x.X.x.", "crash": "X..............."},
+      "main_open": {"kick": "X..x..x.X.x...x.", "snare": "....X..o.o..X..x", "hat": "X.x.X.x.X.x.X...", "open": "..............x."},
+      "fill": {"kick": "X..x..x.X...X...", "snare": "....X...X.xx....", "hat": "X.x.X.x.........", "tom1": "............xx..", "tom3": "..............XX"},
+      "ride": {"kick": "X.....x.X.....x.", "snare": "....X.......X...", "ride": "X.x.X.x.X.x.X.x."},
+      "ride_start": {"kick": "X.....x.X.....x.", "snare": "....X.......X...", "ride": "..x.X.x.X.x.X.x.", "crash": "X..............."},
+      "break": {"kick": "X.........x.....", "snare": "........X.......", "hat": "x...x...x...x..."},
+      "break_start": {"kick": "X.........x.....", "snare": "........X.......", "hat": "....x...x...x...", "crash": "X..............."},
+      "build": {"kick": "X...X...X...X...", "snare": "x.x.x.x.xxxxXXXX", "tom3": "X.......X......."}
+    }
+  },
+  "sections": {
+    "intro": {
+      "harmony": "E | A:8 B:8 | E | A:8 B:8",
+      "chords": "riff riff riff riff_end", "bass": "riff", "drums": "start riff riff fill"
+    },
+    "theme": {
+      "harmony": "E | E | A | B | C#m | A | F#m | B",
+      "lead": "a1 a2 a3 a4 a5 a6 a7 a8", "chords": "drive", "bass": "main",
+      "drums": "main_start main main main_open main main main fill"
+    },
+    "theme_two": {
+      "harmony": "E | E | A | B | C#m | A | F#m:8 B:8 | E",
+      "lead": "a1 a2 a3 a4 a5 a6 a7b a8b", "lead2": "thirds:lead", "chords": "drive", "bass": "main", "arp": "up",
+      "drums": "main_start main main main_open main main main fill"
+    },
+    "bridge": {
+      "harmony": "C#m | B | A | E | C#m | B | F#m:8 A:8 | B",
+      "lead": "b1 b2 b3 b4 b1 b6 b7 b8", "chords": "long", "bass": "long", "arp": "up",
+      "drums": "ride_start ride ride ride ride_start ride ride fill"
+    },
+    "break": {
+      "harmony": "A | B | C#m | B",
+      "chords": "ring ring ring push", "arp": "fast", "bass": "low low low main",
+      "drums": "break_start break break build"
+    },
+    "climb": {
+      "harmony": "A | B | G#m | C#m | A | B | C! | D!",
+      "lead": "c1 c2 c3 c4 c5 c6 c7 c8", "chords": "drive drive drive drive drive drive long push", "bass": "main",
+      "drums": "main_start main main main_open main_start main main fill"
+    }
+  },
+  "order": ["intro", "theme", "theme_two", "bridge", "break", "climb", "theme_two"]
+}

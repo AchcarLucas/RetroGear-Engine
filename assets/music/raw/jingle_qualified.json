@@ -1,0 +1,40 @@
+{
+  "title": "Jingle Qualified",
+  "bpm": 152,
+  "key": "C",
+  "scale": "major",
+  "loop": false,
+  "voices": {
+    "lead": {"preset": "synth_lead", "level": -19.0},
+    "lead2": {"preset": "synth_lead", "level": -24.0, "pan": 0.3},
+    "chords": {"preset": "guitar_rhythm", "level": -23.0},
+    "bass": {"preset": "pick_bass", "level": -20.0},
+    "drums": {"preset": "rock_kit", "level": -18.0}
+  },
+  "patterns": {
+    "lead": {
+      "a1": "C5/2 E5/2 G5/2 C6/4 B5/2 D6/4",
+      "a2": "~E6/10 -/6",
+      "a3": "-/16"
+    },
+    "chords": {
+      "c1": "X-X-X-----X-----",
+      "c2": "X-----------....",
+      "c3": "................"
+    },
+    "bass": {
+      "b1": "R/2 R/2 R/6 R/6",
+      "b2": "R/12 -/4",
+      "b3": "-/16"
+    },
+    "drums": {
+      "d1": {"kick": "X.X.X.....X.....", "snare": "....X.....X.xxxx"},
+      "d2": {"kick": "X.....x.x.......", "snare": "X...............", "crash": "X..............."},
+      "d3": {"kick": "................"}
+    }
+  },
+  "sections": {
+    "all": {"harmony": "C:10 G:6 | C | C", "lead": "a1 a2 a3", "lead2": "thirds:lead", "chords": "c1 c2 c3", "bass": "b1 b2 b3", "drums": "d1 d2 d3"}
+  },
+  "order": ["all"]
+}

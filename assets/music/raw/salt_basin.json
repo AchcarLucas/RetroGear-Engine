@@ -1,0 +1,81 @@
+{
+  "title": "Salt Basin",
+  "bpm": 144,
+  "key": "D",
+  "scale": "major",
+  "voices": {
+    "lead": {"preset": "soft_lead", "level": -19.0},
+    "lead2": {"preset": "synth_lead", "level": -27.0, "pan": 0.4},
+    "chords": {"preset": "pad", "level": -24.5},
+    "arp": {"preset": "arp", "level": -26.0, "pan": -0.35},
+    "bass": {"preset": "pulse_bass", "level": -21.0, "duck": 0.2},
+    "drums": {"preset": "electro_kit", "level": -20.0}
+  },
+  "patterns": {
+    "lead": {
+      "a1": "A4/6 D5/2 E5/8",
+      "a2": "F#5/12 E5/4",
+      "a3": "D5/6 E5/2 B4/8",
+      "a4": "A4/4 B4/4 D5/8",
+      "a5": "A4/6 D5/2 F#5/8",
+      "a6": "A5/10 G5/2 E5/4",
+      "a7": "B5/8 A5/4 G5/4",
+      "a8": "A5/16",
+      "b1": "B5/6 A5/2 G5/4 D5/4",
+      "b2": "F#5/12 A5/4",
+      "b3": "E5/6 F#5/2 A5/4 E5/4",
+      "b4": "D5/12 F#5/4",
+      "b5": "B5/6 A5/2 G5/4 B5/4",
+      "b6": "D6/10 C#6/2 A5/4",
+      "b7": "B5/4 A5/4 G5/4 E5/4",
+      "b8": "A5/12 -/4",
+      "c1": "C6!/8 G5/8",
+      "c2": "B5/8 G5/4 D5/4",
+      "c3": "A5/6 F#5/2 D5/8",
+      "c4": "E5/4 F#5/4 A5/8",
+      "c5": "C6!/8 E6/8",
+      "c6": "D6/8 B5/8",
+      "c7": "C#6/6 D6/2 E6/8",
+      "c8": "A5/16",
+      "open1": "A5/12 F#5/4",
+      "open2": "G5/8 E5/8",
+      "open3": "A4/4 C#5/4 E5/4 A5/4"
+    },
+    "lead2": {},
+    "chords": {
+      "main": "X---------------",
+      "alt": "X-------X-------",
+      "ring": "X---------------"
+    },
+    "arp": {
+      "main": "1/1 3/1 5/1 3/1 2/1 4/1 6/1 4/1 1/1 3/1 5/1 3/1 2/1 4/1 5/1 4/1",
+      "alt": "1/2 3/2 5/2 6/2 5/2 3/2 2/2 3/2"
+    },
+    "bass": {
+      "main": "R/2 R/2 F/2 R/2 O/2 R/2 F/2 R/2",
+      "alt": "R/8 F/4 O/4",
+      "low": "R/12 F/4"
+    },
+    "drums": {
+      "main": {"kick": "X.......X.x.....", "snare": "....X.......X...", "ride": "x.x.x.x.x.x.x.x."},
+      "main_start": {"kick": "X.......X.x.....", "snare": "....X.......X...", "ride": "..x.x.x.x.x.x.x.", "crash": "X..............."},
+      "alt": {"kick": "X.....x...X.....", "snare": "....X.......X...", "ride": "X.xxX.xxX.xxX.xx"},
+      "alt_start": {"kick": "X.....x...X.....", "snare": "....X.......X...", "ride": "..xxX.xxX.xxX.xx", "crash": "X..............."},
+      "fill": {"kick": "X.......X.x.....", "hat": "x.x.x.x.........", "snare": "....X.....xxX.xx", "tom2": "........x......."},
+      "fill_two": {"kick": "X.....x...X.....", "hat": "X.xxX.xx........", "snare": "....X..x..X.X...", "tom3": ".............xxx"},
+      "break": {"kick": "X...............", "hat": "x.x.x.x.x.x.x.x."},
+      "break_start": {"kick": "X...............", "hat": "..x.x.x.x.x.x.x.", "crash": "X..............."},
+      "build": {"kick": "X.......X.......", "snare": "x...x...x.x.xxxx", "tom3": "X...X...X...X..."},
+      "open1": {"ride": "x.......x...x.x."}
+    }
+  },
+  "sections": {
+    "intro": {"harmony": "G | D | C! | A", "lead": "c6 open1 open2 open3", "chords": "main main main main", "drums": "- - - open1"},
+    "theme": {"harmony": "D | Em | Bm | G | D | Em | G | A", "lead": "a1 a2 a3 a4 a5 a6 a7 a8", "chords": "main", "bass": "main", "arp": "main", "drums": "break_start break break break main_start main main fill"},
+    "bridge": {"harmony": "G | D | A | Bm | G | D | Em | A", "lead": "b1 b2 b3 b4 b5 b6 b7 b8", "chords": "alt", "bass": "alt", "arp": "alt", "drums": "alt_start alt alt alt alt_start alt alt fill_two"},
+    "theme_two": {"harmony": "D | Em | Bm | G | D | Em | G | A", "lead": "a1 a2 a3 a4 a5 a6 a7 a8", "lead2": "thirds:lead", "chords": "main", "bass": "main", "arp": "main", "drums": "main_start main main main main_start main main fill"},
+    "break": {"harmony": "Bm | G | D | A", "bass": "low low low main", "drums": "break_start break break build", "chords": "ring ring ring main", "arp": "alt"},
+    "solo": {"harmony": "C! | G | D | D | C! | G | A | A", "lead": "c1 c2 c3 c4 c5 c6 c7 c8", "chords": "main", "bass": "main", "arp": "main", "drums": "main_start main main main main_start main main fill"}
+  },
+  "order": ["intro", "theme", "bridge", "theme_two", "break", "solo", "theme_two"]
+}

@@ -2,6 +2,64 @@
 
 ### 2026-12-27
 
+- CLAUDE.md and README.md: phases 2.7 and 3
+  Refreshed with /update-docs:
+  * CLAUDE.md: summary, status table, phase 2.7 and 3 decisions, dev tools,
+    architecture and asset notes;
+  * README.md: the cups and the menu flow, the table of 24 tracks, the new
+    art in the gallery, and the two new plans in the plan list.
+
+- preview/preview.gif
+  New GIF of a race on Salt Basin, with overtakes and a nitro.
+
+- .claude/scripts/ (capture scripts and tool help)
+  * new scripts: results_times, cup_flow, cup_winner, cup_disqualified,
+    cup_failed and cup_final;
+  * new folders for the two new tracks (run with --track): a full race on
+    each;
+  * menu_flow and curve_smoke: updated for the cups and the new smoke rule;
+  * capture_frames.py: its help lists the new screens and the cup settings.
+
+- tracks/palm_coast.json
+  Lower fuel use, so the thirstiest car no longer runs dry there.
+
+- Winner and trophy art (assets/drivers/ and assets/hud/, + .pvx in raw/)
+  Drawn with Pivxel and listed in the README gallery:
+  * drivers/ (new folder): driver_win_1 and driver_win_2, a driver raising a
+    trophy, in the five car colors;
+  * hud/: trophy_icon.
+
+- Two new tracks (tracks/)
+  Stages 23 and 24, both in the first cup and without a pit stop:
+  * clover_vale.json: Clover Vale, easy green farmland in the early morning;
+  * salt_basin.json: Salt Basin, a pale salt plain at dawn with long lefts
+    and a few stones.
+
+- Championships (src/, tracks/ and .env.example)
+  The menu now offers six cups of four races, in place of the track menu:
+  * each race: a top 5 finish or the cup ends there, and so does an empty
+    tank; a race in a cup cannot be restarted;
+  * points: the first ten score, and the top 3 of a cup go on to the next
+    one, where points start again from zero;
+  * the same 20 drivers, now with names, race the whole cup; two players
+    score alone and go on as a team;
+  * new screens: cups, cup tracks, standings, winner and all cups won;
+  * tracks/championships.json (new): the cups and their tracks;
+  * tracks/README.md: the two new tracks, how to write a cup, and how to
+    drive a single track;
+  * .env.example: TRACK is now only for START_SCREEN=race.
+
+- Curve smoke, results and dry cars (src/retrogear/)
+  The fixes of phase 2.7:
+  * tire smoke in curves shows only while the car is drawn turning;
+  * after the race, ENTER fades to black while the other cars finish, and
+    the results then open with a place for all 20 cars and a time for every
+    one that finished;
+  * a car out of fuel no longer blocks the cars behind it.
+
+- .claude/plans/phase_2_7.md and .claude/plans/phase_3.md
+  The approved plans for phase 2.7 (fixes) and phase 3 (championships).
+
 - CLAUDE.md and README.md: phase 2.6
   Refreshed with /update-docs:
   * CLAUDE.md: summary, status table, phase 2.6 decisions, dev tools and

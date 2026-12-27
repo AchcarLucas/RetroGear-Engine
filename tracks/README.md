@@ -14,6 +14,10 @@ Each track is one file in this folder, `tracks/<id>.json`. `TrackLibraryRacing.l
 |---|---|
 | `green_hills.json` | Green Hills, stage 1, the track the game ships with. A good example to read. |
 | `red_dunes.json` | Red Dunes, stage 2: a desert track with a pit stop on a seven-lane main straight. |
+| `mesa_flats.json` | Mesa Flats, stage 3: a short lap on dry plains, with a slalom of road blocks. |
+| `palm_coast.json` | Palm Coast, stage 4: a green coast with rows of palms and blind crests. |
+| `night_avenue.json` | Night Avenue, stage 5: a city at night, on a road that changes width. |
+| `harbor_loop.json` | Harbor Loop, stage 6: six short laps of a harbor city, with a pit stop and three fields of road blocks. |
 | `props.json` | The prop catalog: every object a track can place (trees, signs, cones...), shared by all tracks. |
 | `README.md` | This tutorial. |
 
@@ -224,10 +228,12 @@ Here is the complete file:
 | Key | Value | Default |
 |---|---|---|
 | `backdrop` | image name, or `null` | none: sky only |
-| `sky` | color | `"#87ceeb"` |
+| `sky` | color, or a `[top, horizon]` pair | `"#87ceeb"` |
+| `night` | flag | `false` |
 | `grass` | color pair | `["#007d00", "#006400"]` |
 | `road` | color pair | `["#284646", "#435753"]` |
 | `kerb` | color pair | `["#d2d2d2", "#d20000"]` |
+| `lane` | color | `"#ffffff"` |
 
 All keys are optional. A missing color takes the default shown.
 
@@ -345,6 +351,14 @@ The prop types today:
 | `cactus` | 64×128 | 2.0 | yes | Desert scenery. |
 | `sign_pit` | 36×42 | 3.4 | yes | Signs before a pit. The game places them by itself, from the track's `pit`. |
 | `barrel_stack` | 24×58 | 1.8 | yes | The barrel line between the road and the pit lane. The game places it by itself, from the track's `pit`. |
+| `palm_model_1` | 64×128 | 2.6 | yes | Tall palms, in rows along the road. |
+| `bush_model_1` | 48×32 | 1.6 | no | Big low bushes, in clusters. |
+| `tumbleweed` | 24×24 | 1.2 | no | Small dry bush for sand. |
+| `street_lamp` | 64×128 | 2.8 | no | Lamp rows at the road edge. The arm reaches to the right, over the road; use `"flip": true` on the right side. |
+| `hydrant` | 16×24 | 1.0 | yes | Small hydrants just past the kerb. |
+| `billboard` | 64×48 | 2.2 | yes | Low board beside the road. |
+| `road_block` | 32×24 | 1.6 | yes | Striped barrier: obstacle fields on the road, or clusters off it. |
+| `tower_model_1` | 48×128 | 3.0 | yes | Tall buildings, in clusters. |
 
 ### Adding a new prop
 
@@ -378,18 +392,40 @@ A new prop needs one image and one line in the catalog. No code changes.
 
 ### Backdrop
 
-`theme.backdrop` names the strip drawn at the horizon. It is repeated sideways, sits on the farthest visible road row, and scrolls when the road curves. Two strips exist, both 1024×64 in `assets/landscapes/`:
+`theme.backdrop` names the strip drawn at the horizon. It is repeated sideways, sits on the farthest visible road row, and scrolls when the road curves. Six strips exist, all 1024×64 in `assets/landscapes/`:
 
 | Name | Look |
 |---|---|
 | `landscape_1` | green hills |
 | `landscape_2` | desert dunes |
+| `landscape_3` | red mesas and buttes |
+| `landscape_4` | golden hills across the sea |
+| `landscape_5` | city skyline at night, with lit windows |
+| `landscape_6` | harbor city by day, with cranes and a lighthouse |
 
 Leave `backdrop` out, or set it to `null`, for a plain sky.
 
 ### Colors
 
-`sky` is one color. `grass`, `road` and `kerb` are each a pair: the two colors alternate in bands along the road, which gives the feeling of speed. Pick two close shades for grass and road, and two contrasting ones for kerbs. The dashed lane lines are always white.
+`sky` is one color, or a `[top, horizon]` pair such as `["#3f8fd8", "#d4ecf8"]`. A pair fades from one color to the other in dithered bands. The bands follow the horizon, so the top color shows more over a crest.
+
+`grass`, `road` and `kerb` are each a pair: the two colors alternate in bands along the road, which gives the feeling of speed. Pick two close shades for grass and road, and two contrasting ones for kerbs. `lane` is the color of the dashed lane lines, one for the whole track.
+
+### Night
+
+`"night": true` draws a pool of light under every car, in place of its shadow. It does not darken anything by itself: pick dark colors for the sky, grass, road and kerbs, and a gray `lane`. The light is added to the road, so it only shows on a dark one.
+
+```json
+"theme": {
+  "backdrop": "landscape_5",
+  "sky": ["#05070f", "#1c2c5c"],
+  "night": true,
+  "grass": ["#0e1712", "#0b130e"],
+  "road": ["#1a1c22", "#202229"],
+  "kerb": ["#46464e", "#5a1a1a"],
+  "lane": "#8a8f9c"
+}
+```
 
 ### Example: a desert track
 
@@ -535,13 +571,13 @@ Fix them all and run again. With the capture driver the list starts with `TRACK 
 ```
 TRACK ERROR: <repo>/tracks/my_track.json: 12 problem(s), nothing was loaded:
   - track: 'laps' must be at least 1, got 0
-  - theme: 'backdrop' "landscape_3" is not an image in assets/
-  - theme: 'sky' must be a color like "#87ceeb", got "skyblue"
+  - theme: 'backdrop' "landscape_9" is not an image in assets/
+  - theme: 'sky' must be a color like "#87ceeb", or two (top, horizon), got "skyblue"
   - theme: 'grass' must be two colors like ["#007d00", "#006400"], got ["#007d00"]
   - segment 2: 'length' must be a whole number, got 200.5
   - segment 2: 'curve' must be a number, got "0.5"
   - segment 3: 'width' must be at least 0.5, got 0.3
-  - segment 4 (last straight), prop 1: unknown sprite "cones" (tracks/props.json has: barrel_stack, cactus, cone, grass_model_1, sign, sign_pit, sign_warning, stone, tree_model_1)
+  - segment 4 (last straight), prop 1: unknown sprite "cones" (tracks/props.json has: barrel_stack, billboard, bush_model_1, cactus, cone, grass_model_1, hydrant, palm_model_1, road_block, sign, sign_pit, sign_warning, stone, street_lamp, tower_model_1, tree_model_1, tumbleweed)
   - segment 4 (last straight), prop 2: 'at' is 200, past the end of its segment (length 200, so 'at' goes from 0 to 199)
   - segment 4 (last straight), prop 3: 'x' is missing
   - segment 4 (last straight), prop 4: 'flip' must be true or false, got "yes"
@@ -567,9 +603,9 @@ TRACK ERROR: <repo>/tracks/my_track.json: 12 problem(s), nothing was loaded:
 | `'from' (500) must be smaller than 'to' (400)` | Swap them, or fix one of them. |
 | `'every' must be at least 1, got 0` | Use 1 or more. |
 | `'x' must be a number or a list of numbers, got []` | Give at least one number. |
-| `'backdrop' "landscape_3" is not an image in assets/` | Use an existing image name (`landscape_1`, `landscape_2`), without folder or `.png`. |
+| `'backdrop' "landscape_9" is not an image in assets/` | Use an existing image name (`landscape_1` to `landscape_6`), without folder or `.png`. |
 | `start: 'gantry' "gate" is not an image in assets/` | Use `gantry_start`. |
-| `'sky' must be a color like "#87ceeb", got "skyblue"` | Colors are `"#rrggbb"` with six hex digits. |
+| `'sky' must be a color like "#87ceeb", or two (top, horizon), got "skyblue"` | Colors are `"#rrggbb"` with six hex digits. |
 | `'grass' must be two colors like ["#007d00", "#006400"], got ["#007d00"]` | Give exactly two colors. Also check for a missing digit, as in `"#43575"`. |
 | `pit: it must end before the lap does ('at' + 'length' = 3600, the lap is 3500 slices)` | Move `at` back or shorten the pit. |
 | `pit: 'length' must be at least 100, got 10` | A shorter pit has no room to brake and stop. |
@@ -599,13 +635,13 @@ The mistake is usually at the end of the line before the one named. Look for a m
 ### Track not found
 
 ```
-TRACK ERROR: track not found: <repo>/tracks/my_trak.json (tracks in <repo>/tracks: green_hills, my_track, red_dunes)
+TRACK ERROR: track not found: <repo>/tracks/my_trak.json (tracks in <repo>/tracks: green_hills, harbor_loop, mesa_flats, my_track, night_avenue, palm_coast, red_dunes)
 ```
 
 The id has a typo. The list in brackets shows the ids that exist. A value ending in `.json` is read as a path from the folder you run in, so write the id without `.json`, or the path with its folder:
 
 ```
-TRACK ERROR: track not found: my_track.json (tracks in <repo>/tracks: green_hills, my_track, red_dunes)
+TRACK ERROR: track not found: my_track.json (tracks in <repo>/tracks: green_hills, harbor_loop, mesa_flats, my_track, night_avenue, palm_coast, red_dunes)
 ```
 
 The game shows the same message as a `ValueError`.
@@ -650,11 +686,12 @@ Use a folder outside the repository, like `/tmp/retrogear/tour`.
   - a circuit whose curves mostly turn one way draws a closed loop, like the oval of `my_track`;
   - if left and right curves cancel out, there is no outline at all, and if they nearly cancel, the outline is a tangle;
   - today the loop is always drawn turning clockwise, so a circuit that turns mostly left looks like its mirror image;
-  - to keep two roads from crossing on the map, turn one way and keep curves the other way short: Red Dunes turns only right, plus one short S.
+  - **the outline must never cross or overlap itself**: look at the minimap in the first capture of a tour. The safe way is to turn mostly one way and keep curves the other way short: Red Dunes turns only right, plus one short S.
 - **Curve strength.** The car drifts to the outside of every curve unless the player steers.
   - Green Hills stays between 0.25 and 0.7.
   - With `curve_signs` on, curves from 0.35 get chevrons (the default `min_curve`). From 0.45 the HUD also shows a turn arrow.
   - The push grows faster above 0.4 (`SHARP_CURVE`), so a sharp curve is felt. At top speed, full steering holds the line up to a curve of about 0.65 (0.55 in TIDE, the car with the least grip, 0.8 in SOLAR). Above that the player has to enter on the inside, let go of the gas or brake.
+  - A nitro takes the car to 1.3 times its top speed, and that extra speed fades over about 15 seconds. The push grows with the square of the speed, so a curve of about 0.5 soon after a long straight already asks for a lift.
 - **Hills.**
   - Stay around ±0.3 to ±0.5. At 1.0 a climb looks like a wall.
   - Hills do not need to add up to zero, since only the stretch in front of the camera is drawn. Pairing a climb with a drop of the same size and length looks most natural (Green Hills: +0.5 for 150 slices, then -0.5 for 150).
@@ -663,7 +700,7 @@ Use a folder outside the repository, like `/tmp/retrogear/tour`.
   - Keep hills off curves. A curve on a climb fans the outer kerb out sideways.
 - **Give warning.** Props are clear only within about 20 slices, a third of a second at top speed. Green Hills puts a `sign_warning` 60 slices or more before its cones and stones.
 - **Keep scenery away from a change of width.** `x` is measured in road widths, so a prop at `x` 1.8 stands about twice as far from the center on a road of 3.2 as on one of 1.55. Red Dunes has no cactus within 100 slices of the two places where its road changes width: its rows of cacti stop before them and start again after them (`from` and `to`).
-- **Fuel limits the race length.** A full tank lasts about 200 seconds of full throttle, about 12,000 slices at `fuel_use` 1.0. Without a `pit`, keep laps × lap length well below that: Green Hills is 3 × 3250 = 9750. Slow driving on the grass burns more fuel per slice.
+- **Fuel limits the race length.** A full tank lasts about 200 seconds of full throttle, about 12,000 slices at `fuel_use` 1.0. Without a `pit`, keep laps × lap length well below that: Green Hills is 3 × 3250 = 9750. A nitro doubles the use for its 4.5 seconds. Slow driving on the grass burns more fuel per slice.
 - **Solid props near the road get hit.** The car reaches ±1.9, so solid props within about ±2 can be hit by a car on the grass, as with the trees at ±1.7 in Green Hills. Put scenery that should never be hit farther out, or use a non-solid type.
 - **Props on the same slice.** Props are added in this order: gantry, curve signs, rows, then segment props. On the same slice, the later ones are drawn on top.
 - **Signs by hand.** The `sign` image points left. For a sign pointing right, add `"flip": true`.

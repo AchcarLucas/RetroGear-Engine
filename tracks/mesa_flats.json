@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "id": "mesa_flats",
+  "name": "Mesa Flats",
+  "stage": 3,
+  "laps": 5,
+  "note": "Stage 3: a short lap on the dry plains (1165 slices, about 20 seconds), three curves, all to the right. A tank lasts the race with about half to spare.",
+
+  "fuel_use": 1.0,
+
+  "theme": {
+    "backdrop": "landscape_3",
+    "sky": ["#5fb0e4", "#f4e4c0"],
+    "grass": ["#d0a478", "#c4986c"],
+    "road": ["#4a4c54", "#55575f"],
+    "kerb": ["#e4e4e4", "#c42a2a"]
+  },
+
+  "start": { "gantry": "gantry_start" },
+
+  "curve_signs": { "sprite": "sign", "min_curve": 0.35, "x": 1.5, "before": 40, "cover": 1, "every": 5 },
+
+  "segments": [
+    { "length": 100, "width": 2.2, "curve": 0.0, "hill": 0.0, "note": "start straight on the sand" },
+    { "length": 25, "width": 2.2, "curve": 0.0, "hill": 0.12, "note": "the one crest: an eased climb, then a short drop" },
+    { "length": 60, "width": 2.2, "curve": 0.0, "hill": 0.4 },
+    { "length": 25, "width": 2.2, "curve": 0.0, "hill": 0.12 },
+    { "length": 15, "width": 2.2, "curve": 0.0, "hill": -0.14 },
+    { "length": 35, "width": 2.2, "curve": 0.0, "hill": -0.45 },
+    { "length": 15, "width": 2.2, "curve": 0.0, "hill": -0.14 },
+    { "length": 80, "width": 2.2, "curve": 0.7, "hill": 0.0, "note": "short sharp right, blind behind the crest" },
+    { "length": 250, "width": 2.2, "curve": 0.0, "hill": 0.0, "note": "slalom straight: a staggered field of road blocks, always a free lane",
+      "props": [
+        { "sprite": "sign_warning", "at": 30, "x": 1.45, "note": "road blocks ahead" },
+        { "sprite": "road_block", "at": 110, "x": 0.4 },
+        { "sprite": "road_block", "at": 110, "x": 0.8 },
+        { "sprite": "road_block", "at": 130, "x": -0.8 },
+        { "sprite": "road_block", "at": 150, "x": 0.4 },
+        { "sprite": "road_block", "at": 150, "x": 0.8 },
+        { "sprite": "road_block", "at": 170, "x": -0.8 },
+        { "sprite": "road_block", "at": 170, "x": -0.4 },
+        { "sprite": "road_block", "at": 190, "x": 0.8 },
+        { "sprite": "road_block", "at": 210, "x": -0.8 },
+        { "sprite": "road_block", "at": 210, "x": -0.4 }
+      ] },
+    { "length": 100, "width": 2.2, "curve": 0.48, "hill": 0.0, "note": "first long right" },
+    { "length": 100, "width": 2.2, "curve": 0.48, "hill": 0.0, "note": "the grass stretch starts in the middle of the curve", "colors": { "grass": ["#5c8a34", "#517c2d"] } },
+    { "length": 90, "width": 2.2, "curve": 0.0, "hill": 0.0, "note": "straight on the grass", "colors": { "grass": ["#5c8a34", "#517c2d"] } },
+    { "length": 80, "width": 2.2, "curve": 0.45, "hill": 0.0, "note": "second long right, the grass ends inside it", "colors": { "grass": ["#5c8a34", "#517c2d"] } },
+    { "length": 90, "width": 2.2, "curve": 0.45, "hill": 0.0 },
+    { "length": 100, "width": 2.2, "curve": 0.0, "hill": 0.0, "note": "last straight to the line" }
+  ],
+
+  "rows": [
+    { "sprite": "cactus", "from": 30, "to": 695, "every": 45, "x": [2.3, -2.0, 2.8, -2.4, 2.0, -2.9], "note": "cacti on the sand" },
+    { "sprite": "cactus", "from": 1005, "to": 1145, "every": 45, "x": [-2.4, 2.0, -2.9, 2.5], "note": "cacti after the grass" },
+    { "sprite": "tumbleweed", "from": 15, "to": 700, "every": 28, "x": [1.3, -1.45, 1.7, -1.3, 1.5, -1.75], "note": "dry bushes on the sand" },
+    { "sprite": "tumbleweed", "from": 985, "to": 1160, "every": 28, "x": [-1.35, 1.5, -1.7, 1.3] },
+    { "sprite": "bush_model_1", "from": 710, "to": 970, "every": 16, "x": [-1.35, 1.6, -2.1, 1.35, -1.7, 2.3, -1.4, 2.0], "note": "bushes on the grass" }
+  ]
+}

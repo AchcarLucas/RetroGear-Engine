@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "id": "night_avenue",
+  "name": "Night Avenue",
+  "stage": 5,
+  "laps": 3,
+  "note": "Stage 5: a city at night (2200 slices, about 37 seconds a lap). The road steps between three and seven lanes behind crests and at curve exits; a roller coaster of crests on the longest straight.",
+
+  "fuel_use": 1.25,
+
+  "theme": {
+    "backdrop": "landscape_5",
+    "sky": ["#05070f", "#1c2c5c"],
+    "grass": ["#0e1712", "#0b130e"],
+    "road": ["#1a1c22", "#202229"],
+    "kerb": ["#46464e", "#5a1a1a"],
+    "night": true,
+    "lane": "#8a8f9c"
+  },
+
+  "start": { "gantry": "gantry_start" },
+
+  "curve_signs": { "sprite": "sign", "min_curve": 0.35, "x": 1.5, "before": 40, "cover": 1, "every": 5 },
+
+  "segments": [
+    { "length": 130, "width": 1.55, "curve": 0.0, "hill": 0.0, "note": "start straight, three lanes" },
+    { "length": 180, "width": 1.55, "curve": 0.45, "hill": 0.0, "note": "long right" },
+    { "length": 220, "width": 3.2, "curve": 0.0, "hill": 0.0, "note": "seven lanes at once, at the curve exit" },
+    { "length": 45, "width": 3.2, "curve": 0.5, "hill": 0.0, "note": "right kink" },
+    { "length": 160, "width": 3.2, "curve": 0.0, "hill": 0.0,
+      "props": [
+        { "sprite": "road_block", "at": 80, "x": 1.15 },
+        { "sprite": "road_block", "at": 80, "x": 1.35 },
+        { "sprite": "road_block", "at": 88, "x": 1.15 },
+        { "sprite": "road_block", "at": 88, "x": 1.35 },
+        { "sprite": "road_block", "at": 110, "x": -1.15 },
+        { "sprite": "road_block", "at": 110, "x": -1.35 },
+        { "sprite": "road_block", "at": 118, "x": -1.15 },
+        { "sprite": "road_block", "at": 118, "x": -1.35 },
+        { "sprite": "road_block", "at": 150, "x": 1.15 },
+        { "sprite": "road_block", "at": 150, "x": 1.35 },
+        { "sprite": "road_block", "at": 158, "x": 1.15 },
+        { "sprite": "road_block", "at": 158, "x": 1.35 }
+      ] },
+    { "length": 150, "width": 3.2, "curve": 0.5, "hill": 0.0, "note": "long right",
+      "props": [
+        { "sprite": "road_block", "at": 20, "x": -1.15 },
+        { "sprite": "road_block", "at": 20, "x": -1.35 },
+        { "sprite": "road_block", "at": 28, "x": -1.15 },
+        { "sprite": "road_block", "at": 28, "x": -1.35 }
+      ] },
+    { "length": 100, "width": 1.55, "curve": 0.0, "hill": 0.0, "note": "three lanes again at the curve exit" },
+    { "length": 45, "width": 1.55, "curve": -0.65, "hill": 0.0, "note": "the S: the only left, the sharpest, a short kink..." },
+    { "length": 160, "width": 1.55, "curve": 0.45, "hill": 0.0, "note": "...straight into a long right" },
+    { "length": 30, "width": 1.55, "curve": 0.0, "hill": 0.0 },
+    { "length": 15, "width": 1.55, "curve": 0.0, "hill": 0.1, "note": "the roller coaster: crest 1, seven lanes behind it" },
+    { "length": 30, "width": 1.55, "curve": 0.0, "hill": 0.3 },
+    { "length": 15, "width": 1.55, "curve": 0.0, "hill": 0.1 },
+    { "length": 15, "width": 3.2, "curve": 0.0, "hill": -0.1 },
+    { "length": 30, "width": 3.2, "curve": 0.0, "hill": -0.3 },
+    { "length": 15, "width": 3.2, "curve": 0.0, "hill": -0.1 },
+    { "length": 15, "width": 3.2, "curve": 0.0, "hill": 0.0 },
+    { "length": 10, "width": 3.2, "curve": 0.0, "hill": 0.1, "note": "crest 2" },
+    { "length": 25, "width": 3.2, "curve": 0.0, "hill": 0.3 },
+    { "length": 10, "width": 3.2, "curve": 0.0, "hill": 0.1 },
+    { "length": 10, "width": 3.2, "curve": 0.0, "hill": -0.1 },
+    { "length": 25, "width": 3.2, "curve": 0.0, "hill": -0.3 },
+    { "length": 10, "width": 3.2, "curve": 0.0, "hill": -0.1 },
+    { "length": 15, "width": 3.2, "curve": 0.0, "hill": 0.0 },
+    { "length": 15, "width": 3.2, "curve": 0.0, "hill": -0.1, "note": "a dip, then crest 3" },
+    { "length": 30, "width": 3.2, "curve": 0.0, "hill": -0.3 },
+    { "length": 15, "width": 3.2, "curve": 0.0, "hill": -0.1 },
+    { "length": 15, "width": 3.2, "curve": 0.0, "hill": 0.1 },
+    { "length": 30, "width": 3.2, "curve": 0.0, "hill": 0.3 },
+    { "length": 15, "width": 3.2, "curve": 0.0, "hill": 0.1 },
+    { "length": 10, "width": 3.2, "curve": 0.0, "hill": -0.1 },
+    { "length": 25, "width": 3.2, "curve": 0.0, "hill": -0.3 },
+    { "length": 10, "width": 3.2, "curve": 0.0, "hill": -0.1 },
+    { "length": 15, "width": 3.2, "curve": 0.0, "hill": 0.0 },
+    { "length": 10, "width": 3.2, "curve": 0.0, "hill": 0.1, "note": "crest 4" },
+    { "length": 25, "width": 3.2, "curve": 0.0, "hill": 0.3 },
+    { "length": 10, "width": 3.2, "curve": 0.0, "hill": 0.1 },
+    { "length": 10, "width": 3.2, "curve": 0.0, "hill": -0.1 },
+    { "length": 25, "width": 3.2, "curve": 0.0, "hill": -0.3,
+      "props": [
+        { "sprite": "road_block", "at": 15, "x": 1.15 },
+        { "sprite": "road_block", "at": 15, "x": 1.35 },
+        { "sprite": "road_block", "at": 23, "x": 1.15 },
+        { "sprite": "road_block", "at": 23, "x": 1.35 }
+      ] },
+    { "length": 10, "width": 3.2, "curve": 0.0, "hill": -0.1 },
+    { "length": 40, "width": 3.2, "curve": 0.0, "hill": 0.0,
+      "props": [
+        { "sprite": "road_block", "at": 10, "x": -1.15 },
+        { "sprite": "road_block", "at": 10, "x": -1.35 },
+        { "sprite": "road_block", "at": 18, "x": -1.15 },
+        { "sprite": "road_block", "at": 18, "x": -1.35 }
+      ] },
+    { "length": 170, "width": 3.2, "curve": 0.5, "hill": 0.0, "note": "long right",
+      "props": [
+        { "sprite": "road_block", "at": 10, "x": 1.15 },
+        { "sprite": "road_block", "at": 10, "x": 1.35 },
+        { "sprite": "road_block", "at": 18, "x": 1.15 },
+        { "sprite": "road_block", "at": 18, "x": 1.35 },
+        { "sprite": "road_block", "at": 40, "x": -1.15 },
+        { "sprite": "road_block", "at": 40, "x": -1.35 },
+        { "sprite": "road_block", "at": 48, "x": -1.15 },
+        { "sprite": "road_block", "at": 48, "x": -1.35 }
+      ] },
+    { "length": 100, "width": 1.55, "curve": 0.0, "hill": 0.0, "note": "three lanes again at the curve exit" },
+    { "length": 45, "width": 1.55, "curve": 0.5, "hill": 0.0, "note": "right kink" },
+    { "length": 115, "width": 1.55, "curve": 0.0, "hill": 0.0, "note": "last straight to the line" }
+  ],
+
+  "rows": [
+    { "sprite": "street_lamp", "from": 5, "to": 210, "every": 30, "x": -1.15, "note": "street lamps on the left, the arm over the road" },
+    { "sprite": "street_lamp", "from": 20, "to": 210, "every": 30, "x": 1.15, "flip": true, "note": "street lamps on the right, mirrored" },
+    { "sprite": "street_lamp", "from": 415, "to": 785, "every": 30, "x": -1.15, "note": "street lamps on the left, the arm over the road" },
+    { "sprite": "street_lamp", "from": 430, "to": 785, "every": 30, "x": 1.15, "flip": true, "note": "street lamps on the right, mirrored" },
+    { "sprite": "street_lamp", "from": 990, "to": 1180, "every": 30, "x": -1.15, "note": "street lamps on the left, the arm over the road" },
+    { "sprite": "street_lamp", "from": 1005, "to": 1180, "every": 30, "x": 1.15, "flip": true, "note": "street lamps on the right, mirrored" },
+    { "sprite": "street_lamp", "from": 1385, "to": 1840, "every": 30, "x": -1.15, "note": "street lamps on the left, the arm over the road" },
+    { "sprite": "street_lamp", "from": 1400, "to": 1840, "every": 30, "x": 1.15, "flip": true, "note": "street lamps on the right, mirrored" },
+    { "sprite": "street_lamp", "from": 2045, "to": 2200, "every": 30, "x": -1.15, "note": "street lamps on the left, the arm over the road" },
+    { "sprite": "street_lamp", "from": 2060, "to": 2200, "every": 30, "x": 1.15, "flip": true, "note": "street lamps on the right, mirrored" },
+    { "sprite": "hydrant", "from": 12, "to": 210, "every": 32, "x": [1.25, -1.25], "note": "hydrants, alternating sides" },
+    { "sprite": "hydrant", "from": 422, "to": 785, "every": 32, "x": [1.25, -1.25], "note": "hydrants, alternating sides" },
+    { "sprite": "billboard", "from": 1025, "to": 1180, "every": 110, "x": [-2.0, 2.2], "note": "billboards, set back" },
+    { "sprite": "billboard", "from": 1420, "to": 1840, "every": 110, "x": [-2.0, 2.2], "note": "billboards, set back" },
+    { "sprite": "hydrant", "from": 2052, "to": 2200, "every": 32, "x": [1.25, -1.25], "note": "hydrants, alternating sides" }
+  ]
+}

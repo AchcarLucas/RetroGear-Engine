@@ -61,7 +61,7 @@ A **row** repeats one prop along the track every so many slices: a line of trees
 
 ### Curve signs
 
-With `curve_signs` on, the game places a close row of red and white chevron signs just before every sharp curve by itself, on its outside. The row ends where the curve starts.
+With `curve_signs` on, the game lines every sharp curve with a close row of red and white chevron signs by itself, on its outside: from just before the curve to its end.
 
 ### Theme
 
@@ -122,7 +122,7 @@ Add these three lines after `"laps": 2,`:
 
 - `landscape_1` is the green hills strip on the horizon.
 - `gantry_start` puts the start/finish gantry over the line (slice 0).
-- `curve_signs: true` puts a row of chevrons just before both right curves, since their curve (0.5) is above the default threshold (0.35).
+- `curve_signs: true` lines both right curves with chevrons, from just before each one to its end, since their curve (0.5) is above the default threshold (0.35).
 
 ### Step 4: props and rows
 
@@ -180,10 +180,10 @@ Here is the complete file:
    ```
      [inline] line 3: expect lap==2 -> PASS (lap=2)
      ...
-     [inline] OK (7574 steps, 126.23s simulated)
+     [inline] OK (6327 steps, 105.45s simulated)
    ```
 
-   Nobody steers, so the curves push the car onto the grass, into the trees and the signs, and the race takes about 125 seconds instead of a little over 40. The 19 other cars finish well before it. That is fine for this check: it proves the laps count and the race ends. Change `lap==2` to your number of laps.
+   Nobody steers, so the curves push the car onto the grass, into the trees and the signs, and the race takes about 105 seconds instead of a little over 40. The 19 other cars finish well before it. That is fine for this check: it proves the laps count and the race ends. Change `lap==2` to your number of laps.
 
 3. **Play it.** Set `TRACK=my_track` in `.env`, then start the game:
 
@@ -270,7 +270,7 @@ Sharp segments that follow one another to the same side count as one curve: only
 | `min_curve` | number ≥ 0 | 0.35 | Only segments with a curve of at least this much, left or right, get signs. |
 | `x` | number | 1.5 | Distance from the center. The signs stand on the outside of the curve: on the left for a right curve, on the right for a left curve, always pointing into the turn. |
 | `before` | whole number ≥ 0 | 40 | The first sign stands this many slices before the curve starts. |
-| `cover` | number ≥ 0 | 0 | The signs go on into the curve, up to this fraction of its length. With 0 they end where the curve starts. |
+| `cover` | number ≥ 0 | 1 | The signs go on into the curve, up to this fraction of its length. With 1 they line the whole curve; with 0 they end where the curve starts. |
 | `every` | whole number ≥ 1 | 5 | Slices between two signs. A small number makes a close row. |
 
 ### `segments[]`
@@ -435,7 +435,7 @@ Leave `backdrop` out, or set it to `null`, for a plain sky.
 
 - Sand replaces the grass, with a pale sky behind the orange dunes.
 - `"curve_signs": { "every": 10 }` keeps every default but spaces the signs 10 slices apart, twice the default.
-- The left bend (segment 6) is sharp enough for signs, but `"curve_signs": false` leaves it bare. Without that line the track would get 4 more signs.
+- The left bend (segment 6) is sharp enough for signs, but `"curve_signs": false` leaves it bare. Without that line the track would get 19 more signs.
 - The stone row only covers slices 300 to 699, the first curve and the start of the dirt stretch.
 
 ### Per-segment colors
@@ -503,7 +503,7 @@ python3 .claude/scripts/capture_frames.py --track tracks/my_track.json --tour --
 ```
 
 ```
-INFO: track My Track (my_track.json): 6 segments, 1200 slices, 85 props, 2 laps
+INFO: track My Track (my_track.json): 6 segments, 1200 slices, 165 props, 2 laps
 ```
 
 The summary line is a quick check: lap length in slices, number of props and laps.

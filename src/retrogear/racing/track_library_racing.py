@@ -44,7 +44,7 @@ class TrackLibraryRacing():
     MIN_WIDTH = 0.5
 
     # automatic chevron signs on sharp curves; keys missing from 'curve_signs' take these
-    CURVE_SIGNS_DEFAULTS = {'sprite': 'sign', 'min_curve': 0.35, 'x': 1.5, 'before': 40, 'cover': 0.0, 'every': 5}
+    CURVE_SIGNS_DEFAULTS = {'sprite': 'sign', 'min_curve': 0.35, 'x': 1.5, 'before': 40, 'cover': 1.0, 'every': 5}
 
     # theme color key -> SegmentColorsRacing arguments for its two alternating bands
     COLOR_KEYS = {
@@ -311,8 +311,8 @@ class TrackLibraryRacing():
     @staticmethod
     def add_curve_signs(track_racing: TrackRacing, segments: list, signs: dict, catalog: dict):
         """
-            Chevron signs on the outside of sharp curves, pointing into the turn: a row that ends
-            where the curve starts, or goes on over a share of it ('cover').
+            Chevron signs on the outside of sharp curves, pointing into the turn: a row from
+            'before' slices ahead of the curve over a share of it ('cover', 1 for all of it).
             Sharp segments in a row to the same side are one curve, announced once.
         """
         starts = TrackLibraryRacing.segment_starts(track_racing)

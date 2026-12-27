@@ -16,7 +16,7 @@
 
   "start": { "gantry": "gantry_start" },
 
-  "curve_signs": { "sprite": "sign", "min_curve": 0.35, "x": 1.5, "before": 40, "cover": 0, "every": 5 },
+  "curve_signs": { "sprite": "sign", "min_curve": 0.35, "x": 1.5, "before": 40, "cover": 1, "every": 5 },
 
   "segments": [
     { "length": 300, "width": 1.55, "curve": 0.0, "hill": 0.0, "note": "start straight" },

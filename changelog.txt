@@ -2,6 +2,12 @@
 
 ### 2026-12-27
 
+- Song size limit
+  Each song can be up to 1 MB, and the music folder has no limit any more:
+  * .claude/scripts/render_audio.py: --check uses the new limit;
+  * .claude/skills/new-track: no longer checks the size of the folder;
+  * CLAUDE.md and tracks/README.md: the new rule.
+
 - CLAUDE.md, README.md and docs/: the docs split by subject
   The README is now a short front page, and the details have their own pages:
   * README.md: cut down, with a table that links to the other pages;

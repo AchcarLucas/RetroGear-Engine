@@ -34,10 +34,13 @@ Each track is one file in this folder, `tracks/<id>.json`. `TrackLibraryRacing.l
 | `palm_heights.json` | Palm Heights, stage 20: three blind crests, each just before a strong right. |
 | `blackout.json` | Blackout, stage 21: the darkest night, with road blocks and a seven-lane stretch. |
 | `lighthouse.json` | Lighthouse, stage 22: the finale, the longest race, with a pit stop on the right. |
+| `clover_vale.json` | Clover Vale, stage 23: green farmland in the early morning, the easy opener of the first cup. |
+| `salt_basin.json` | Salt Basin, stage 24: a pale salt plain at dawn, with long sweeping lefts and a few stones. |
+| `championships.json` | The cups of the menu: which 4 tracks each one has. See [Cups](#cups). |
 | `props.json` | The prop catalog: every object a track can place (trees, signs, cones...), shared by all tracks. |
 | `README.md` | This tutorial. |
 
-The game races the track named by `TRACK` in `.env` (default `green_hills`).
+The menu offers **cups** of 4 tracks. To drive a single track, like one you are building, set `START_SCREEN=race` in `.env`: the game then opens straight in a race on the track named by `TRACK` (default `green_hills`).
 
 JSON has no comments. Instead, every object in a track file accepts a `note` key with free text.
 
@@ -205,7 +208,7 @@ Here is the complete file:
 
    Nobody steers, so the curves push the car onto the grass, into the trees and the signs, and the race takes about 105 seconds instead of a little over 40. The 19 other cars finish well before it. That is fine for this check: it proves the laps count and the race ends. Change `lap==2` to your number of laps.
 
-3. **Play it.** Set `TRACK=my_track` in `.env`, then start the game:
+3. **Play it.** Set `TRACK=my_track` and `START_SCREEN=race` in `.env`, then start the game:
 
    ```
    python3 -m src.main
@@ -227,8 +230,8 @@ Here is the complete file:
 |---|---|---|---|---|
 | `version` | yes | whole number | none | File format version. Must be `1`. |
 | `id` | no | text | none | The track's id. Keep it equal to the file name: `TRACK=my_track` loads `tracks/my_track.json` by file name, not by this key. |
-| `name` | no | text | the `id`, else `untitled` | Name shown in the track menu and in the log. |
-| `stage` | no | whole number ≥ 1 | none | Stage number. The track menu lists the tracks in this order. |
+| `name` | no | text | the `id`, else `untitled` | Name shown in the menus and in the log. |
+| `stage` | no | whole number ≥ 1 | none | Stage number, only used to sort the tracks. The cups have their own order, in `championships.json`. |
 | `laps` | no | whole number ≥ 1 | 3 | Laps per race. |
 | `theme` | no | object | engine colors, no backdrop | Look of the track. See `theme`. |
 | `start` | no | object | no gantry | `{ "gantry": "gantry_start" }` puts the start/finish gantry on slice 0. |
@@ -499,11 +502,49 @@ A segment's `colors` object overrides the theme on that segment only. It takes t
   "colors": { "road": ["#8a6040", "#966a48"], "kerb": ["#8a6040", "#966a48"] } }
 ```
 
+## Cups
+
+`championships.json` holds the cups of the menu, in the order they are played:
+
+```json
+{
+  "version": 1,
+  "championships": [
+    { "id": "dawn_cup", "name": "DAWN CUP", "tracks": ["clover_vale", "green_hills", "salt_basin", "red_dunes"] }
+  ]
+}
+```
+
+| Key | Required | Type | Meaning |
+|---|---|---|---|
+| `id` | yes | text | Name of the cup in messages. Two cups cannot share one. |
+| `name` | yes | text, up to 13 characters | Name on the screens. Write it in capitals, like the other texts of the game. |
+| `tracks` | yes | list of exactly 4 track ids | The races, in order. An id is the file name without `.json`. |
+| `note` | no | text | Free text. |
+
+To put your track in the game, swap it for one of the 4 ids of a cup, or add a cup of your own at the end of the list. The cup menu was laid out for the 6 cups the game ships with, so check that screen if you add more.
+
+How a cup is played:
+- Finish a race in the **top 5** or the cup ends there. An empty tank has no finish, so it ends the cup too. A race cannot be restarted.
+- The first ten score 20, 15, 12, 10, 8, 6, 4, 3, 2 and 1 points. A car that ran out of fuel scores nothing.
+- After the 4 races, the **top 3 in points** go on to the next cup. Points start from zero in every cup.
+- With two players, one of them in the top 5 (and on the podium of the cup) is enough for both.
+
+In the 6 cups of the game each track belongs to one cup, and the last race always has a pit stop. Both are a choice, not a rule of the format.
+
+A cup file with problems stops the game when the cup menu opens, with the list of all of them:
+
+```
+ValueError: <repo>/tracks/championships.json: 2 problem(s), nothing was loaded:
+  - cup 1: there is no track 'clover_vail' in tracks/
+  - cup 2: 'tracks' must be a list of 4 track ids
+```
+
 ## Testing
 
 ### In the game
 
-Set `TRACK` in `.env`, then run `python3 -m src.main` (it needs a display; closing the window quits) and pick it in the track menu, where it is already selected. With `START_SCREEN=race` the game skips the menus and opens on it. `TRACK` takes either:
+Set `TRACK` and `START_SCREEN=race` in `.env`, then run `python3 -m src.main` (it needs a display; closing the window quits). The game skips the menus and opens on the track. Without `START_SCREEN=race` the menus open, and they only have the tracks of the cups. `TRACK` takes either:
 - an id from this folder: `TRACK=my_track` loads `tracks/my_track.json`;
 - a path to a `.json` file, absolute or relative to the folder you run from (the repository root): `TRACK=tracks/my_track.json`.
 
@@ -651,13 +692,13 @@ The mistake is usually at the end of the line before the one named. Look for a m
 ### Track not found
 
 ```
-TRACK ERROR: track not found: <repo>/tracks/my_trak.json (tracks in <repo>/tracks: anchor_point, blackout, cactus_bend, coral_bay, crane_yard, dockside, dry_creek, green_hills, harbor_loop, lagoon_pass, lighthouse, mesa_flats, midnight_row, moonlit_coast, my_track, neon_mile, night_avenue, palm_coast, palm_heights, red_dunes, rust_canyon, sunset_shore, thunder_mesa)
+TRACK ERROR: track not found: <repo>/tracks/my_trak.json (tracks in <repo>/tracks: anchor_point, blackout, cactus_bend, clover_vale, coral_bay, crane_yard, dockside, dry_creek, green_hills, harbor_loop, lagoon_pass, lighthouse, mesa_flats, midnight_row, moonlit_coast, my_track, neon_mile, night_avenue, palm_coast, palm_heights, red_dunes, rust_canyon, salt_basin, sunset_shore, thunder_mesa)
 ```
 
 The id has a typo. The list in brackets shows the ids that exist. A value ending in `.json` is read as a path from the folder you run in, so write the id without `.json`, or the path with its folder:
 
 ```
-TRACK ERROR: track not found: my_track.json (tracks in <repo>/tracks: anchor_point, blackout, cactus_bend, coral_bay, crane_yard, dockside, dry_creek, green_hills, harbor_loop, lagoon_pass, lighthouse, mesa_flats, midnight_row, moonlit_coast, my_track, neon_mile, night_avenue, palm_coast, palm_heights, red_dunes, rust_canyon, sunset_shore, thunder_mesa)
+TRACK ERROR: track not found: my_track.json (tracks in <repo>/tracks: anchor_point, blackout, cactus_bend, clover_vale, coral_bay, crane_yard, dockside, dry_creek, green_hills, harbor_loop, lagoon_pass, lighthouse, mesa_flats, midnight_row, moonlit_coast, my_track, neon_mile, night_avenue, palm_coast, palm_heights, red_dunes, rust_canyon, salt_basin, sunset_shore, thunder_mesa)
 ```
 
 The game shows the same message as a `ValueError`.
@@ -723,7 +764,7 @@ Use a folder outside the repository, like `/tmp/retrogear/tour`.
 
 ## Format versions
 
-- `version` is the version of the file format, and **1** is the only one so far. It is required in both the track files and `tracks/props.json`.
+- `version` is the version of the file format, and **1** is the only one so far. It is required in the track files, `tracks/props.json` and `tracks/championships.json`.
 - A file with a higher version than the engine knows is rejected: `'version' 99 is newer than this engine reads (1); update the engine`.
 - Unknown keys are not errors. They are logged as ignored and the rest of the file loads. So a file written for a later engine, with keys this one does not know yet, still loads here without the new features:
 

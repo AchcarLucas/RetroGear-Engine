@@ -18,6 +18,8 @@ class RacerRacing():
         - color: body color suffix of the car sprites (None = the red car)
         - rival: the AI car followed by the bottom half of the split screen
         - grid_index: place on the starting grid (0 = pole); breaks ties in the standings
+        - entry: who it is in a championship, the same in every race (the grid place outside one)
+        - name: name of a championship bot, or None
     """
     def __init__(self,
                  car: PlayerRacing,
@@ -25,7 +27,9 @@ class RacerRacing():
                  driver=None,
                  color: str = None,
                  rival: bool = False,
-                 grid_index: int = 0
+                 grid_index: int = 0,
+                 entry: int = None,
+                 name: str = None
         ):
         self.car = car
         self.race = race
@@ -33,6 +37,8 @@ class RacerRacing():
         self.color = color
         self.rival = rival
         self.grid_index = grid_index
+        self.entry = grid_index if entry is None else entry
+        self.name = name
 
     @property
     def human(self) -> bool:

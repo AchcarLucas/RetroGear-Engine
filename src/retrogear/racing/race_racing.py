@@ -95,6 +95,17 @@ class RaceRacing():
             self.lap += 1
             self.lap_time = 0.0
 
+    def finish_at(self, total_time: float):
+        """
+            End the race with this time (estimated), without driving the rest of it.
+        """
+        if self.state != RaceRacing.STATE_RACING:
+            return
+        self.total_time = total_time
+        self.lap = self.laps
+        self.line_started = True
+        self.state = RaceRacing.STATE_FINISHED
+
     def run_out_of_fuel(self):
         if self.state != RaceRacing.STATE_RACING:
             return

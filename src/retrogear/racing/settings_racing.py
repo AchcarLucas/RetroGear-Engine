@@ -105,9 +105,10 @@ class SettingsRacing():
     TURN_STEER = (0.3, 0.12)
 
     # a car turning into a curve smokes its tires when the push of the curve takes this share of
-    # the steering, and for this many seconds more (only drawn, the handling is the same)
+    # the steering; when the curve ends before the turn, the last puffs take this many seconds to
+    # fade (only drawn, the handling is the same)
     SKID_LOAD = 0.4
-    SKID_HOLD = 0.6
+    SKID_HOLD = 0.33
 
     OFFROAD_LIMIT = 1.0
     OFFROAD_SPEED_FACTOR = 0.4
@@ -155,6 +156,16 @@ class SettingsRacing():
     INTRO_DISTANCE = 150
     # after a finish the camera stays parked at the line this long before a lone player's results
     FINISH_HOLD = 4.0
+
+    # from the race to the results: the race fades to black in ENDING_FADE seconds, then the others
+    # finish behind the black screen, ENDING_SPEED race steps per step. After ENDING_LIMIT seconds
+    # of race, the cars still running get an estimated time
+    ENDING_FADE = 0.4
+    ENDING_SPEED = 20
+    ENDING_LIMIT = 40.0
+    # what that estimate adds for a pit stop, apart from the refuelling: braking, both rolls and
+    # getting back to speed (seconds)
+    ENDING_PIT_TIME = 8.0
 
     # -------------------------
     # scenery
@@ -283,6 +294,24 @@ class SettingsRacing():
     MANUAL_ACCELERATION = 1.12
     MANUAL_BOG_FACTOR = 0.25
     MANUAL_ENGINE_BRAKE = 25.0
+
+    # -------------------------
+    # championship
+    # -------------------------
+
+    # points of the first places of a race, the worst place that stays in the cup, and the worst
+    # place in total points that goes on to the next one
+    POINTS = (20, 15, 12, 10, 8, 6, 4, 3, 2, 1)
+    RACE_QUALIFY = 5
+    CUP_QUALIFY = 3
+    # places a bot's form moves it up or down the grid from race to race
+    CUP_FORM = 6
+
+    # the bots of a cup
+    DRIVER_NAMES = (
+        'ECHO', 'FLINT', 'JUNO', 'ONYX', 'TALON', 'SABLE', 'ROOK', 'BRISK', 'CORSO',
+        'MARLO', 'NIMBUS', 'ODESSA', 'PIXEL', 'RAVEN', 'VEX', 'ZEPHYR', 'DASH', 'KESTREL'
+    )
 
     # -------------------------
     # pit stop: on a stretch of road with at least PIT_MIN_LANES lanes, a line of barrel stacks

@@ -38,7 +38,7 @@ class RetroGearEngine(IEngine):
     # values the debug tools may set (DEBUG_MODE=true only)
     DEBUG_SET_KEYS = (
         'z', 'camera_z', 'x', 'speed', 'fuel', 'nitro', 'lap', 'traffic', 'rival_gap', 'autopilot', 'autopilot_2',
-        'screen', 'players', 'car', 'car_2', 'gearbox', 'gearbox_2'
+        'screen', 'players', 'car', 'car_2', 'gearbox', 'gearbox_2', 'cup', 'cup_race', 'cup_points'
     )
     # these rebuild the race (a recording starts with them)
     SETUP_KEYS = ('players', 'car', 'car_2', 'gearbox', 'gearbox_2')
@@ -130,7 +130,7 @@ class RetroGearEngine(IEngine):
 
     def start_race(self):
         '''
-            Race with the choices of the menus.
+            Race with the choices of the menus (in a cup, its next track).
         '''
         if self.loaded_track != self.flow.track:
             self.racing_track: TrackRacing = TrackLibraryRacing.load(self.flow.track)
@@ -170,7 +170,12 @@ class RetroGearEngine(IEngine):
         self.player_racing = self.player_racer.car
         self.race_racing = self.player_racer.race
 
-        self.field_racing = FieldRacing(self.racing_track, self.humans)
+        cup = self.flow.championship
+        self.field_racing = FieldRacing(
+            self.racing_track,
+            self.humans,
+            drivers=cup.grid_drivers() if cup is not None else None
+        )
         self.menu_render.field_racing = self.field_racing
 
         self.player_view = ViewRender(
@@ -185,6 +190,9 @@ class RetroGearEngine(IEngine):
             field_racing=self.field_racing
         )
         self.views = [self.player_view, self.rival_view]
+
+        # race seconds driven since the ending began
+        self.ending_race_time = 0.0
 
         # the player's view, under the names the debug tools use
         self.racing_render = self.player_view.racing_render
@@ -292,7 +300,9 @@ class RetroGearEngine(IEngine):
             self.flow.pause()
         elif not self.flow.direct and self.race_over() and self.menu_input.consume('menu_confirm'):
             self.stop_recording()
-            self.flow.go(FlowRacing.SCREEN_RESULTS)
+            self.flow.go(FlowRacing.SCREEN_ENDING)
+            self.field_racing.start_ending()
+            self.ending_race_time = 0.0
         else:
             self.step_race(delta_time)
 
@@ -313,6 +323,32 @@ class RetroGearEngine(IEngine):
         elif not self.flow.in_race:
             self.stop_recording()
 
+        if self.flow.ending:
+            self.step_ending(delta_time)
+
+    def step_ending(self, delta_time):
+        '''
+            The race fades to black; then the other cars finish it out of sight, many steps at a
+            time, and the results open once every car has its place
+        '''
+        if self.flow.fading:
+            self.flow.ending_time += delta_time
+            return
+
+        for _ in range(SettingsRacing.ENDING_SPEED):
+            if self.field_racing.all_ended:
+                break
+            if self.ending_race_time >= SettingsRacing.ENDING_LIMIT:
+                self.field_racing.finish_remaining()
+                break
+            self.step_cars(delta_time)
+            self.ending_race_time += delta_time
+
+        if self.field_racing.all_ended:
+            if self.flow.championship is not None:
+                self.flow.championship.score(self.field_racing)
+            self.flow.go(FlowRacing.SCREEN_RESULTS)
+
     def race_over(self) -> bool:
         '''
             Every human has finished or run dry
@@ -328,16 +364,22 @@ class RetroGearEngine(IEngine):
         if self.flow.direct and self.input_racing.consume('restart'):
             self.restart_race()
 
-        for index in range(len(self.humans)):
-            self.step_human(index, delta_time)
-
-        self.field_racing.update(delta_time)
+        self.step_cars(delta_time)
 
         for view in self.views:
             view.update(delta_time)
 
         for human_input in self.inputs:
             human_input.end_step()
+
+    def step_cars(self, delta_time):
+        '''
+            One race step of every car: the humans, then the field
+        '''
+        for index in range(len(self.humans)):
+            self.step_human(index, delta_time)
+
+        self.field_racing.update(delta_time)
 
     def step_human(self, index: int, delta_time: float):
         race = self.humans[index].race
@@ -417,7 +459,7 @@ class RetroGearEngine(IEngine):
         '''
             Draw the game at the internal resolution
         '''
-        if not self.flow.in_race:
+        if not self.flow.in_race and not self.flow.fading:
             self.menu_render.render(self.canvas)
             return
 
@@ -437,7 +479,7 @@ class RetroGearEngine(IEngine):
         elif len(self.humans) > 1 and self.race_over():
             self.hud_render.render_prompt(self.canvas)
 
-        if self.flow.paused:
+        if self.flow.paused or self.flow.fading:
             self.menu_render.render(self.canvas)
 
     # -------------------------
@@ -486,6 +528,42 @@ class RetroGearEngine(IEngine):
             'gearbox': int(flow.manuals[0]),
             'gearbox_2': int(flow.manuals[1]),
         }
+
+    def cup_values(self) -> dict:
+        '''
+            The cup being played (from 1, 0 without one), its race (from 1), and player 1's points
+            and place in it
+        '''
+        championship = self.flow.championship
+        if championship is None:
+            return {'cup': 0, 'cup_race': 0, 'points': 0, 'cup_place': 0}
+        entry = championship.humans[0]
+        return {
+            'cup': championship.number + 1,
+            'cup_race': min(championship.race + 1, championship.races),
+            'points': championship.total(entry),
+            'cup_place': championship.place_of(entry),
+        }
+
+    def set_cup(self, name: str, value: int):
+        '''
+            Debug: open a cup on its tracks (cup=n), jump to one of its races with the earlier ones
+            won (cup_race=n), or change player 1's points so far (cup_points=n).
+        '''
+        flow = self.flow
+        flow.direct = False
+        if name == 'cup':
+            flow.load_cups()
+            flow.cup = MathTools.clamp_range(value, 1, len(flow.cups)) - 1
+            flow.start_cup()
+            flow.go(FlowRacing.SCREEN_CUP_TRACKS)
+            return
+        if flow.championship is None:
+            flow.go(FlowRacing.SCREEN_CUP_TRACKS)
+        if name == 'cup_race':
+            flow.championship.fill_results(value - 1)
+        else:
+            flow.championship.set_total(value)
 
     def setup_lines(self) -> list:
         '''
@@ -563,6 +641,7 @@ class RetroGearEngine(IEngine):
             'screen': self.flow.screen,
             'paused': int(self.flow.paused),
             'cursor': self.flow.cursor,
+            **self.cup_values(),
             **self.setup_values(),
         }
 
@@ -605,7 +684,9 @@ class RetroGearEngine(IEngine):
             self.set_autopilot(1, value)
         elif name == 'screen':
             self.flow.direct = False
-            self.flow.go(MathTools.clamp_range(int(value), FlowRacing.SCREEN_TITLE, FlowRacing.SCREEN_RESULTS))
+            self.flow.go(MathTools.clamp_range(int(value), FlowRacing.SCREEN_TITLE, FlowRacing.SCREEN_ALL_CUPS))
+        elif name in ('cup', 'cup_race', 'cup_points'):
+            self.set_cup(name, int(value))
         elif name in self.SETUP_KEYS:
             self.set_choice(name, int(value))
 

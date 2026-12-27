@@ -1,12 +1,13 @@
 {
   "version": 1,
-  "note": "The cups of the menu, in the order they are played. Each one has 4 races, and the last race of a cup has a pit stop.",
+  "note": "The cups of the menu, in the order they are played. The first six have 4 races each, and the last race of each of those has a pit stop. The Solo Cup is a single race, without a pit.",
   "championships": [
     { "id": "dawn_cup", "name": "DAWN CUP", "tracks": ["clover_vale", "green_hills", "salt_basin", "red_dunes"] },
     { "id": "compass_cup", "name": "COMPASS CUP", "tracks": ["mesa_flats", "palm_coast", "night_avenue", "harbor_loop"] },
     { "id": "neon_cup", "name": "NEON CUP", "tracks": ["cactus_bend", "coral_bay", "neon_mile", "dockside"] },
     { "id": "iron_cup", "name": "IRON CUP", "tracks": ["dry_creek", "lagoon_pass", "midnight_row", "crane_yard"] },
     { "id": "sunset_cup", "name": "SUNSET CUP", "tracks": ["rust_canyon", "sunset_shore", "moonlit_coast", "anchor_point"] },
-    { "id": "storm_cup", "name": "STORM CUP", "tracks": ["thunder_mesa", "palm_heights", "blackout", "lighthouse"] }
+    { "id": "storm_cup", "name": "STORM CUP", "tracks": ["thunder_mesa", "palm_heights", "blackout", "lighthouse"] },
+    { "id": "solo_cup", "name": "SOLO CUP", "tracks": ["rolling_surf"] }
   ]
 }

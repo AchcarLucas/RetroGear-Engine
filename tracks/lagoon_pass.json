@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "id": "lagoon_pass",
+  "name": "Lagoon Pass",
+  "stage": 12,
+  "laps": 3,
+  "note": "Stage 12: a lagoon early in the morning. Grass and sand take turns, and the road opens from three to five lanes twice (2100 slices, about 35 seconds a lap).",
+
+  "fuel_use": 1.4,
+
+  "theme": {
+    "backdrop": "landscape_4",
+    "sky": ["#7ab8d8", "#fdf0d0"],
+    "grass": ["#5aa860", "#509c58"],
+    "road": ["#444a50", "#4f555c"],
+    "kerb": ["#e4e4e4", "#c42a2a"]
+  },
+
+  "start": { "gantry": "gantry_start" },
+
+  "curve_signs": { "sprite": "sign", "min_curve": 0.35, "x": 1.5, "before": 40, "cover": 1, "every": 5 },
+
+  "segments": [
+    { "length": 120, "width": 1.55, "curve": 0.0, "hill": 0.0, "note": "start straight, three lanes" },
+    { "length": 60, "width": 1.55, "curve": 0.5, "hill": 0.0, "note": "right" },
+    { "length": 80, "width": 1.55, "curve": 0.0, "hill": 0.0 },
+    { "length": 70, "width": 1.55, "curve": 0.5, "hill": 0.0, "note": "right" },
+    { "length": 60, "width": 1.55, "curve": 0.0, "hill": 0.0, "note": "the first sand stretch", "colors": { "grass": ["#e4d09c", "#d8c490"] } },
+    { "length": 10, "width": 1.55, "curve": 0.0, "hill": 0.08, "note": "a soft crest", "colors": { "grass": ["#e4d09c", "#d8c490"] } },
+    { "length": 20, "width": 1.55, "curve": 0.0, "hill": 0.25, "colors": { "grass": ["#e4d09c", "#d8c490"] } },
+    { "length": 10, "width": 1.55, "curve": 0.0, "hill": 0.08, "colors": { "grass": ["#e4d09c", "#d8c490"] } },
+    { "length": 10, "width": 1.55, "curve": 0.0, "hill": -0.08, "colors": { "grass": ["#e4d09c", "#d8c490"] } },
+    { "length": 20, "width": 1.55, "curve": 0.0, "hill": -0.25, "colors": { "grass": ["#e4d09c", "#d8c490"] } },
+    { "length": 10, "width": 1.55, "curve": 0.0, "hill": -0.08, "colors": { "grass": ["#e4d09c", "#d8c490"] } },
+    { "length": 60, "width": 1.55, "curve": 0.0, "hill": 0.0, "colors": { "grass": ["#e4d09c", "#d8c490"] } },
+    { "length": 80, "width": 1.55, "curve": -0.5, "hill": 0.0, "note": "the S: left...", "colors": { "grass": ["#e4d09c", "#d8c490"] } },
+    { "length": 200, "width": 1.55, "curve": 0.5, "hill": 0.0, "note": "...straight into the longest right", "colors": { "grass": ["#e4d09c", "#d8c490"] } },
+    { "length": 290, "width": 2.2, "curve": 0.0, "hill": 0.0, "note": "grass again, five lanes at the curve exit" },
+    { "length": 90, "width": 2.2, "curve": 0.6, "hill": 0.0, "note": "sharp right, still five lanes" },
+    { "length": 100, "width": 1.55, "curve": 0.0, "hill": 0.0, "note": "three lanes at the curve exit" },
+    { "length": 60, "width": 1.55, "curve": -0.45, "hill": 0.0, "note": "left" },
+    { "length": 60, "width": 1.55, "curve": 0.0, "hill": 0.0, "note": "the second sand stretch", "colors": { "grass": ["#e4d09c", "#d8c490"] } },
+    { "length": 170, "width": 1.55, "curve": 0.5, "hill": 0.0, "note": "long right", "colors": { "grass": ["#e4d09c", "#d8c490"] } },
+    { "length": 110, "width": 2.2, "curve": 0.0, "hill": 0.0, "note": "five lanes again", "colors": { "grass": ["#e4d09c", "#d8c490"] } },
+    { "length": 10, "width": 2.2, "curve": 0.0, "hill": 0.08, "note": "a soft crest", "colors": { "grass": ["#e4d09c", "#d8c490"] } },
+    { "length": 20, "width": 2.2, "curve": 0.0, "hill": 0.25, "colors": { "grass": ["#e4d09c", "#d8c490"] } },
+    { "length": 10, "width": 2.2, "curve": 0.0, "hill": 0.08, "colors": { "grass": ["#e4d09c", "#d8c490"] } },
+    { "length": 10, "width": 2.2, "curve": 0.0, "hill": -0.08, "colors": { "grass": ["#e4d09c", "#d8c490"] } },
+    { "length": 20, "width": 2.2, "curve": 0.0, "hill": -0.25, "colors": { "grass": ["#e4d09c", "#d8c490"] } },
+    { "length": 10, "width": 2.2, "curve": 0.0, "hill": -0.08, "colors": { "grass": ["#e4d09c", "#d8c490"] } },
+    { "length": 110, "width": 2.2, "curve": 0.0, "hill": 0.0, "colors": { "grass": ["#e4d09c", "#d8c490"] } },
+    { "length": 80, "width": 2.2, "curve": 0.4, "hill": 0.0, "note": "right, the last curve" },
+    { "length": 140, "width": 1.55, "curve": 0.0, "hill": 0.0, "note": "last straight to the line, three lanes" }
+  ],
+
+  "rows": [
+    { "sprite": "palm_model_1", "from": 8, "to": 120, "every": 22, "x": [-1.7, 1.7], "note": "palm rows along the straights" },
+    { "sprite": "palm_model_1", "from": 188, "to": 260, "every": 22, "x": [-1.7, 1.7] },
+    { "sprite": "palm_model_1", "from": 338, "to": 530, "every": 22, "x": [-1.7, 1.7] },
+    { "sprite": "palm_model_1", "from": 918, "to": 1090, "every": 22, "x": [-1.7, 1.7] },
+    { "sprite": "palm_model_1", "from": 1358, "to": 1410, "every": 22, "x": [-1.7, 1.7] },
+    { "sprite": "palm_model_1", "from": 1688, "to": 1860, "every": 22, "x": [-1.7, 1.7] },
+    { "sprite": "tree_model_1", "from": 25, "to": 710, "every": 40, "x": [2.5, -2.7, 3.0, -2.4, 2.8, -3.1], "note": "round trees, set back" },
+    { "sprite": "tree_model_1", "from": 935, "to": 1090, "every": 40, "x": [2.5, -2.7, 3.0, -2.4, 2.8, -3.1] },
+    { "sprite": "tree_model_1", "from": 1315, "to": 1480, "every": 40, "x": [2.5, -2.7, 3.0, -2.4, 2.8, -3.1] },
+    { "sprite": "tree_model_1", "from": 1705, "to": 1860, "every": 40, "x": [2.5, -2.7, 3.0, -2.4, 2.8, -3.1] },
+    { "sprite": "tree_model_1", "from": 2085, "to": 2100, "every": 40, "x": [2.5, -2.7, 3.0, -2.4, 2.8, -3.1] },
+    { "sprite": "bush_model_1", "from": 20, "to": 80, "every": 12, "x": [-1.35, 1.4, -1.9, 1.95, -1.55], "note": "bush clusters" },
+    { "sprite": "bush_model_1", "from": 200, "to": 260, "every": 12, "x": [-1.35, 1.4, -1.9, 1.95, -1.55] },
+    { "sprite": "bush_model_1", "from": 350, "to": 410, "every": 12, "x": [-1.35, 1.4, -1.9, 1.95, -1.55] },
+    { "sprite": "bush_model_1", "from": 930, "to": 990, "every": 12, "x": [-1.35, 1.4, -1.9, 1.95, -1.55] },
+    { "sprite": "bush_model_1", "from": 1700, "to": 1760, "every": 12, "x": [-1.35, 1.4, -1.9, 1.95, -1.55] },
+    { "sprite": "stone", "from": 50, "to": 710, "every": 85, "x": [1.95, -2.1, 2.3, -2.0], "note": "stones scattered" },
+    { "sprite": "stone", "from": 960, "to": 1090, "every": 85, "x": [1.95, -2.1, 2.3, -2.0] },
+    { "sprite": "stone", "from": 1340, "to": 1480, "every": 85, "x": [1.95, -2.1, 2.3, -2.0] },
+    { "sprite": "stone", "from": 1730, "to": 1860, "every": 85, "x": [1.95, -2.1, 2.3, -2.0] }
+  ]
+}

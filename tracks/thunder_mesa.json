@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "id": "thunder_mesa",
+  "name": "Thunder Mesa",
+  "stage": 19,
+  "laps": 5,
+  "note": "Stage 19: dark plains before a storm. Two slaloms and two very sharp lefts, one of them blind behind a crest (1500 slices, about 25 seconds a lap).",
+
+  "fuel_use": 1.15,
+
+  "theme": {
+    "backdrop": "landscape_3",
+    "sky": ["#2c3440", "#8c98a4"],
+    "grass": ["#8c7860", "#806c56"],
+    "road": ["#34363c", "#3e4046"],
+    "kerb": ["#c8c8c8", "#982020"]
+  },
+
+  "start": { "gantry": "gantry_start" },
+
+  "curve_signs": { "sprite": "sign", "min_curve": 0.35, "x": 1.5, "before": 40, "cover": 1, "every": 5 },
+
+  "segments": [
+    { "length": 120, "width": 2.2, "curve": 0.0, "hill": 0.0, "note": "start straight" },
+    { "length": 70, "width": 2.2, "curve": -0.65, "hill": 0.0, "note": "very sharp left" },
+    { "length": 170, "width": 2.2, "curve": 0.0, "hill": 0.0, "note": "the first slalom, always a free lane",
+      "props": [
+        { "sprite": "sign_warning", "at": 15, "x": 1.45, "note": "obstacles ahead" },
+        { "sprite": "road_block", "at": 80, "x": -0.8 },
+        { "sprite": "road_block", "at": 80, "x": -0.4 },
+        { "sprite": "road_block", "at": 100, "x": 0.4 },
+        { "sprite": "road_block", "at": 100, "x": 0.8 },
+        { "sprite": "road_block", "at": 120, "x": -0.8 },
+        { "sprite": "road_block", "at": 120, "x": 0.4 },
+        { "sprite": "road_block", "at": 140, "x": -0.8 },
+        { "sprite": "road_block", "at": 140, "x": -0.4 },
+        { "sprite": "road_block", "at": 140, "x": 0.8 }
+      ] },
+    { "length": 60, "width": 2.2, "curve": -0.5, "hill": 0.0, "note": "left" },
+    { "length": 220, "width": 2.2, "curve": 0.0, "hill": 0.0, "note": "the second slalom",
+      "props": [
+        { "sprite": "sign_warning", "at": 20, "x": 1.45, "note": "obstacles ahead" },
+        { "sprite": "road_block", "at": 85, "x": -0.8 },
+        { "sprite": "road_block", "at": 107, "x": -0.8 },
+        { "sprite": "road_block", "at": 107, "x": 0.8 },
+        { "sprite": "road_block", "at": 129, "x": -0.8 },
+        { "sprite": "road_block", "at": 129, "x": -0.4 },
+        { "sprite": "road_block", "at": 129, "x": 0.8 },
+        { "sprite": "road_block", "at": 151, "x": -0.4 },
+        { "sprite": "road_block", "at": 151, "x": 0.8 },
+        { "sprite": "road_block", "at": 173, "x": -0.4 },
+        { "sprite": "road_block", "at": 195, "x": 0.4 }
+      ] },
+    { "length": 50, "width": 2.2, "curve": 0.45, "hill": 0.0, "note": "the only right" },
+    { "length": 70, "width": 2.2, "curve": 0.0, "hill": 0.0 },
+    { "length": 180, "width": 2.2, "curve": -0.5, "hill": 0.0, "note": "the longest left" },
+    { "length": 75, "width": 2.2, "curve": 0.0, "hill": 0.0 },
+    { "length": 15, "width": 2.2, "curve": 0.0, "hill": 0.14, "note": "blind crest into the sharpest curve" },
+    { "length": 30, "width": 2.2, "curve": 0.0, "hill": 0.45 },
+    { "length": 15, "width": 2.2, "curve": 0.0, "hill": 0.14 },
+    { "length": 15, "width": 2.2, "curve": 0.0, "hill": -0.14 },
+    { "length": 30, "width": 2.2, "curve": 0.0, "hill": -0.45 },
+    { "length": 15, "width": 2.2, "curve": 0.0, "hill": -0.14 },
+    { "length": 5, "width": 2.2, "curve": 0.0, "hill": 0.0 },
+    { "length": 80, "width": 2.2, "curve": -0.65, "hill": 0.0, "note": "very sharp left" },
+    { "length": 80, "width": 2.2, "curve": 0.0, "hill": 0.0 },
+    { "length": 60, "width": 2.2, "curve": -0.45, "hill": 0.0, "note": "left, the last curve" },
+    { "length": 140, "width": 2.2, "curve": 0.0, "hill": 0.0, "note": "last straight to the line" }
+  ],
+
+  "rows": [
+    { "sprite": "cactus", "from": 20, "to": 1500, "every": 45, "x": [2.3, -2.0, 2.8, -2.4, 2.0, -2.9], "note": "cacti on the sand" },
+    { "sprite": "tumbleweed", "from": 8, "to": 1500, "every": 28, "x": [1.3, -1.45, 1.7, -1.3, 1.5, -1.75], "note": "dry bushes" }
+  ]
+}

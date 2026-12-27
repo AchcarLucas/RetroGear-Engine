@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "id": "coral_bay",
+  "name": "Coral Bay",
+  "stage": 8,
+  "laps": 3,
+  "note": "Stage 8: white sand and palms at noon. Flowing curves, almost flat: the easy one (1930 slices, about 32 seconds a lap).",
+
+  "fuel_use": 1.45,
+
+  "theme": {
+    "backdrop": "landscape_4",
+    "sky": ["#18a0d8", "#c4f4f0"],
+    "grass": ["#f0e2b8", "#e6d6aa"],
+    "road": ["#4c5258", "#585e64"],
+    "kerb": ["#f4f4f4", "#e04848"]
+  },
+
+  "start": { "gantry": "gantry_start" },
+
+  "curve_signs": { "sprite": "sign", "min_curve": 0.35, "x": 1.5, "before": 40, "cover": 1, "every": 5 },
+
+  "segments": [
+    { "length": 160, "width": 1.55, "curve": 0.0, "hill": 0.0, "note": "start straight" },
+    { "length": 150, "width": 1.55, "curve": 0.4, "hill": 0.0, "note": "opening right" },
+    { "length": 90, "width": 1.55, "curve": 0.0, "hill": 0.0 },
+    { "length": 150, "width": 1.55, "curve": 0.45, "hill": 0.0, "note": "long right" },
+    { "length": 90, "width": 1.55, "curve": 0.0, "hill": 0.0 },
+    { "length": 10, "width": 1.55, "curve": 0.0, "hill": 0.08, "note": "a soft crest" },
+    { "length": 20, "width": 1.55, "curve": 0.0, "hill": 0.25 },
+    { "length": 10, "width": 1.55, "curve": 0.0, "hill": 0.08 },
+    { "length": 10, "width": 1.55, "curve": 0.0, "hill": -0.08 },
+    { "length": 20, "width": 1.55, "curve": 0.0, "hill": -0.25 },
+    { "length": 10, "width": 1.55, "curve": 0.0, "hill": -0.08 },
+    { "length": 90, "width": 1.55, "curve": 0.0, "hill": 0.0 },
+    { "length": 70, "width": 1.55, "curve": -0.4, "hill": 0.0, "note": "the only left" },
+    { "length": 90, "width": 1.55, "curve": 0.0, "hill": 0.0 },
+    { "length": 180, "width": 1.55, "curve": 0.5, "hill": 0.0, "note": "the longest right" },
+    { "length": 150, "width": 1.55, "curve": 0.0, "hill": 0.0 },
+    { "length": 60, "width": 1.55, "curve": 0.5, "hill": 0.0, "note": "right" },
+    { "length": 70, "width": 1.55, "curve": 0.0, "hill": 0.0 },
+    { "length": 90, "width": 1.55, "curve": 0.45, "hill": 0.0, "note": "right" },
+    { "length": 150, "width": 1.55, "curve": 0.0, "hill": 0.0, "note": "the longest straight, to the line" },
+    { "length": 10, "width": 1.55, "curve": 0.0, "hill": 0.08, "note": "a soft crest" },
+    { "length": 20, "width": 1.55, "curve": 0.0, "hill": 0.25 },
+    { "length": 10, "width": 1.55, "curve": 0.0, "hill": 0.08 },
+    { "length": 10, "width": 1.55, "curve": 0.0, "hill": -0.08 },
+    { "length": 20, "width": 1.55, "curve": 0.0, "hill": -0.25 },
+    { "length": 10, "width": 1.55, "curve": 0.0, "hill": -0.08 },
+    { "length": 180, "width": 1.55, "curve": 0.0, "hill": 0.0 }
+  ],
+
+  "rows": [
+    { "sprite": "palm_model_1", "from": 8, "to": 160, "every": 22, "x": [-1.7, 1.7], "note": "palm rows along the straights" },
+    { "sprite": "palm_model_1", "from": 318, "to": 400, "every": 22, "x": [-1.7, 1.7] },
+    { "sprite": "palm_model_1", "from": 558, "to": 810, "every": 22, "x": [-1.7, 1.7] },
+    { "sprite": "palm_model_1", "from": 888, "to": 970, "every": 22, "x": [-1.7, 1.7] },
+    { "sprite": "palm_model_1", "from": 1158, "to": 1300, "every": 22, "x": [-1.7, 1.7] },
+    { "sprite": "palm_model_1", "from": 1368, "to": 1430, "every": 22, "x": [-1.7, 1.7] },
+    { "sprite": "palm_model_1", "from": 1528, "to": 1930, "every": 22, "x": [-1.7, 1.7] },
+    { "sprite": "tree_model_1", "from": 25, "to": 1930, "every": 40, "x": [2.5, -2.7, 3.0, -2.4, 2.8, -3.1], "note": "round trees, set back" },
+    { "sprite": "bush_model_1", "from": 20, "to": 80, "every": 12, "x": [-1.35, 1.4, -1.9, 1.95, -1.55], "note": "bush clusters" },
+    { "sprite": "bush_model_1", "from": 330, "to": 390, "every": 12, "x": [-1.35, 1.4, -1.9, 1.95, -1.55] },
+    { "sprite": "bush_model_1", "from": 570, "to": 630, "every": 12, "x": [-1.35, 1.4, -1.9, 1.95, -1.55] },
+    { "sprite": "bush_model_1", "from": 900, "to": 960, "every": 12, "x": [-1.35, 1.4, -1.9, 1.95, -1.55] },
+    { "sprite": "bush_model_1", "from": 1170, "to": 1230, "every": 12, "x": [-1.35, 1.4, -1.9, 1.95, -1.55] },
+    { "sprite": "bush_model_1", "from": 1540, "to": 1600, "every": 12, "x": [-1.35, 1.4, -1.9, 1.95, -1.55] },
+    { "sprite": "stone", "from": 50, "to": 1930, "every": 85, "x": [1.95, -2.1, 2.3, -2.0], "note": "stones scattered" }
+  ]
+}

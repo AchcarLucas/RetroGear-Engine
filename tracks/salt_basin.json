@@ -8,8 +8,11 @@
 
   "fuel_use": 1.25,
 
+  "music": "salt_basin",
+
   "theme": {
     "backdrop": "landscape_2",
+    "ambience": "wind",
     "sky": ["#7890c8", "#ffd8b0"],
     "grass": ["#ecdcc4", "#e0ceb4"],
     "road": ["#544c54", "#625a62"],

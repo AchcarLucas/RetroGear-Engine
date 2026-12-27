@@ -8,8 +8,11 @@
 
   "fuel_use": 1.15,
 
+  "music": "thunder_mesa",
+
   "theme": {
     "backdrop": "landscape_3",
+    "ambience": "storm",
     "sky": ["#2c3440", "#8c98a4"],
     "grass": ["#8c7860", "#806c56"],
     "road": ["#34363c", "#3e4046"],

@@ -8,8 +8,11 @@
 
   "fuel_use": 1.25,
 
+  "music": "rust_canyon",
+
   "theme": {
     "backdrop": "landscape_3",
+    "ambience": "wind",
     "sky": ["#6a3a78", "#f8a050"],
     "grass": ["#b45a34", "#a6502e"],
     "road": ["#4a4248", "#554c52"],

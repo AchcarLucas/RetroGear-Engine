@@ -2,6 +2,8 @@ from src.retrogear.racing.championship_library_racing import ChampionshipLibrary
 from src.retrogear.racing.championship_racing import ChampionshipRacing
 from src.retrogear.racing.settings_racing import SettingsRacing
 
+from src.retrogear.utils.math_tools import MathTools
+
 from src.manager.locator_manager import LocatorManager
 
 locator = LocatorManager()
@@ -20,6 +22,9 @@ class FlowRacing():
           ends this mode
         - players, cars, manuals: one entry per human (car = index in SettingsRacing.CARS)
         - championship: the cup being played, or None (START_SCREEN=race has none)
+        - volumes, muted: music and effects from 0 to VOLUME_MAX, and the mute key (they last until the
+          game closes)
+        - cue: name of the sound of the last key, or None
         - history: the cups finished since the title, as (name, best place of the humans)
     """
     SCREEN_TITLE = 0
@@ -36,6 +41,8 @@ class FlowRacing():
     SCREEN_STANDINGS = 8
     SCREEN_WINNER = 9
     SCREEN_ALL_CUPS = 10
+    # the volumes, opened from the title or from a pause; ESC goes back there
+    SCREEN_OPTIONS = 11
 
     # screens that only make sense with a cup being played
     CUP_SCREENS = (SCREEN_CUP_TRACKS, SCREEN_STANDINGS, SCREEN_WINNER)
@@ -54,11 +61,22 @@ class FlowRacing():
     RESTART = 'restart'
     QUIT = 'quit'
 
-    TITLE_OPTIONS = ('START', 'QUIT')
+    TITLE_OPTIONS = ('START', 'OPTIONS', 'QUIT')
     PLAYERS_OPTIONS = ('1 PLAYER', '2 PLAYERS')
-    PAUSE_OPTIONS = ('RESUME', 'RESTART', 'TITLE')
+    PAUSE_OPTIONS = ('RESUME', 'RESTART', 'OPTIONS', 'TITLE')
     # in a cup a race cannot be driven again
-    CUP_PAUSE_OPTIONS = ('RESUME', 'QUIT CUP')
+    CUP_PAUSE_OPTIONS = ('RESUME', 'OPTIONS', 'QUIT CUP')
+    VOLUME_OPTIONS = ('MUSIC', 'EFFECTS')
+
+    VOLUME_MAX = 10
+
+    # sounds of the keys
+    CUE_MOVE = 'menu_move'
+    CUE_CONFIRM = 'menu_confirm'
+    CUE_BACK = 'menu_back'
+    CUE_LOCKED = 'menu_locked'
+    CUE_MUSIC = 'volume_music'
+    CUE_EFFECTS = 'volume_effects'
 
     def __init__(self, track: str, direct: bool = False):
         self.direct = direct
@@ -74,6 +92,12 @@ class FlowRacing():
         self.championship: ChampionshipRacing = None
         self.history: list = []
 
+        self.volumes: list = [env.MUSIC_VOLUME, env.EFFECTS_VOLUME]
+        self.muted: bool = False
+        self.cue: str = None
+        # screen under OPTIONS
+        self.options_from: int = FlowRacing.SCREEN_TITLE
+
         self.paused: bool = False
         # seconds since the ending began (its fade)
         self.ending_time: float = 0.0
@@ -83,8 +107,19 @@ class FlowRacing():
         self.screen: int = FlowRacing.SCREEN_RACE if direct else FlowRacing.SCREEN_TITLE
 
     @property
+    def in_options(self) -> bool:
+        return self.screen == FlowRacing.SCREEN_OPTIONS
+
+    @property
+    def base_screen(self) -> int:
+        """
+            The screen, or the one OPTIONS was opened over.
+        """
+        return self.options_from if self.in_options else self.screen
+
+    @property
     def in_race(self) -> bool:
-        return self.screen == FlowRacing.SCREEN_RACE
+        return self.base_screen == FlowRacing.SCREEN_RACE
 
     @property
     def running(self) -> bool:
@@ -106,6 +141,8 @@ class FlowRacing():
         """
             Options of a screen that is a plain list, or an empty tuple.
         """
+        if self.in_options:
+            return FlowRacing.VOLUME_OPTIONS
         if self.paused:
             return FlowRacing.PAUSE_OPTIONS if self.championship is None else FlowRacing.CUP_PAUSE_OPTIONS
         return {
@@ -118,6 +155,9 @@ class FlowRacing():
     # -------------------------
 
     def go(self, screen: int):
+        if screen == FlowRacing.SCREEN_OPTIONS:
+            self.open_options()
+            return
         self.screen = screen
         self.paused = False
         self.cursor = 0
@@ -144,6 +184,27 @@ class FlowRacing():
     def pause(self):
         self.paused = True
         self.cursor = 0
+        self.cue = FlowRacing.CUE_BACK
+
+    def open_options(self):
+        """
+            Over the title or a pause, which stays as it is.
+        """
+        self.options_from = self.base_screen
+        self.screen = FlowRacing.SCREEN_OPTIONS
+        self.cursor = 0
+
+    def close_options(self):
+        self.screen = self.options_from
+        self.cursor = self.options.index('OPTIONS')
+
+    def change_volume(self, step: int):
+        """
+            Moves the chosen bar; it always sounds, so the end of the bar is heard too.
+        """
+        self.volumes[self.cursor] = MathTools.clamp_range(self.volumes[self.cursor] + step, 0, FlowRacing.VOLUME_MAX)
+        self.muted = False
+        self.cue = FlowRacing.CUE_MUSIC if self.cursor == 0 else FlowRacing.CUE_EFFECTS
 
     def load_cups(self):
         if len(self.cups) == 0:
@@ -198,13 +259,22 @@ class FlowRacing():
         confirm = menu_input.consume('menu_confirm')
         back = menu_input.consume('menu_back')
 
+        self.cue = None
         # nothing skips the ending: every car needs its place and its time
         if self.ending:
             return None
 
         if back:
+            self.cue = FlowRacing.CUE_BACK
             return self.go_back()
 
+        if vertical != 0 or (horizontal != 0 and self.screen in (FlowRacing.SCREEN_CAR, FlowRacing.SCREEN_CUP)):
+            self.cue = FlowRacing.CUE_MOVE if self.moves else None
+        if confirm:
+            self.cue = FlowRacing.CUE_CONFIRM
+
+        if self.in_options and horizontal != 0:
+            self.change_volume(horizontal)
         if len(self.options) > 0:
             # a vertical list: the steering keys do nothing
             self.cursor = (self.cursor + vertical) % len(self.options)
@@ -216,6 +286,13 @@ class FlowRacing():
             self.cursor = (self.cursor + vertical + horizontal) % len(self.cups)
 
         return self.confirm() if confirm else None
+
+    @property
+    def moves(self) -> bool:
+        """
+            True on the screens where the arrows do something.
+        """
+        return len(self.options) > 0 or self.screen in (FlowRacing.SCREEN_CAR, FlowRacing.SCREEN_CUP)
 
     def car_taken(self, car: int) -> bool:
         """
@@ -230,15 +307,23 @@ class FlowRacing():
         self.cursor = (self.cursor + step) % count
         if self.car_taken(self.cursor):
             self.cursor = (self.cursor + step) % count
+            self.cue = FlowRacing.CUE_LOCKED
 
     def confirm(self):
+        if self.in_options:
+            self.close_options()
+            return None
         if self.paused:
             return self.confirm_pause()
 
         if self.screen == FlowRacing.SCREEN_TITLE:
-            if self.cursor == 1:
+            option = self.options[self.cursor]
+            if option == 'QUIT':
                 return FlowRacing.QUIT
-            self.go(FlowRacing.SCREEN_PLAYERS)
+            if option == 'OPTIONS':
+                self.open_options()
+            else:
+                self.go(FlowRacing.SCREEN_PLAYERS)
 
         elif self.screen == FlowRacing.SCREEN_PLAYERS:
             self.players = self.cursor + 1
@@ -287,10 +372,13 @@ class FlowRacing():
             Resume first, leave last; RESTART only outside a cup.
         """
         option = self.options[self.cursor]
+        if option == 'OPTIONS':
+            self.open_options()
+            return None
         self.paused = False
-        if option == self.PAUSE_OPTIONS[1]:
+        if option == 'RESTART':
             return FlowRacing.RESTART
-        if option != self.PAUSE_OPTIONS[0]:
+        if option != 'RESUME':
             self.go(FlowRacing.SCREEN_TITLE)
         return None
 
@@ -299,7 +387,9 @@ class FlowRacing():
             ESC: one screen back in the menus. Once a cup has begun it asks before leaving it, and
             the screens after a race only go forward.
         """
-        if self.paused:
+        if self.in_options:
+            self.close_options()
+        elif self.paused:
             self.paused = False
         elif self.screen == FlowRacing.SCREEN_TITLE:
             return FlowRacing.QUIT

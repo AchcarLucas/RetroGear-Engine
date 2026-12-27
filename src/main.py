@@ -27,6 +27,11 @@ from src.manager.asset_manager import AssetManager
 
 locator.add_locator('assets', AssetManager())
 
+# the sound manager sets the audio format before pygame starts
+from src.manager.sound_manager import SoundManager
+
+locator.add_locator('sounds', SoundManager())
+
 #################################################
 
 from src.retrogear.engine.retrogear_engine import RetroGearEngine

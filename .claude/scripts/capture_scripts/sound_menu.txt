@@ -1,0 +1,48 @@
+# the keys of the menus sound, the volumes change in OPTIONS (title and pause) and stay, and the
+# music follows the screens
+set screen=0
+wait 0.1
+tap menu_down
+expect cursor==1
+tap menu_confirm
+expect screen==11
+expect music_volume==7
+expect effects_volume==8
+tap menu_left
+expect music_volume==6
+tap menu_down
+tap menu_right
+tap menu_right
+tap menu_right
+# never over the end of the bar
+expect effects_volume==10
+capture options_title
+# ESC goes back to the title, on the same line; ESC again would quit the game
+tap menu_back
+expect screen==0
+expect cursor==1
+tap menu_up
+tap menu_confirm
+expect screen==1
+tap menu_back
+expect screen==0
+# from a pause, the race stays where it was
+set screen=4
+wait_until state==1 timeout=5
+wait 0.5
+tap menu_back
+tap menu_down
+tap menu_down
+capture pause
+tap menu_confirm
+expect screen==11
+expect music_volume==6
+capture options_race
+wait 1
+expect time<0.7
+tap menu_back
+expect screen==4
+expect paused==1
+expect cursor==2
+tap menu_back
+expect paused==0

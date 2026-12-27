@@ -1,0 +1,40 @@
+{
+  "title": "Jingle Out",
+  "bpm": 112,
+  "key": "A",
+  "scale": "minor",
+  "loop": false,
+  "voices": {
+    "lead": {"preset": "synth_lead", "level": -19.0},
+    "lead2": {"preset": "synth_lead", "level": -24.0, "pan": 0.3},
+    "chords": {"preset": "guitar_rhythm", "level": -23.0},
+    "bass": {"preset": "pick_bass", "level": -20.0},
+    "drums": {"preset": "rock_kit", "level": -18.0}
+  },
+  "patterns": {
+    "lead": {
+      "a1": "E5/4 C5/4 B4/2 G#4!/6",
+      "a2": "~A4/10 -/6",
+      "a3": "-/16"
+    },
+    "chords": {
+      "c1": "X---------X-----",
+      "c2": "X-----------....",
+      "c3": "................"
+    },
+    "bass": {
+      "b1": "R/2 R/2 R/6 R/6",
+      "b2": "R/12 -/4",
+      "b3": "-/16"
+    },
+    "drums": {
+      "d1": {"kick": "X.........X.....", "tom2": "....X...........", "tom3": "........X......."},
+      "d2": {"kick": "X...............", "tom3": "X..............."},
+      "d3": {"kick": "................"}
+    }
+  },
+  "sections": {
+    "all": {"harmony": "Am:10 E!:6 | Am | Am", "lead": "a1 a2 a3", "lead2": "thirds:lead", "chords": "c1 c2 c3", "bass": "b1 b2 b3", "drums": "d1 d2 d3"}
+  },
+  "order": ["all"]
+}

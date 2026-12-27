@@ -2,6 +2,8 @@
 # a full race driven by the AI: a tank does not last the 5 laps, so every car stops (once, a few twice)
 set autopilot=0.96
 wait_until state==1 timeout=5
+# the track plays its own song
+expect music==18
 wait_until lap==2 timeout=80
 capture lap2
 wait_until state==2 timeout=300

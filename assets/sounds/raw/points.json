@@ -1,0 +1,78 @@
+{
+  "seconds": 0.75,
+  "level": -17,
+  "layers": [
+    {
+      "wave": "pulse25",
+      "pitch": 523.25,
+      "start": 0.0,
+      "volume": [[0, 0], [0.003, 1], [0.036, 0.6], [0.09, 0]],
+      "filter": {"type": "low", "cutoff": 4500},
+      "gain": 1.0
+    },
+    {
+      "wave": "pulse25",
+      "pitch": 587.33,
+      "start": 0.055,
+      "volume": [[0, 0], [0.003, 1], [0.036, 0.6], [0.09, 0]],
+      "filter": {"type": "low", "cutoff": 4500},
+      "gain": 1.0
+    },
+    {
+      "wave": "pulse25",
+      "pitch": 659.26,
+      "start": 0.11,
+      "volume": [[0, 0], [0.003, 1], [0.036, 0.6], [0.09, 0]],
+      "filter": {"type": "low", "cutoff": 4500},
+      "gain": 1.0
+    },
+    {
+      "wave": "pulse25",
+      "pitch": 783.99,
+      "start": 0.165,
+      "volume": [[0, 0], [0.003, 1], [0.036, 0.6], [0.09, 0]],
+      "filter": {"type": "low", "cutoff": 4500},
+      "gain": 1.0
+    },
+    {
+      "wave": "pulse25",
+      "pitch": 880,
+      "start": 0.22,
+      "volume": [[0, 0], [0.003, 1], [0.036, 0.6], [0.09, 0]],
+      "filter": {"type": "low", "cutoff": 4500},
+      "gain": 1.0
+    },
+    {
+      "wave": "pulse25",
+      "pitch": 1046.5,
+      "start": 0.275,
+      "volume": [[0, 0], [0.003, 1], [0.036, 0.6], [0.09, 0]],
+      "filter": {"type": "low", "cutoff": 4500},
+      "gain": 1.0
+    },
+    {
+      "wave": "pulse25",
+      "pitch": 1174.7,
+      "start": 0.33,
+      "volume": [[0, 0], [0.003, 1], [0.036, 0.6], [0.09, 0]],
+      "filter": {"type": "low", "cutoff": 4500},
+      "gain": 1.0
+    },
+    {
+      "wave": "pulse25",
+      "pitch": 1318.5,
+      "start": 0.385,
+      "volume": [[0, 0], [0.003, 1], [0.036, 0.6], [0.09, 0]],
+      "filter": {"type": "low", "cutoff": 4500},
+      "gain": 1.0
+    },
+    {
+      "wave": "pulse25",
+      "pitch": 1568,
+      "start": 0.44,
+      "volume": [[0, 0], [0.003, 1], [0.12, 0.6], [0.3, 0]],
+      "filter": {"type": "low", "cutoff": 4500},
+      "gain": 1.0
+    }
+  ]
+}

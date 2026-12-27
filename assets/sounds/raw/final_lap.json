@@ -1,0 +1,46 @@
+{
+  "seconds": 0.95,
+  "level": -13,
+  "layers": [
+    {
+      "wave": "pulse25",
+      "pitch": 783.99,
+      "start": 0,
+      "volume": [[0, 0], [0.003, 1], [0.05600000000000001, 0.6], [0.14, 0]],
+      "filter": {"type": "low", "cutoff": 4500},
+      "gain": 1.0
+    },
+    {
+      "wave": "pulse25",
+      "pitch": 783.99,
+      "start": 0.14,
+      "volume": [[0, 0], [0.003, 1], [0.05600000000000001, 0.6], [0.14, 0]],
+      "filter": {"type": "low", "cutoff": 4500},
+      "gain": 1.0
+    },
+    {
+      "wave": "pulse25",
+      "pitch": 1046.5,
+      "start": 0.28,
+      "volume": [[0, 0], [0.003, 1], [0.24, 0.6], [0.6, 0]],
+      "filter": {"type": "low", "cutoff": 4500},
+      "gain": 1.0
+    },
+    {
+      "wave": "pulse25",
+      "pitch": 1318.5,
+      "start": 0.28,
+      "volume": [[0, 0], [0.003, 1], [0.24, 0.6], [0.6, 0]],
+      "filter": {"type": "low", "cutoff": 4500},
+      "gain": 0.6
+    },
+    {
+      "wave": "square",
+      "pitch": 523.25,
+      "start": 0.28,
+      "volume": [[0, 0], [0.003, 1], [0.24, 0.6], [0.6, 0]],
+      "filter": {"type": "low", "cutoff": 1800},
+      "gain": 0.4
+    }
+  ]
+}

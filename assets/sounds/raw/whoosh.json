@@ -1,0 +1,23 @@
+{
+  "seconds": 0.5,
+  "level": -15,
+  "layers": [
+    {
+      "wave": "noise",
+      "volume": [[0, 0], [0.16, 1], [0.5, 0]],
+      "filter": {
+        "type": "band",
+        "cutoff": [[0, 500], [0.16, 1700], [0.5, 420]],
+        "q": 0.9
+      },
+      "gain": 1.5
+    },
+    {
+      "wave": "noise",
+      "seed": 6,
+      "volume": [[0, 0], [0.16, 0.8], [0.45, 0]],
+      "filter": {"type": "low", "cutoff": 260},
+      "gain": 1.4
+    }
+  ]
+}

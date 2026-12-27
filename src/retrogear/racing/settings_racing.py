@@ -369,6 +369,54 @@ class SettingsRacing():
     PIT_AI_BRAKE_MARGIN = 1.0
 
     # -------------------------
+    # sound (volumes from 0 to 1, times in seconds)
+    # -------------------------
+
+    # place of each sound in the mix (1.0 when it is not here), and sounds that share a file
+    SOUND_LEVELS = {
+        'engine': 0.48, 'gear': 0.6, 'nitro': 0.9, 'nitro_burn': 0.5, 'squeal': 0.5, 'brake': 0.6,
+        'grass': 0.5, 'whoosh': 0.5, 'refuel': 0.7,
+        'sea': 0.45, 'wind': 0.45, 'storm': 0.45, 'birds': 0.55, 'night': 0.6,
+    }
+    SOUND_ALIASES = {'volume_music': 'menu_move', 'volume_effects': 'menu_move'}
+    # the slope of every volume change, so nothing clicks
+    SOUND_SLOPE = 0.12
+    # with two players, how far to its side each one is heard
+    SOUND_PLAYER_PAN = 0.7
+    # the same car does not repeat a hit, a bump or a place before this
+    SOUND_REPEAT = 0.4
+
+    # an engine sheet has this many loops, from the lowest rpm it can show to the highest; the last
+    # ones are only for a speed above the top one
+    ENGINE_STEPS = 24
+    ENGINE_NITRO_STEPS = 3
+    ENGINE_RPM_LOW = 0.2
+    # now and then an engine drops one step for a moment (chance, and how long a moment is)
+    ENGINE_WANDER = 0.3
+    ENGINE_WANDER_TIME = 0.35
+    # engine with the gas off, and how long a car is heard after the finish
+    SOUND_COAST_VOLUME = 0.6
+    SOUND_LEAVE_TIME = 2.5
+    # a lone player hears the rival's engine from this many slices, at most this loud
+    SOUND_RIVAL_DISTANCE = 50.0
+    SOUND_RIVAL_VOLUME = 0.45
+
+    # tires in a curve: loud at first, then down to this share after a while, so a long curve does
+    # not cover the song
+    SOUND_SQUEAL_VOLUME = 0.25
+    SOUND_SQUEAL_TIME = 0.9
+
+    # brakes are heard above this share of the top speed; a car going by, when it is this much
+    # faster or slower (subsegments per second)
+    SOUND_BRAKE_SPEED = 0.4
+    SOUND_PASS_SPEED = 5.0
+    SOUND_PASS_PAN = 0.7
+
+    # songs: fade between two of them, and their volume under a GO or a jingle
+    MUSIC_FADE = 0.5
+    MUSIC_DIP = 0.55
+
+    # -------------------------
     # input
     # -------------------------
 
@@ -416,6 +464,9 @@ class SettingsRacing():
         'menu_confirm': (pygame.K_RETURN, pygame.K_SPACE),
         'menu_back': (pygame.K_ESCAPE,),
     }
+
+    # sound on and off, on any screen
+    KEY_MUTE = pygame.K_F9
 
     # debug keys (DEBUG_MODE=true)
     KEY_RECORD = pygame.K_F11

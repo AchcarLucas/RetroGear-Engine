@@ -1,0 +1,83 @@
+{
+  "title": "Palm Coast",
+  "bpm": 146,
+  "key": "C",
+  "scale": "major",
+  "voices": {
+    "lead": {"preset": "brass", "level": -19.5},
+    "lead2": {"preset": "soft_lead", "level": -24.5, "pan": 0.35},
+    "chords": {"preset": "pluck_guitar", "level": -23.5, "base": 55, "double": true},
+    "arp": {"preset": "mallet", "level": -27.0, "pan": -0.4, "base": 60},
+    "bass": {"preset": "pick_bass", "level": -20.5},
+    "drums": {"preset": "rock_kit", "level": -19.5}
+  },
+  "patterns": {
+    "lead": {
+      "a1": "G5/3 E5/3 C5/2 D5/2 E5/2 G5/4",
+      "a2": "A5/3 G5/3 E5/2 C5/8",
+      "a3": "F5/3 A5/3 C6/2 A5/2 G5/2 F5/4",
+      "a4": "G5/3 F5/3 D5/10",
+      "a5": "G5/3 E5/3 G5/2 C6/4 B5/4",
+      "a6": "A5/2 C6/2 A5/3 G5/3 E5/2 C5/4",
+      "a7": "D5/2 F5/2 A5/3 G5/3 F5/2 D5/4",
+      "a8": "B4/4 D5/4 G5/8",
+      "b1": "C6/3 A5/3 F5/2 A5/8",
+      "b2": "D6/3 B5/3 G5/2 B5/8",
+      "b3": "E6/4 D6/2 C6/2 G5/8",
+      "b4": "C6/3 B5/3 A5/10",
+      "b5": "F6/3 E6/3 C6/2 A5/4 F5/4",
+      "b6": "G6/3 F6/3 D6/2 B5/4 D6/4",
+      "b7": "E6/6 C6/2 A5/4 C6/4",
+      "b8": "A5/12 -/4",
+      "c1": "F5/2 D5/2 F5/2 A5/2 C6/4 A5/4",
+      "c2": "G5/2 E5/2 G5/2 B5/2 D6/4 B5/4",
+      "c3": "A5/2 F5/2 A5/2 C6/2 E6/4 C6/4",
+      "c4": "D6/6 C6/2 B5/8",
+      "c5": "D6/2 C6/2 A5/2 F5/2 A5/4 C6/4",
+      "c6": "E6/2 D6/2 B5/2 G5/2 B5/4 E6/4",
+      "c7": "C6/6 D#6!/6 C6/4",
+      "c8": "D6/6 F6/6 D6/4",
+      "open1": "-/4 F6/2 -/2 F6/2 -/2 F6/4",
+      "open2": "G6/3 F6/3 D6/2 B5/4 G5/4"
+    },
+    "lead2": {},
+    "chords": {
+      "main": "..X-..X-X-..X-X-",
+      "alt": "X--X--X-X--X--X-",
+      "ring": "X---------------"
+    },
+    "arp": {
+      "main": "1/2 3/2 2/2 4/2 3/2 5/2 4/2 2/2",
+      "alt": "5/2 4/2 3/2 4/2 5/2 6/2 5/2 3/2"
+    },
+    "bass": {
+      "main": "R/3 F/3 O/2 -/2 R/2 F/2 O/2",
+      "alt": "R/3 R/3 F/2 O/3 F/3 R/2",
+      "low": "R/4 R/4 O/4 F/4"
+    },
+    "drums": {
+      "main": {"kick": "X..x....X..x....", "snare": "....X..o....X.o.", "hat": "x.xxx.xxx.xxx.x.", "open": "......x.......x."},
+      "main_start": {"kick": "X..x....X..x....", "snare": "....X..o....X.o.", "hat": "..xxx.xxx.xxx.x.", "open": "......x.......x.", "crash": "X..............."},
+      "alt": {"kick": "X..x..x.X..x..x.", "snare": "....X.......X...", "ride": "x.xxx.xxx.xxx.xx"},
+      "alt_start": {"kick": "X..x..x.X..x..x.", "snare": "....X.......X...", "ride": "..xxx.xxx.xxx.xx", "crash": "X..............."},
+      "fill": {"kick": "X..x....X..x....", "hat": "x.xxx.xx........", "snare": "....X...X.xx....", "tom1": "............xx..", "tom3": "..............XX"},
+      "fill_two": {"kick": "X..x..x.X..x..x.", "hat": "x.xxx.xx........", "snare": "....X.......xxXX", "tom1": "........xx......", "tom2": "..........xx...."},
+      "break": {"kick": "X..x............", "snare": "........x.......", "ride": "x.x.x.x.x.x.x.x."},
+      "break_start": {"kick": "X..x............", "snare": "........x.......", "ride": "..x.x.x.x.x.x.x.", "crash": "X..............."},
+      "build": {"kick": "X.......X...X...", "snare": "x..x..x.x..x.xXX", "hat": "x.x.x.x.x.x.x.x."},
+      "open1": {"tom1": "...x..x....x..x.", "hat": "..x...x...x...x."},
+      "open2": {"tom1": "...x..x....x..x.", "tom2": "x.......x.x.....", "hat": "..x...x...x...x."},
+      "open3": {"tom1": "...x..x....x..x.", "tom2": "x.......x.x.....", "hat": "xoxoxoxoxoxoxoxo"}
+    }
+  },
+  "sections": {
+    "intro": {"harmony": "C | Am | F | G", "arp": "main main main main", "drums": "open1 open2 open3 fill_two", "lead": "- - open1 open2"},
+    "theme": {"harmony": "C | Am | F | G | C | Am | Dm | G", "lead": "a1 a2 a3 a4 a5 a6 a7 a8", "chords": "main", "bass": "main", "drums": "main_start main main main main_start main main fill"},
+    "bridge": {"harmony": "F | G | C | Am | F | G | Am | Am", "lead": "b1 b2 b3 b4 b5 b6 b7 b8", "chords": "alt", "bass": "alt", "arp": "alt", "drums": "alt_start alt alt alt alt_start alt alt fill_two"},
+    "theme_two": {"harmony": "C | Am | F | G | C | Am | Dm | G", "lead": "a1 a2 a3 a4 a5 a6 a7 a8", "lead2": "thirds:lead", "chords": "main", "bass": "main", "arp": "main", "drums": "main_start main main main main_start main main fill"},
+    "break": {"harmony": "F | Em | Dm | G", "bass": "low low low main", "drums": "break_start break break build", "chords": "ring ring ring main", "arp": "alt"},
+    "solo": {"harmony": "Dm | Em | F | G | Dm | Em | G#! | A#!", "lead": "c1 c2 c3 c4 c5 c6 c7 c8", "chords": "main", "bass": "main", "arp": "main", "drums": "main_start main main main main_start main main fill"},
+    "bridge_two": {"harmony": "F | G | C | Am | F | G | Am | Am", "lead": "b1 b2 b3 b4 b5 b6 b7 b8", "lead2": "thirds:lead", "chords": "alt", "bass": "alt", "arp": "alt", "drums": "alt_start alt alt alt alt_start alt alt fill_two"}
+  },
+  "order": ["intro", "theme", "bridge", "theme_two", "break", "solo", "bridge_two"]
+}

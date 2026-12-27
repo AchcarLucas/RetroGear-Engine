@@ -8,8 +8,11 @@
 
   "fuel_use": 1.4,
 
+  "music": "cactus_bend",
+
   "theme": {
     "backdrop": "landscape_3",
+    "ambience": "wind",
     "sky": ["#4aa0e0", "#dff0f4"],
     "grass": ["#e0c090", "#d4b484"],
     "road": ["#54565c", "#5f6168"],

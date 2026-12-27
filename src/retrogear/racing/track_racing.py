@@ -39,6 +39,11 @@ class TrackRacing():
         self.sky = ColorPalette.SKY
         self.night = False
 
+        # song of the race and its stage (None = no music), and the background loop (None = none)
+        self.music = None
+        self.music_stage = 0
+        self.ambience = None
+
         # fuel consumption multiplier, and the pit strip (PitAreaRacing, None = no pit)
         self.fuel_use = 1.0
         self.pit = None

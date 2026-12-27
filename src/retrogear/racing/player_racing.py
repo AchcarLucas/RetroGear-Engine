@@ -322,6 +322,15 @@ class PlayerRacing():
         rate *= self.spec.fuel_use * self.racing_track.fuel_use
         return rate * distance / (SettingsRacing.MAX_SPEED * self.spec.top_speed)
 
+    def needs_pit(self, race) -> bool:
+        """
+            True when the tank does not last until the next lap's pit, or until the finish.
+        """
+        length = self.racing_track.get_max_distance()
+        laps_left = race.laps - race.lap
+        distance = length - self.z + min(laps_left * length, self.racing_track.pit.end)
+        return self.fuel < self.fuel_for(distance) * SettingsRacing.PIT_CALL_MARGIN
+
     def advance(self, delta_time: float, active: bool) -> int:
         """
             Move along the track and check every subsegment passed (no tunneling).

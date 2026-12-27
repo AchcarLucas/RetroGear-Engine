@@ -1,0 +1,80 @@
+{
+  "title": "Moonlit Coast",
+  "bpm": 136,
+  "key": "Ab",
+  "scale": "major",
+  "voices": {
+    "lead": {"preset": "soft_lead", "level": -19.0},
+    "lead2": {"preset": "synth_lead", "level": -28.0, "pan": 0.4},
+    "pad": {"preset": "pad", "level": -24.5},
+    "arp": {"preset": "mallet", "level": -24.5, "pan": -0.3, "base": 56},
+    "bass": {"preset": "pulse_bass", "level": -20.5, "duck": 0.2},
+    "drums": {"preset": "electro_kit", "level": -21.0}
+  },
+  "patterns": {
+    "lead": {
+      "a1": "Ab5/10 G5/2 F5/4",
+      "a2": "Eb5/12 C5/4",
+      "a3": "Db5/8 F5/4 Ab5/4",
+      "a4": "G5/6 Eb5/2 Eb5/8",
+      "a5": "Db6/8 C6/4 Ab5/4",
+      "a6": "C6/6 Bb5/2 Eb5/8",
+      "a7": "G5/8 Bb5/8",
+      "a8": "Eb5/12 -/4",
+      "b1": "F5/4 Ab5/4 C6/8",
+      "b2": "Bb5/6 G5/2 Eb5/8",
+      "b3": "Db5/4 F5/4 Db6/6 C6/2",
+      "b4": "Ab5/4 C6/2 Bb5/2 Ab5/8",
+      "b5": "Ab5/4 C6/4 F6/8",
+      "b6": "Eb6/6 Bb5/2 G5/8",
+      "b7": "F5/4 Ab5/4 Db6/4 Ab5/4",
+      "b8": "Bb5/12 -/4",
+      "c1": "F5/4 Bb5/4 Ab5/8",
+      "c2": "G5/4 Db6/4 Bb5/8",
+      "c3": "Eb5/4 C6/4 Ab5/8",
+      "c4": "F5/4 Ab5/4 C5/8",
+      "c5": "Db5/4 F5/4 Bb5/4 Db6/4",
+      "c6": "Eb6/8 Db6/4 Bb5/4",
+      "c7": "C6/12 Ab5/4",
+      "c8": "Eb5/16"
+    },
+    "lead2": {},
+    "pad": {
+      "long": "X---------------"
+    },
+    "arp": {
+      "main": "1/2 3/2 5/2 6/2 5/2 3/2 4/2 2/2",
+      "alt": "3/2 5/2 6/2 5/2 4/2 5/2 3/2 2/2",
+      "open1": "1/4 3/4 5/4 3/4",
+      "open2": "1/4 3/4 5/4 6/4",
+      "open3": "5/4 3/4 2/4 3/4"
+    },
+    "bass": {
+      "main": "R/6 F/2 O/6 F/2",
+      "alt": "R/4 R/4 F/4 O/4",
+      "low": "R/4 R/4 O/4 F/4"
+    },
+    "drums": {
+      "main": {"kick": "X.....x.........", "snare": "........X.......", "hat": "x.o.x.o.x.o.x.o."},
+      "main_start": {"kick": "X.....x.........", "snare": "........X.......", "hat": "..o.x.o.x.o.x.o.", "crash": "X..............."},
+      "alt": {"kick": "X.......X.......", "snare": "....x.......x...", "hat": "..x...x...x...x."},
+      "alt_start": {"kick": "X.......X.......", "snare": "....x.......x...", "hat": "..x...x...x...x.", "crash": "X..............."},
+      "fill": {"kick": "X.....x.........", "hat": "x.o.x.o.........", "snare": "....X...X.xx....", "tom1": "............xx..", "tom3": "..............XX"},
+      "fill_two": {"kick": "X.......X.......", "hat": "..x...x.........", "snare": "....X.......xxXX", "tom1": "........xx......", "tom2": "..........xx...."},
+      "break": {"kick": "X.....x.........", "snare": "............x...", "ride": "x...x...x...x..."},
+      "break_start": {"kick": "X.....x.........", "snare": "............x...", "ride": "....x...x...x...", "crash": "X..............."},
+      "build": {"kick": "X.......X.......", "snare": "x...x...x.x.xxxx", "tom3": "X...X...X...X..."},
+      "open1": {"kick": "X..x............"},
+      "open2": {"kick": "X..x........x..."}
+    }
+  },
+  "sections": {
+    "intro": {"harmony": "Db | Ab | Bbm | Eb", "arp": "open1 open1 open2 open3", "pad": "- - long long", "drums": "open1 open1 open1 open2"},
+    "theme": {"harmony": "Db | Ab | Bbm | Ab | Db | Ab | Eb | Eb", "lead": "a1 a2 a3 a4 a5 a6 a7 a8", "bass": "main", "pad": "long", "arp": "main", "drums": "break_start break break break main_start main main fill"},
+    "bridge": {"harmony": "Fm | Eb | Db | Ab | Fm | Eb | Db | Eb", "lead": "b1 b2 b3 b4 b5 b6 b7 b8", "bass": "alt", "pad": "long", "arp": "alt", "drums": "alt_start alt alt alt alt_start alt alt fill_two"},
+    "break": {"harmony": "Db | Cm | Bbm | Eb", "bass": "low low low main", "drums": "break_start break break build", "arp": "alt", "pad": "long"},
+    "theme_two": {"harmony": "Db | Ab | Bbm | Ab | Db | Ab | Eb | Eb", "lead": "a1 a2 a3 a4 a5 a6 a7 a8", "lead2": "thirds:lead", "bass": "main", "pad": "long", "arp": "main", "drums": "main_start main main main main_start main main fill"},
+    "solo": {"harmony": "Bbm | Eb | Ab | Fm | Bbm | Eb | Ab | Ab", "lead": "c1 c2 c3 c4 c5 c6 c7 c8", "bass": "main", "pad": "long", "arp": "main", "drums": "main_start main main main main_start main main fill"}
+  },
+  "order": ["intro", "theme", "bridge", "break", "theme_two", "solo"]
+}

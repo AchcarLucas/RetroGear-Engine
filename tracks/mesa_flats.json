@@ -8,8 +8,11 @@
 
   "fuel_use": 1.0,
 
+  "music": "mesa_flats",
+
   "theme": {
     "backdrop": "landscape_3",
+    "ambience": "wind",
     "sky": ["#5fb0e4", "#f4e4c0"],
     "grass": ["#d0a478", "#c4986c"],
     "road": ["#4a4c54", "#55575f"],

@@ -319,11 +319,7 @@ class HudRender(IEngine):
         """
             True when the tank does not last until the next lap's pit, or until the finish.
         """
-        player = self.player_racing
-        length = self.racing_track.get_max_distance()
-        laps_left = self.race_racing.laps - self.race_racing.lap
-        distance = length - player.z + min(laps_left * length, self.racing_track.pit.end)
-        return player.fuel < player.fuel_for(distance) * SettingsRacing.PIT_CALL_MARGIN
+        return self.player_racing.needs_pit(self.race_racing)
 
     def can_speak(self) -> bool:
         """

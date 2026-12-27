@@ -33,6 +33,10 @@ class EnvManager(metaclass=SingletonMeta):
         # first screen: 'title' (menus) or 'race' (straight into the race, ENTER restarts it)
         self.START_SCREEN = (self.get_env("START_SCREEN", "") or "title").lower()
 
+        # volumes the game opens with, from 0 (off) to 10; the OPTIONS screen changes them
+        self.MUSIC_VOLUME = min(10, max(0, int(self.get_env("MUSIC_VOLUME", "") or 7)))
+        self.EFFECTS_VOLUME = min(10, max(0, int(self.get_env("EFFECTS_VOLUME", "") or 8)))
+
     def get_env(self, key, otherwise=None):
         return os.getenv(key, otherwise)
     

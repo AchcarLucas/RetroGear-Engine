@@ -1,0 +1,22 @@
+{
+  "seconds": 1.5,
+  "level": -17,
+  "loop_fade": 0.3,
+  "layers": [
+    {
+      "wave": "noise",
+      "volume": 1.0,
+      "filter": {"type": "low", "cutoff": 420},
+      "wobble": [27, 0.4],
+      "gain": 1.6
+    },
+    {
+      "wave": "noise",
+      "seed": 2,
+      "volume": 0.6,
+      "filter": {"type": "band", "cutoff": 1300, "q": 0.8},
+      "wobble": [19, 0.3],
+      "gain": 0.7
+    }
+  ]
+}

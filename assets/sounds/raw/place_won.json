@@ -1,0 +1,22 @@
+{
+  "seconds": 0.24,
+  "level": -19,
+  "layers": [
+    {
+      "wave": "pulse25",
+      "pitch": 659.26,
+      "start": 0,
+      "volume": [[0, 0], [0.003, 1], [0.036, 0.6], [0.09, 0]],
+      "filter": {"type": "low", "cutoff": 4500},
+      "gain": 1.0
+    },
+    {
+      "wave": "pulse25",
+      "pitch": 987.77,
+      "start": 0.075,
+      "volume": [[0, 0], [0.003, 1], [0.064, 0.6], [0.16, 0]],
+      "filter": {"type": "low", "cutoff": 4500},
+      "gain": 1.0
+    }
+  ]
+}

@@ -9,8 +9,11 @@
   "fuel_use": 1.5,
   "pit": { "at": 3200, "length": 180, "side": "left", "note": "on the seven-lane main straight, ending before the starting grid" },
 
+  "music": "red_dunes",
+
   "theme": {
     "backdrop": "landscape_2",
+    "ambience": "wind",
     "sky": "#f2c18d",
     "grass": ["#c8815a", "#b47451"],
     "road": ["#4a4246", "#5a5054"],

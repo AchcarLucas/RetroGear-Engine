@@ -240,6 +240,7 @@ Here is the complete file:
 | `rows` | no | list of rows | none | Repeating scenery. See `rows`. |
 | `fuel_use` | no | number ≥ 0 | 1.0 | Fuel consumption multiplier. At 1.0 a tank lasts about 200 seconds of full throttle, more than a race on Green Hills. Red Dunes uses 1.5: a tank lasts a little over two of its three laps, so everyone has to stop once. |
 | `pit` | no | object | no pit | Pit lane on the road, behind a line of barrels. See `pit`. |
+| `music` | no | song name, or `null` | `"green_hills"` | Song of the race, from GO to the finish: a file in `assets/music/`, without folder or `.ogg`. `null` is a race with no music. See [Songs](#songs) |
 | `note` | no | text | none | Free text. Allowed in every object of the file. |
 
 ### `theme`
@@ -253,6 +254,7 @@ Here is the complete file:
 | `road` | color pair | `["#284646", "#435753"]` |
 | `kerb` | color pair | `["#d2d2d2", "#d20000"]` |
 | `lane` | color | `"#ffffff"` |
+| `ambience` | sound name, or `null` | none |
 
 All keys are optional. A missing color takes the default shown.
 
@@ -446,6 +448,10 @@ Leave `backdrop` out, or set it to `null`, for a plain sky.
 }
 ```
 
+### Ambience
+
+`"ambience": "sea"` plays a background loop during the race, low under the music: a file in `assets/sounds/`, without folder or `.wav`. There are `birds`, `wind`, `sea`, `night` and `storm`.
+
 ### Example: a desert track
 
 ```json
@@ -501,6 +507,65 @@ A segment's `colors` object overrides the theme on that segment only. It takes t
 { "length": 200, "hill": 0.3, "note": "dirt stretch",
   "colors": { "road": ["#8a6040", "#966a48"], "kerb": ["#8a6040", "#966a48"] } }
 ```
+
+## Songs
+
+A song is a text file, `assets/music/raw/<name>.json`, that `.claude/scripts/render_audio.py` turns into `assets/music/<name>.ogg`. It needs `ffmpeg` in the PATH, and nothing else. The songs of the 24 tracks are named after their track.
+
+A whole song, small but complete:
+
+```json
+{
+  "title": "My Song",
+  "bpm": 150,
+  "key": "E",
+  "scale": "minor",
+  "voices": {
+    "lead": { "preset": "guitar_lead", "level": -19.5 },
+    "chords": { "preset": "guitar_rhythm", "level": -24.0 },
+    "bass": { "preset": "pick_bass", "level": -20.5 },
+    "drums": { "preset": "rock_kit", "level": -18.0 }
+  },
+  "patterns": {
+    "lead": {
+      "a1": "E5/4 G5/4 B5/6 A5/2",
+      "a2": "G5/4 E5/4 ~C5/8",
+      "a3": "D5/4 F#5/4 A5/6 G5/2",
+      "a4": "F#5/8 -/2 D5/2 F#5/4"
+    },
+    "chords": { "drive": "X-xxX-xxX-xxX-xx", "ring": "X---------------" },
+    "bass": { "main": "R/2 R/2 O/2 R/2 F/2 R/2 O/2 F/2" },
+    "drums": {
+      "main": { "kick": "X.....x.X.....x.", "snare": "....X.......X...", "hat": "x.x.x.x.x.x.x.x." },
+      "fill": { "kick": "X.....x.X.......", "snare": "....X...x.x.XXXX" }
+    }
+  },
+  "sections": {
+    "theme": { "harmony": "Em | C | D | Bm", "lead": "a1 a2 a3 a4", "chords": "drive", "bass": "main", "drums": "main main main fill" },
+    "rest": { "harmony": "C | D | Em | Em", "chords": "ring", "bass": "main", "drums": "main main main fill" }
+  },
+  "order": ["theme", "theme", "rest", "theme", "theme", "rest", "theme", "theme", "rest", "rest"]
+}
+```
+
+- **Time** is counted in sixteenths, 16 to a bar. `E5/4` is a note of one beat, `-/2` a rest, and `~C5/8` slides up or down from the note before. Every pattern lasts a whole number of bars.
+- **A section** is its `harmony` (chords split by `|`, one per bar; `A:8 B:8` puts two in a bar) and what each voice plays. A voice repeats its patterns until the section ends.
+- **The bass** can follow the chords: `R` root, `T` third, `F` fifth, `S` seventh, `O` octave. An arpeggio uses `1` to `8`, the chord tones going up.
+- **Chords** have one character per sixteenth: `X` open, `x` muted, `-` hold, `.` rest. **Drums** have `X` accent, `x` normal, `o` soft, `.` nothing.
+- **A note out of the scale** needs a `!` after it (`A#4!/4`), and so does such a chord. Without it the check reports a wrong note.
+- `level` is the loudness of a voice, and `pan` its side, from -1 (left) to 1 (right). The other keys, all the instruments and the drums are at the top of the script and in its `PRESETS`.
+
+Render it, check it, and use it in a track with `"music": "my_song"`:
+
+```
+python3 .claude/scripts/render_audio.py my_song
+python3 .claude/scripts/render_audio.py --check my_song
+```
+
+- **Loop:** the end joins the beginning by itself, so do not write a fade or a final chord.
+- **`--check`** asks for 60 to 90 seconds, at most 800 KB, the right loudness, no wrong notes, no click where the song loops, and no melody or groove already used by another song.
+- **Write your own melody.** Songs copied from Top Gear, or from any other game or record, do not go in the project.
+- An ambience or an effect is `assets/sounds/raw/<name>.json`, made with the same script. The easiest start is a copy of one that is close.
 
 ## Cups
 
@@ -661,6 +726,8 @@ TRACK ERROR: <repo>/tracks/my_track.json: 12 problem(s), nothing was loaded:
 | `'every' must be at least 1, got 0` | Use 1 or more. |
 | `'x' must be a number or a list of numbers, got []` | Give at least one number. |
 | `'backdrop' "landscape_9" is not an image in assets/` | Use an existing image name (`landscape_1` to `landscape_6`), without folder or `.png`. |
+| `track: 'music' "my_song" is not a song in assets/music/` | Use the name of a song that exists, or `null`. |
+| `theme: 'ambience' "river" is not a sound in assets/sounds/` | Use the name of a sound that exists, or leave the key out. |
 | `start: 'gantry' "gate" is not an image in assets/` | Use `gantry_start`. |
 | `'sky' must be a color like "#87ceeb", or two (top, horizon), got "skyblue"` | Colors are `"#rrggbb"` with six hex digits. |
 | `'grass' must be two colors like ["#007d00", "#006400"], got ["#007d00"]` | Give exactly two colors. Also check for a missing digit, as in `"#43575"`. |

@@ -2,6 +2,48 @@
 
 ### 2026-12-27
 
+- CLAUDE.md and README.md: phase 4
+  Refreshed for the music and the sound:
+  * CLAUDE.md: summary, status table, phase 4 decisions, commands, dev tools,
+    architecture and asset notes;
+  * README.md: the music and sound assets, volumes and new keys, the sound
+    options of the tools, and the new plan in the plan list.
+
+- preview/preview.gif
+  New GIF of a race on Green Hills, with overtakes and a nitro.
+
+- .claude/scripts/ (sound in the capture tools)
+  * new scripts: sound_race, sound_menu and, on Red Dunes, sound_pit;
+  * the race script of each track checks that it plays its own song;
+  * menu_flow: updated for the new pause menu;
+  * capture_frames.py: --sound saves what the game would play;
+  * highlight_gif.py: --sound puts the sound of the game in an MP4.
+
+- .claude/scripts/render_audio.py
+  New tool that makes every song and effect from its .json source, and
+  checks the result.
+
+- Music and sound in the game (src/, tracks/ and .env.example)
+  The game is no longer silent; without an audio device it runs as before:
+  * music: each track plays its own song from GO to the finish, and the
+    menus, the cup and the winner have theirs;
+  * effects: engines, gears, nitro, tires, hits, places, fuel, pit and
+    menus, and a background sound for each place;
+  * OPTIONS: a new screen, on the title and in the pause, with the volumes
+    of the music and the effects; F9 mutes;
+  * tracks/*.json: two new keys, music and ambience;
+  * tracks/README.md: the two keys and how to write a song;
+  * .env.example: the volumes the game opens with.
+
+- Songs and effects (assets/music/ and assets/sounds/, + .json in raw/)
+  All original, in a 16-bit rock and synth style:
+  * music/ (new folder): 24 looping songs, one per track, plus title, cup,
+    winner and three jingles;
+  * sounds/ (new folder): four engines, the effects and five ambiences.
+
+- .claude/plans/phase_4.md
+  The approved plan for phase 4: music and sound.
+
 - Cup started after opening straight in a race (src/retrogear/racing/)
   With START_SCREEN=race, going to the title and starting a cup made ENTER
   restart its races, so the cup could not go on. It now works as usual:

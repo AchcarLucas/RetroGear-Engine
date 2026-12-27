@@ -1,0 +1,8 @@
+{
+  "seconds": 1.2, "loop_fade": 0.25, "level": -17,
+  "layers": [
+    {"wave": "saw", "pitch": 930, "vibrato": [6.3, 0.35], "filter": {"type": "band", "cutoff": 1900, "q": 1.5}, "wobble": [17, 0.3], "gain": 0.6},
+    {"wave": "saw", "pitch": 1115, "vibrato": [5.1, 0.45], "filter": {"type": "band", "cutoff": 2300, "q": 1.5}, "wobble": [13, 0.3], "gain": 0.45},
+    {"wave": "noise", "filter": {"type": "band", "cutoff": 1500, "q": 2.2}, "gain": 0.9}
+  ]
+}

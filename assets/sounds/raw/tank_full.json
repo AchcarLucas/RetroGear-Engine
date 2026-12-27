@@ -1,0 +1,30 @@
+{
+  "seconds": 0.7,
+  "level": -14,
+  "layers": [
+    {
+      "wave": "triangle",
+      "pitch": 1318.5,
+      "start": 0,
+      "volume": [[0, 0], [0.003, 1], [0.08000000000000002, 0.6], [0.2, 0]],
+      "filter": {"type": "low", "cutoff": 4500},
+      "gain": 1.0
+    },
+    {
+      "wave": "triangle",
+      "pitch": 1760,
+      "start": 0.12,
+      "volume": [[0, 0], [0.003, 1], [0.22000000000000003, 0.6], [0.55, 0]],
+      "filter": {"type": "low", "cutoff": 4500},
+      "gain": 1.0
+    },
+    {
+      "wave": "pulse25",
+      "pitch": 1760,
+      "start": 0.12,
+      "volume": [[0, 0], [0.003, 1], [0.16000000000000003, 0.6], [0.4, 0]],
+      "filter": {"type": "low", "cutoff": 4500},
+      "gain": 0.25
+    }
+  ]
+}

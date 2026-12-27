@@ -1,0 +1,38 @@
+# every sound of a race once, at its moment (sound_events counts them); the song begins at GO and
+# ends with the race
+set traffic=0
+set rival_gap=-1000
+wait 0.1
+expect music==-1
+expect sound_events==1
+wait_until state==1 timeout=5
+# three beeps and GO
+expect sound_events==4
+expect music==1
+# the four gear changes of the automatic gearbox
+hold accelerate
+wait_until gear==5 timeout=15
+expect sound_events==8
+tap nitro
+expect sound_events==9
+# a pause holds the song; its key sounds, and so does the one that resumes
+tap menu_back
+expect paused==1
+expect music==1
+expect sound_events==10
+tap menu_confirm
+expect paused==0
+expect sound_events==11
+# the last lap, then the fuel, once each
+set lap=3
+wait 1
+expect sound_events==12
+set fuel=0.15
+wait 1
+expect sound_events==13
+# the finish ends the song
+set z=3200
+wait_until state==2 timeout=20
+wait 0.1
+expect music==-1
+expect sound_events==13

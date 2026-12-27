@@ -1,0 +1,26 @@
+{
+  "seconds": 2.0,
+  "level": -19,
+  "loop_fade": 0.4,
+  "layers": [
+    {
+      "wave": "noise",
+      "volume": 1.0,
+      "filter": {
+        "type": "band",
+        "cutoff": [[0, 700], [0.5, 1000], [1.0, 720], [1.5, 1050], [2.0, 700], [2.4, 960]],
+        "q": 1.6
+      },
+      "wobble": [11, 0.5],
+      "gain": 1.4
+    },
+    {
+      "wave": "triangle",
+      "pitch": 98,
+      "volume": 0.6,
+      "filter": {"type": "low", "cutoff": 500},
+      "wobble": [24.5, 0.3],
+      "gain": 0.5
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # RetroGear-Engine
 
-A proof of concept (POC) of a **pseudo-3D scanline racing engine**, in the style of the classic Top Gear, written in Python with pygame. The road, grass, lanes and kerbs are drawn procedurally line by line. Sprites from `assets/` (car, effects, HUD, props, backdrop) are loaded through `AssetManager`. **Playable:** a title screen and menus, 1 or 2 local players, 4 cars, an automatic or manual gearbox, and championships of 6 cups with 4 races each (points, a top 5 needed in every race and a top 3 in the cup). Races have 20 cars over 3 to 6 laps, on 24 tracks (stages 1 to 6: Green Hills, Red Dunes, Mesa Flats, Palm Coast, Night Avenue, Harbor Loop; stages 7 to 22: four groups of 4 variations, each in the order mesa, coast, night, harbor; stages 23 and 24: Clover Vale and Salt Basin; Red Dunes and the 5 harbor tracks have a pit stop), on an always-on split screen (player 1 on top, the rival or player 2 below). Tracks are JSON files in `tracks/`, and the cups are in `tracks/championships.json`, so a new track or cup needs no code (tutorial and full track table: `tracks/README.md`).
+A proof of concept (POC) of a **pseudo-3D scanline racing engine**, in the style of the classic Top Gear, written in Python with pygame. The road, grass, lanes and kerbs are drawn procedurally line by line. Sprites from `assets/` (car, effects, HUD, props, backdrop) are loaded through `AssetManager`. **Playable:** a title screen and menus, 1 or 2 local players, 4 cars, an automatic or manual gearbox, and championships of 6 cups with 4 races each (points, a top 5 needed in every race and a top 3 in the cup), with its own song on every track, sound effects and an OPTIONS screen for the volumes. Races have 20 cars over 3 to 6 laps, on 24 tracks (stages 1 to 6: Green Hills, Red Dunes, Mesa Flats, Palm Coast, Night Avenue, Harbor Loop; stages 7 to 22: four groups of 4 variations, each in the order mesa, coast, night, harbor; stages 23 and 24: Clover Vale and Salt Basin; Red Dunes and the 5 harbor tracks have a pit stop), on an always-on split screen (player 1 on top, the rival or player 2 below). Songs and effects are synthesized by our own script from JSON sources. Tracks are JSON files in `tracks/`, and the cups are in `tracks/championships.json`, so a new track or cup needs no code (tutorial and full track table: `tracks/README.md`).
 
 ## Reference game: Top Gear (SNES, 1992)
 The engine is based on *Top Gear* (Gremlin Graphics / Kemco, 1992; *Top Racer* in Japan). Use it as the reference for **mechanics, camera and feel only**. Everything shipped must be original:
@@ -53,7 +53,8 @@ The engine is based on *Top Gear* (Gremlin Graphics / Kemco, 1992; *Top Racer* i
 | Car choice | Implemented: 4 cars (`CarSpecRacing`, `SettingsRacing.CARS`: EMBER red, TIDE blue, SOLAR yellow, FROST silver), one body in 4 colors, differing in top speed, acceleration, grip and fuel use. Bots and the rival use the balanced EMBER numbers |
 | Opponents, car-vs-car collisions, race position | Implemented (`FieldRacing`: grid, AI steps, car-vs-car bumps, standings; `DriverRacing`: AI that presses the same inputs as a player, on the same `PlayerRacing` physics; `RacerRacing`; `TrafficRender`). 18 bots, the rival and the player, who starts 20th beside the rival; with 2 players the second human takes the rival's slot and the bottom half. AI cars drive only on the painted lanes, and bots hold a home lane (`HOME_HOLD`) except to dodge, overtake or block. Colors: each human the color of their car, the rival purple, bots the other colors (`OPPONENT_COLORS`, `RIVAL_COLOR`). A car out of fuel leaves `FieldRacing.on_road`, so the AI cars drive through it instead of queuing behind it |
 | HUD | Implemented in each half (`HudRender`, `BitmapFontRender`): minimap with every car, lap timer, tachometer, speed, fuel gauge, nitro, `AUTO:n` or `GEAR:n`, `LAP n/<laps>`, race position `1ST`…`20TH`, turn arrow, countdown. Big centered messages, one at a time from a queue (`n LAPS LEFT`, `FINAL LAP`, `FUEL LOW`, `PIT` with an arrow to its side), and a callout of the new position on every change. Speech bubbles only for `OUCH!`, a cheer when a nitro fires and a taunt after passing a car, with cooldowns on `OUCH!` and the taunt. At the finish the final position blinks in that half; a lone player's own result (`FINISH!`, lap times) covers the canvas `FINISH_HOLD` seconds later, or at once when out of fuel |
-| Menus | Implemented (`FlowRacing`: TITLE → PLAYERS → CAR + GEARBOX → CUP → CUP TRACKS → RACE → ENDING → RESULTS → STANDINGS → the next CUP TRACKS, or WINNER after race 4, then the next cup, or ALL CUPS after the last one; and a pause on ESC, with RESUME / QUIT CUP in a cup). `MenuRender` draws them over `TitleRender`, an AI race at sunset from `DemoRacing`, and hands the cup screens to `ChampionshipRender`. The menu has no single-track mode: `.env` `START_SCREEN=race` opens straight in a race on `TRACK`, without a cup, and is the only way to drive one track or a home-made one (there the pause has RESTART and ENTER restarts the race, until the title is opened: `FlowRacing.direct`) |
+| Music and sound | Implemented. `SoundRacing` reads the race and decides what should sound, `SoundRender` plays it once per frame, and `SoundManager` loads the files by name; without an audio device, or without a file, the game is silent and races the same. One looping song per track (track key `music`, from GO to the finish), `title`, `cup` and `winner`, and three jingles. One engine per car color (a chain of short loops, one per rpm step), effects for the car, race, pit and menus, and an ambience loop per track (theme key `ambience`). Alone, the player's engine is in the center and the rival's is heard only when near; with two players, player 1 is to the left and player 2 to the right. Volumes on the OPTIONS screen (first values in `.env`: `MUSIC_VOLUME`, `EFFECTS_VOLUME`), `F9` mutes |
+| Menus | Implemented (`FlowRacing`: TITLE → PLAYERS → CAR + GEARBOX → CUP → CUP TRACKS → RACE → ENDING → RESULTS → STANDINGS → the next CUP TRACKS, or WINNER after race 4, then the next cup, or ALL CUPS after the last one; a pause on ESC, with RESUME / OPTIONS / QUIT CUP in a cup; and OPTIONS, the two volumes, opened from the title or the pause). `MenuRender` draws them over `TitleRender`, an AI race at sunset from `DemoRacing`, and hands the cup screens to `ChampionshipRender`. The menu has no single-track mode: `.env` `START_SCREEN=race` opens straight in a race on `TRACK`, without a cup, and is the only way to drive one track or a home-made one (there the pause also has RESTART and TITLE, and ENTER restarts the race, until the title is opened: `FlowRacing.direct`) |
 | End of the race | Implemented: once the humans have ended, ENTER fades the race to black (`SCREEN_ENDING`, which nothing skips) and the other cars finish it out of sight, `ENDING_SPEED` steps at a time. After `ENDING_LIMIT` seconds of race the cars left get an estimated time (`FieldRacing.finish_remaining`). RESULTS then opens with a final place for all 20 cars (`FieldRacing.all_ended`) and a time for each one that did not run dry |
 | Speed, gears, fuel, nitro, laps, timer | Implemented (`PlayerRacing`, `RaceRacing`): automatic or manual gearbox, 3 nitros (a push of `NITRO_DURATION`, then the extra speed fades slowly at `NITRO_DECAY`; the AI rides it out too), fuel use per car and per track (`fuel_use`), empty tank ends the race, laps from the track file (`RACE_LAPS` = 3 when it has none) |
 | Manual gearbox, pit stop | Implemented. Manual gearbox chosen per player (`GEAR_SPEED_RATIOS`); the AI always drives automatic. Pit stop from the track key `pit` (on the left on Red Dunes, Dockside and Anchor Point; on the right on Harbor Loop, Crane Yard and Lighthouse): on the road, a line of `barrel_stack` on a road of at least `PIT_MIN_LANES` lanes, the two outer lanes behind it being the pit lane (`PitAreaRacing`, one `PitRacing` per car). The car rolls to its box, refuels until its driver accelerates, and its half shows the stop from above (`PitRender`). The AI plans its own stops (`DriverRacing`) |
@@ -99,7 +100,14 @@ The engine is based on *Top Gear* (Gremlin Graphics / Kemco, 1992; *Top Racer* i
   - no second chance: a race of a cup cannot be restarted;
   - two players score alone but go on as a team: one of them qualified is enough;
   - the winner screen shows an original driver, in the color of the winner's car;
-  - left out for now: lap records, a single-track mode in the menu, bots that get faster from cup to cup, sound.
+  - left out for now: lap records, a single-track mode in the menu, bots that get faster from cup to cup.
+- Decided in phase 4 (`.claude/plans/phase_4.md`):
+  - fast 16-bit rock and synth, all original, made by our own script, with no new dependency and no downloaded sound;
+  - every track has its own song, looping, with its own melody, groove and opening: two songs must not begin alike;
+  - volumes last until the game closes; `.env` holds the first values;
+  - `assets/music/` stays under 20 MB in all;
+  - Claude cannot hear: it measures (levels, clicks, loop, notes) and says which sounds nobody has listened to yet;
+  - left out for now: voices, saved settings, song names on screen, another song on the last lap.
 - Ask before choosing among options the reference leaves open.
 - Make roadside props and backgrounds with the `pixel-art` skill, in the project's own style.
 - When the user approves a plan, save its final version as `.claude/plans/<snake_case_name>.md`. Keep one file per plan, holding only the latest approved version (no rejected drafts).
@@ -123,6 +131,7 @@ python3 -m src.main        # needs a display; closing the window quits (ESC quit
 python3 .claude/scripts/capture_frames.py <script.txt | folder | --inline "..."> --out <folder outside the repo>
 python3 .claude/scripts/capture_frames.py --track <id | file.json> --tour --out <folder outside the repo>
 python3 .claude/scripts/highlight_gif.py [record_file.txt] [--moments n] [--format gif|mp4|both]
+python3 .claude/scripts/render_audio.py [--check] [name ...]
 ```
 - Always run as the module `src.main` from the repo root, never as a single file.
 - There is no automated test command. Validate a change by running the app and checking the result visually, or headless with the capture driver (below).
@@ -133,17 +142,22 @@ python3 .claude/scripts/highlight_gif.py [record_file.txt] [--moments n] [--form
   - `F12` saves the 256×224 canvas as a PNG in `CAPTURE_DIR` (default: the system temp folder, `retrogear_captures`).
   - `F11` starts recording in a race (it restarts the race and shows a blinking `REC`), and pressing it again writes `record_<date>_<time>.txt` to `CAPTURE_DIR`. The file is an input script that starts with the race choices as `set` lines and logs player 2's keys as `p2_<action>`, so it replays exactly. A race of a cup replays outside the cup, with the default bot colors.
 - **Headless driver `.claude/scripts/capture_frames.py`:**
-  - It runs the real engine with the SDL dummy driver and does not read `.env`. It sets `START_SCREEN=race`, so the race opens directly and old scripts and recordings still run (`set screen=<0..10>` opens the menus, `set cup=<1..6>` a cup). It injects real key events, steps at a fixed 1/60 s and writes size-capped contact sheets (`<script>_sheet_n.png`, `<script>_zoom_n.png`) plus one `debug_state()` line per capture. Open the sheets with the Read tool.
+  - It runs the real engine with the SDL dummy driver and does not read `.env`. It sets `START_SCREEN=race`, so the race opens directly and old scripts and recordings still run (`set screen=<0..11>` opens the menus, 11 being OPTIONS, `set cup=<1..6>` a cup). It injects real key events, steps at a fixed 1/60 s and writes size-capped contact sheets (`<script>_sheet_n.png`, `<script>_zoom_n.png`) plus one `debug_state()` line per capture. Open the sheets with the Read tool.
   - `--out` must be outside the repository (use the scratchpad). Other options: `--keep-frames`, `--baseline <earlier out>` (share of changed pixels), `--verbose`.
   - `--track <id | file.json>` runs on another track (default `green_hills`; the driver sets `TRACK` itself). `--tour` adds a script that captures the start of every segment. A track file with problems exits with 2 and lists each problem.
-  - Input scripts live in `.claude/scripts/capture_scripts/`, one per feature (37 scripts, on Green Hills; `menu_flow`, `results_times` and the `cup_*` scripts go through the menus and race in a cup). Scripts for another track live in a subfolder named after it and run separately with `--track` (`red_dunes/`: `pit_stop`, `pit_race`; `night_avenue/`: `night_pool`, `race`; the other stages from 3 on: `race`, plus `pit_stop` on the 5 harbor tracks). Run the whole folder after a change; a full pass of the main folder takes about 50 s, mostly the scripts that drive full races. The script format is described at the top of `capture_frames.py`. The commands are `hold`, `release`, `tap`, `wait`, `wait_frames`, `wait_until`, `set` and `capture` (with optional `crop=` and `zoom=`), plus `expect` checks. `set` teleports, sets the field (`traffic`, `rival_gap`, `autopilot`, `autopilot_2`), changes a race choice and rebuilds the race (`players`, `car`, `car_2`, `gearbox`, `gearbox_2`), opens a screen (`screen`) or sets up a cup (`cup`, `cup_race=<1..4>` with the earlier races won, `cup_points` for player 1's points). The actions are the race keys (now with `gear_down` / `gear_up`), `p2_<action>` for player 2 and `menu_up/down/left/right/confirm/back`.
+  - `--sound` also saves what the game would play as `<script>.wav`: one script, in real time.
+  - Input scripts live in `.claude/scripts/capture_scripts/`, one per feature (39 scripts, on Green Hills; `menu_flow`, `results_times` and the `cup_*` scripts go through the menus and race in a cup). Scripts for another track live in a subfolder named after it and run separately with `--track` (`red_dunes/`: `pit_stop`, `pit_race`, `sound_pit`; `night_avenue/`: `night_pool`, `race`; the other stages from 3 on: `race`, plus `pit_stop` on the 5 harbor tracks). Each `race` script, and `sound_pit` on Red Dunes, also checks that the track plays its own song (`expect music==<stage>`; 0 is the menu music, -1 none), and `sound_events` counts the short sounds. Run the whole folder after a change; a full pass of the main folder takes about 50 s, mostly the scripts that drive full races. The script format is described at the top of `capture_frames.py`. The commands are `hold`, `release`, `tap`, `wait`, `wait_frames`, `wait_until`, `set` and `capture` (with optional `crop=` and `zoom=`), plus `expect` checks. `set` teleports, sets the field (`traffic`, `rival_gap`, `autopilot`, `autopilot_2`), changes a race choice and rebuilds the race (`players`, `car`, `car_2`, `gearbox`, `gearbox_2`), opens a screen (`screen`) or sets up a cup (`cup`, `cup_race=<1..4>` with the earlier races won, `cup_points` for player 1's points). The actions are the race keys (now with `gear_down` / `gear_up`), `p2_<action>` for player 2 and `menu_up/down/left/right/confirm/back`.
   - A script that tests only the player's car starts with `set traffic=0` and `set rival_gap=-1000`, like the existing ones.
   - Exit code: 0 ok, 1 a failed `expect` or a timeout, 2 a script error or a track error.
 - **Race highlights `.claude/scripts/highlight_gif.py`:**
-  - It finds the best moments of a race, driven by the AI or replayed from an `F11` recording (one or two players), and saves them as GIF or MP4. It is built on `capture_frames.py` and needs `ffmpeg` in the PATH (a system tool, not a Python dependency).
+  - It finds the best moments of a race, driven by the AI or replayed from an `F11` recording (one or two players), and saves them as GIF or MP4. It is built on `capture_frames.py` and needs `ffmpeg` in the PATH (a system tool, not a Python dependency). `--sound` puts the sound of the game in an MP4.
   - `--out` must be outside the repository (default: `retrogear_captures` in the system temp folder). The other options and the exit codes are described at the top of the script. Only the `preview` and `update-docs` skills replace `preview/preview.gif`.
+- **Music and effects `.claude/scripts/render_audio.py`:**
+  - It renders `assets/<music|sounds>/raw/<name>.json` to `<name>.ogg` (songs, stereo loops) or `<name>.wav` (effects, mono), in pure Python plus `ffmpeg`. With no name it renders everything, which takes a few minutes.
+  - `--check` measures sources and exports: length, loudness, size, clipping, clicks at the loop, notes out of the scale, and melodies or grooves shared by two songs. It does not compare how two songs begin.
+  - The source format is at the top of the script; how to write a song is in `tracks/README.md` ("Songs").
 - **Keep the simulation deterministic** so captures and recordings replay exactly:
-  - logic only in `RetroGearEngine.step()` with a fixed step and a fixed order (in a race: the humans, then `FieldRacing.update`, then the views; in the ending: many race steps per step, without the views; outside it: `FlowRacing` and the menus' `DemoRacing`);
+  - logic only in `RetroGearEngine.step()` with a fixed step and a fixed order (in a race: the humans, then `FieldRacing.update`, then the views, then `SoundRacing`, which only reads the race; in the ending: many race steps per step, without the views; outside it: `FlowRacing` and the menus' `DemoRacing`);
   - input only from key events (no `pygame.key.get_pressed`);
   - no randomness or wall clock inside a step: the only chance (AI choices, speech lines, the grid of a cup) is `MathTools.hash01`, a stateless hash.
 
@@ -158,10 +172,11 @@ python3 .claude/scripts/highlight_gif.py [record_file.txt] [--moments n] [--form
 
 ## Architecture
 ```
-src/main.py                       entry: load_dotenv → managers → locator ('env', 'logging', 'assets') → engine.run()
+src/main.py                       entry: load_dotenv → managers → locator ('env', 'logging', 'assets', 'sounds') → engine.run()
 src/manager/                      EnvManager (.env → UPPER_CASE attrs), LoggingManager (loguru), LocatorManager (service locator),
                                   AssetManager (indexes PNGs by name from assets/<category>/, lazy loading, sprite sheet frames,
-                                  nearest-neighbor scaled cache)
+                                  nearest-neighbor scaled cache), SoundManager (indexes music and effects by name, sets the
+                                  audio format before pygame starts, cuts the engine loops)
 src/utils/singleton_meta.py       SingletonMeta metaclass
 src/json/logging/                 loguru config (level/format; no file path → stdout only)
 src/retrogear/engine/             RetroGearEngine: pygame init, 256×224 canvas + integer upscale, two view subsurfaces,
@@ -169,6 +184,7 @@ src/retrogear/engine/             RetroGearEngine: pygame init, 256×224 canvas 
                                   key maps from the menu choices or the cup), restart_race() (humans, FieldRacing, top and bottom ViewRender),
                                   update(dt) → fixed step(1/60): menus (flow), race (humans → field → views)
                                   or ending (step_ending: the field finishes behind the black screen);
+                                  the sound plays once per frame, after the steps; F9 mutes;
                                   render → canvas; F11/F12, debug_state() / debug_set()
 src/retrogear/interface/          IEngine(ABC): event / update / render
 src/retrogear/racing/             data model: SegmentRacing → SubSegmentRacing (×DISTANCE_PER_LENGTH), TrackRacing (+ props, pit),
@@ -179,7 +195,8 @@ src/retrogear/racing/             data model: SegmentRacing → SubSegmentRacing
                                   RacerRacing (one entrant: car, race, driver, color), FieldRacing (grid, AI steps, car-vs-car
                                   bumps, standings), DriverRacing (AI → player inputs, pit plans), InputRacing (key events →
                                   actions, one key map each), InputRecorderRacing (F11), FlowRacing (screens and menu choices,
-                                  cups, pause), ChampionshipLibraryRacing (loads and validates championships.json),
+                                  cups, pause, options and volumes), SoundRacing (what should sound: events, loops, engines,
+                                  song), ChampionshipLibraryRacing (loads and validates championships.json),
                                   ChampionshipRacing (one cup: grid drivers, points, ranking), DemoRacing (the AI race
                                   behind the menus)
 src/retrogear/render/             ViewRender: one half of the split screen (its own RacingRender camera, CarRender, PitRender, HudRender)
@@ -189,7 +206,8 @@ src/retrogear/render/             ViewRender: one half of the split screen (its 
                                   BitmapFontRender, PitRender (the pit stop from above),
                                   MenuRender (the screens outside the race, the ending and the pause), ChampionshipRender (CUP,
                                   CUP TRACKS, STANDINGS, WINNER, ALL CUPS), TitleRender (title and menu background:
-                                  DemoRacing at sunset, logo, START / QUIT plates)
+                                  DemoRacing at sunset, logo, START / OPTIONS / QUIT plates),
+                                  SoundRender (plays what SoundRacing asks for: channels, volumes, fades, the song)
 src/retrogear/utils/              ColorPalette (RGB constants), MathTools (static math helpers), CaptureTools (size-capped PNGs)
 tracks/                           track files (<id>.json, schema version 1), by stage: green_hills, red_dunes (pit), five
                                   groups in the order mesa, coast, night, harbor (pit):
@@ -202,7 +220,7 @@ tracks/                           track files (<id>.json, schema version 1), by 
                                   cups championships.json, prop catalog props.json, tutorial README.md
 .claude/scripts/                  capture_frames.py (headless capture driver), capture_scripts/*.txt (input scripts;
                                   each <track_id>/ subfolder runs with --track <track_id>),
-                                  highlight_gif.py (best race moments as GIF or MP4)
+                                  highlight_gif.py (best race moments as GIF or MP4), render_audio.py (songs and effects)
 .claude/plans/                    project plans, one .md per plan, each in its final approved version
 .claude/reference/                study of the reference game's tracks (top_gear_usa.md)
 .claude/skills/                   pixel-art (art workflow), update-docs (/update-docs: CLAUDE.md, README.md, changelog.txt),
@@ -212,11 +230,12 @@ tracks/                           track files (<id>.json, schema version 1), by 
 changelog.txt                     dated log of changes, newest first (new dates and entries go on top)
 assets/<category>/                PNG exports by category (car, drivers, effects, hud, props, landscapes)
 assets/<category>/raw/            editable sources (.pxo / .pvx), same name as the PNG
+assets/music/, assets/sounds/     songs (.ogg) and effects (.wav), with their .json sources in raw/
 preview/                          README gif (preview.gif, replaced by /preview and /update-docs), and the preview museum: README.md
                                   (page), history/ (past gifs) and history/thumbs/ (light copies shown in the main README);
                                   entries are added only when the user asks
 ```
-- **Import order is critical.** `main.py` registers `'env'`, `'logging'` and `'assets'` in the `LocatorManager` **before** it imports the engine, because the domain modules read the locator at import time. For example, `SettingsRacing.MAX_VISIBLE_SLICE_Z` uses `env.RENDER_HEIGHT`, and the renderers read `'assets'`. A new module must never be imported before that registration.
+- **Import order is critical.** `main.py` registers `'env'`, `'logging'`, `'assets'` and `'sounds'` in the `LocatorManager` **before** it imports the engine, because the domain modules read the locator at import time. For example, `SettingsRacing.MAX_VISIBLE_SLICE_Z` uses `env.RENDER_HEIGHT`, the renderers read `'assets'`, and the sound modules read `'sounds'`. A new module must never be imported before that registration.
 - **Each view's camera follows its car.** `RetroGearEngine.follow_camera()` calls `ViewRender.follow()` for both views, which puts the camera `CAR_Z_OFFSET` slices behind the followed car, offset by its lane `x` (-1 left road edge, +1 right road edge) against the eased view width. The followed car stays fixed at the bottom center of its view. The camera leaves its car twice (`ViewRender.free_camera`), and the car is then drawn as traffic: it flies in from `INTRO_DISTANCE` slices behind during the first `INTRO_TIME` seconds of the countdown, and it stops just past the gantry at the finish (`ViewRender.park`), while a `DriverRacing` drives the finished human's car on (`RetroGearEngine.cooldown_drivers`).
 - **World scale comes from the car.** `SettingsRacing` derives `CAR_Z_OFFSET`, `PROP_WORLD_SCALE` and the hit widths from the car's screen size and the projection, so props match the car's pixel density at its depth. `CAR_PERSPECTIVE` keeps its phase 1 value (92/105), so the 112-row views changed neither the world scale nor the physics; `CAMERA_HEIGHT` and `ELEVATION_SCALE` fit the projection to a view.
 - **Frame order, per view:** road, far props and cars, then the view's own car, then near props and cars (or, while its car is in the pit, `PitRender`'s view from above instead), then the HUD. The engine then draws the 1-px divider, a lone player's own result after `FINISH_HOLD` (with 2 players, a `PRESS ENTER` prompt once both have ended) and the pause menu or the fade of the ending over the full canvas. Outside a race, `MenuRender` draws the whole canvas over `TitleRender`'s scene.
@@ -306,7 +325,8 @@ preview/                          README gif (preview.gif, replaced by /preview 
   - Export the PNG to the parent folder of `raw/`.
   - `cactus`, `grass_model_1` and `tree_model_1` have both. Their PNG matches the `.pvx`, and the `.pxo` holds the earlier drawing, so do not export from that `.pxo`: it would bring back the old image.
   - Assets with several states of one object (gauge levels, animation frames) are one horizontal sprite sheet named `<name>_sprite.png` (`tacho_sprite`, `fuel_gauge_sprite`), split in code. See the `pixel-art` skill.
-- List new assets in the README galleries.
+- **Audio:** `assets/music/` and `assets/sounds/` follow the same rule, with a `.json` source in `raw/` and the export from `render_audio.py` in the parent folder. A race song is named after its track, a jingle `jingle_<name>`, an engine `engine_<color>`. Change the source and render it again, never the export.
+- List new images in the README galleries.
 - If the `pivxel` MCP tools are missing from the session, ask the user to open the Pivxel app and enable the server in `/mcp`. Do not silently switch to another method.
 - **Never modify or overwrite existing assets** unless explicitly asked.
 

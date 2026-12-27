@@ -9,8 +9,11 @@
   "fuel_use": 1.85,
   "pit": { "at": 1450, "length": 110, "side": "left", "note": "on the seven-lane main straight, ending 90 slices before the line" },
 
+  "music": "dockside",
+
   "theme": {
     "backdrop": "landscape_6",
+    "ambience": "sea",
     "sky": ["#6c8498", "#ccd8dc"],
     "grass": ["#4c7a50", "#447048"],
     "road": ["#40444a", "#4b4f56"],

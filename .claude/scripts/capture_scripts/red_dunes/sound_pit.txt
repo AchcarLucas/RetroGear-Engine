@@ -1,0 +1,25 @@
+# track: red_dunes (run with --track red_dunes)
+# the sounds of a pit stop, once each: the call before the pit, and the tank when it is full
+set traffic=0
+set rival_gap=-1000
+wait_until state==1 timeout=5
+wait 0.1
+expect music==2
+set z=2900
+set x=-0.3
+set speed=58
+set fuel=0.15
+wait_frames 1
+set z=3000
+wait 0.1
+# three beeps, GO, gear, low fuel and the pit call
+expect sound_events==7
+set x=-0.7
+set z=3205
+hold accelerate
+wait_until in_pit==1 timeout=9
+release accelerate
+expect pit_stops==1
+wait_until fuel>=1 timeout=9
+wait 0.2
+capture full

@@ -8,8 +8,11 @@
 
   "fuel_use": 1.25,
 
+  "music": "night_avenue",
+
   "theme": {
     "backdrop": "landscape_5",
+    "ambience": "night",
     "sky": ["#05070f", "#1c2c5c"],
     "grass": ["#0e1712", "#0b130e"],
     "road": ["#1a1c22", "#202229"],

@@ -32,10 +32,15 @@
                                                or the field: traffic=<n> keeps n of the 18 bots (0: only the rival),
                                                rival_gap=<slices> puts the rival ahead (negative: behind) in the
                                                player's lane at its speed, autopilot=<cap> lets an AI driver take
-                                               the player's car (0: keys again)
+                                               the player's car (0: keys again), autopilot_2 the second player's,
+                                               or the race choices, which rebuild the race: players=1|2,
+                                               car / car_2=<1..4>, gearbox / gearbox_2=0|1 (1: manual),
+                                               or screen=<0..5> (title, players, car, track, race, results)
         capture <label> [crop=x,y,w,h] [zoom=N]
         expect <var><op><number>
-    Actions: accelerate, brake, left, right, nitro, restart, plus record (F11) and snapshot (F12).
+    Actions: accelerate, brake, left, right, nitro, restart, gear_down, gear_up, the second player's
+    p2_<action>, menu_up / down / left / right / confirm / back, plus record (F11) and snapshot (F12).
+    The race opens directly (START_SCREEN=race): ENTER restarts it, until 'set screen=' opens the menus.
     Operators: >= <= == != > <. Variables: the keys of engine.debug_state().
 
     Exit code: 0 = ok, 1 = a failed expect or a timeout, 2 = script error, track error or refused --out.
@@ -65,8 +70,8 @@ DEFAULT_TRACK = "green_hills"
 # --tour waits out the countdown and the GO sign before its first capture
 TOUR_WAIT = 4.5
 
-EXPRESSION = re.compile(r"^([a-z_]+)\s*(>=|<=|==|!=|>|<)\s*(-?\d+(?:\.\d+)?)$")
-ASSIGNMENT = re.compile(r"^([a-z_]+)\s*=\s*(-?\d+(?:\.\d+)?)$")
+EXPRESSION = re.compile(r"^([a-z_][a-z0-9_]*)\s*(>=|<=|==|!=|>|<)\s*(-?\d+(?:\.\d+)?)$")
+ASSIGNMENT = re.compile(r"^([a-z_][a-z0-9_]*)\s*=\s*(-?\d+(?:\.\d+)?)$")
 LABEL = re.compile(r"^[A-Za-z0-9_\-]+$")
 
 OPERATORS = {
@@ -158,6 +163,7 @@ def setup_environment(out_dir: Path, verbose: bool, track: str):
         "FPS": str(FPS),
         "CAPTURE_DIR": str(out_dir / "captures"),
         "TRACK": track,
+        "START_SCREEN": "race",
     })
 
 
@@ -183,6 +189,14 @@ def boot():
 
     from src.retrogear.engine.retrogear_engine import RetroGearEngine
     return env, RetroGearEngine
+
+
+def script_actions(settings, engine_class) -> list:
+    """
+        Every action a script may press: both players' keys, the menus' and the debug ones.
+    """
+    second_player = [f"{engine_class.SECOND_PLAYER}{action}" for action in settings.KEY_ACTIONS_P2]
+    return [*settings.KEY_ACTIONS, *settings.KEY_ACTIONS_MENU, *DEBUG_ACTIONS, *second_player]
 
 
 # -------------------------
@@ -346,7 +360,7 @@ class ScriptRunner():
             return self.settings.KEY_RECORD
         if action == 'snapshot':
             return self.settings.KEY_CAPTURE
-        return self.settings.KEY_ACTIONS[action][0]
+        return self.engine.key_for(action)
 
     def post_key(self, action: str, down: bool):
         pygame = self.pygame
@@ -447,8 +461,9 @@ class ScriptRunner():
             print(f"  [{self.name}] released at the end: {', '.join(self.held)}")
         for action in list(self.held):
             self.post_key(action, False)
-        if len(self.engine.input_racing.held_actions()) > 0:
-            print(f"  [{self.name}] WARNING: still held: {self.engine.input_racing.held_actions()}")
+        still_held = [action for human_input in self.engine.inputs for action in human_input.held_actions()]
+        if len(still_held) > 0:
+            print(f"  [{self.name}] WARNING: still held: {still_held}")
 
         if self.failed:
             code = 1
@@ -532,7 +547,7 @@ def main():
     from src.retrogear.racing.track_library_racing import TrackLibraryRacing
     from src.retrogear.utils.capture_tools import CaptureTools
 
-    actions = list(SettingsRacing.KEY_ACTIONS.keys()) + list(DEBUG_ACTIONS)
+    actions = script_actions(SettingsRacing, RetroGearEngine)
     exit_code = 0
 
     if args.track != DEFAULT_TRACK:

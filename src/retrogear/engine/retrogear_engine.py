@@ -6,6 +6,7 @@ from datetime import datetime
 from src.retrogear.interface.engine_interface import IEngine
 
 from src.retrogear.render.view_render import ViewRender
+from src.retrogear.render.menu_render import MenuRender
 
 from src.retrogear.racing.track_racing import TrackRacing
 from src.retrogear.racing.track_library_racing import TrackLibraryRacing
@@ -14,6 +15,7 @@ from src.retrogear.racing.race_racing import RaceRacing
 from src.retrogear.racing.racer_racing import RacerRacing
 from src.retrogear.racing.field_racing import FieldRacing
 from src.retrogear.racing.driver_racing import DriverRacing
+from src.retrogear.racing.flow_racing import FlowRacing
 from src.retrogear.racing.input_racing import InputRacing
 from src.retrogear.racing.input_recorder_racing import InputRecorderRacing
 from src.retrogear.racing.settings_racing import SettingsRacing
@@ -34,7 +36,15 @@ logging = locator.get_locator('logging')
 
 class RetroGearEngine(IEngine):
     # values the debug tools may set (DEBUG_MODE=true only)
-    DEBUG_SET_KEYS = ('z', 'camera_z', 'x', 'speed', 'fuel', 'nitro', 'lap', 'traffic', 'rival_gap', 'autopilot')
+    DEBUG_SET_KEYS = (
+        'z', 'camera_z', 'x', 'speed', 'fuel', 'nitro', 'lap', 'traffic', 'rival_gap', 'autopilot', 'autopilot_2',
+        'screen', 'players', 'car', 'car_2', 'gearbox', 'gearbox_2'
+    )
+    # these rebuild the race (a recording starts with them)
+    SETUP_KEYS = ('players', 'car', 'car_2', 'gearbox', 'gearbox_2')
+
+    # prefix of the second player's actions in recordings and scripts
+    SECOND_PLAYER = 'p2_'
 
     def __init__(self,
                  caption="Retro Gear - Engine",
@@ -97,7 +107,9 @@ class RetroGearEngine(IEngine):
         ]
 
         # input and debug tools
-        self.input_racing = InputRacing()
+        self.inputs = [InputRacing()]
+        self.input_racing = self.inputs[0]
+        self.menu_input = InputRacing(SettingsRacing.KEY_ACTIONS_MENU)
         self.input_recorder = InputRecorderRacing()
         self.capture_requested = False
         self.last_capture_path = None
@@ -108,27 +120,65 @@ class RetroGearEngine(IEngine):
 
     def setup_race(self):
         '''
-            Load the track named in .env TRACK and start a race.
+            Load the track named in .env TRACK and prepare a race; the menus open over it.
         '''
-        self.racing_track: TrackRacing = TrackLibraryRacing.load(env.TRACK)
+        self.flow = FlowRacing(track=env.TRACK, direct=env.START_SCREEN == 'race')
+        self.menu_render = MenuRender(self.flow)
+
+        self.loaded_track = None
+        self.start_race()
+
+    def start_race(self):
+        '''
+            Race with the choices of the menus.
+        '''
+        if self.loaded_track != self.flow.track:
+            self.racing_track: TrackRacing = TrackLibraryRacing.load(self.flow.track)
+            self.loaded_track = self.flow.track
+
+        self.setup_inputs()
         self.restart_race()
+
+    def setup_inputs(self):
+        '''
+            One key map per human; alone, the player has both the arrows and WASD.
+        '''
+        if len(self.inputs) == self.flow.players:
+            return
+        if self.flow.players == 1:
+            self.inputs = [InputRacing()]
+        else:
+            self.inputs = [InputRacing(SettingsRacing.KEY_ACTIONS_P1), InputRacing(SettingsRacing.KEY_ACTIONS_P2)]
+        self.input_racing = self.inputs[0]
+
+    def make_human(self, index: int) -> RacerRacing:
+        spec = SettingsRacing.CARS[self.flow.cars[index]]
+        return RacerRacing(
+            car=PlayerRacing(self.racing_track, spec=spec, manual=self.flow.manuals[index], guided=True),
+            race=RaceRacing(laps=self.racing_track.laps),
+            color=spec.color
+        )
 
     def restart_race(self):
         '''
             Fresh player, field, race and views on the same track (same state as a new engine).
         '''
-        self.player_racing = PlayerRacing(self.racing_track)
-        self.race_racing = RaceRacing(laps=self.racing_track.laps)
-        self.player_racer = RacerRacing(car=self.player_racing, race=self.race_racing)
+        self.humans = [self.make_human(index) for index in range(self.flow.players)]
 
-        self.field_racing = FieldRacing(self.racing_track, self.player_racer)
+        # player 1, under the names the debug tools use
+        self.player_racer = self.humans[0]
+        self.player_racing = self.player_racer.car
+        self.race_racing = self.player_racer.race
+
+        self.field_racing = FieldRacing(self.racing_track, self.humans)
+        self.menu_render.field_racing = self.field_racing
 
         self.player_view = ViewRender(
             racing_track=self.racing_track,
             racer=self.player_racer,
             field_racing=self.field_racing,
             input_recorder=self.input_recorder,
-            show_banner=False
+            show_banner=self.flow.players > 1
         )
         self.rival_view = ViewRender(
             racing_track=self.racing_track,
@@ -142,10 +192,11 @@ class RetroGearEngine(IEngine):
         self.car_render = self.player_view.car_render
         self.hud_render = self.player_view.hud_render
 
-        # debug only: an AI driver at the player's wheel
-        self.autopilot = None
+        # debug only: AI drivers at the humans' wheels
+        self.autopilots = [None] * len(self.humans)
 
-        self.input_racing.end_step()
+        for human_input in self.inputs:
+            human_input.end_step()
         self.follow_camera()
 
         logging.info("race ready")
@@ -181,23 +232,35 @@ class RetroGearEngine(IEngine):
         '''
         if(event.type == pygame.QUIT):
             self.running = False
-        if(event.type == pygame.KEYDOWN):
-            if(event.key == pygame.K_ESCAPE):
-                self.running = False
 
         if env.DEBUG_MODE and event.type == pygame.KEYDOWN:
             if event.key == SettingsRacing.KEY_RECORD:
-                self.toggle_recording()
+                if self.flow.running:
+                    self.toggle_recording()
                 return
             if event.key == SettingsRacing.KEY_CAPTURE:
                 self.capture_requested = True
                 return
 
-        for action, pressed in self.input_racing.event(event):
-            self.input_recorder.log_key(action, pressed)
+        self.menu_input.event(event)
+        self.race_keys(event)
 
         for view in self.views:
             view.event(event)
+
+    def race_keys(self, event):
+        '''
+            Keys of the humans. Held keys are followed on every screen, so a key let go during
+            a pause is known; one-press actions count (and are recorded) only while racing.
+        '''
+        for index, human_input in enumerate(self.inputs):
+            prefix = self.SECOND_PLAYER if index == 1 else ''
+            for action, pressed in human_input.event(event):
+                edge = pressed and action in SettingsRacing.EDGE_ACTIONS
+                if edge and (not self.flow.running or (action == 'restart' and not self.flow.direct)):
+                    human_input.consume(action)
+                    continue
+                self.input_recorder.log_key(f"{prefix}{action}", pressed)
 
     def update(self, delta_time):
         '''
@@ -220,58 +283,102 @@ class RetroGearEngine(IEngine):
             One fixed simulation step
         '''
         self.step_count += 1
+
+        if not self.flow.running:
+            self.step_menu(delta_time)
+        elif self.menu_input.consume('menu_back'):
+            self.flow.pause()
+        elif not self.flow.direct and self.race_over() and self.menu_input.consume('menu_confirm'):
+            self.stop_recording()
+            self.flow.go(FlowRacing.SCREEN_RESULTS)
+        else:
+            self.step_race(delta_time)
+
+        self.menu_input.end_step()
+
+    def step_menu(self, delta_time):
+        '''
+            Menus, pause and results: the race is not stepped
+        '''
+        command = self.flow.update(self.menu_input)
+        self.menu_render.update(delta_time)
+
+        if command == FlowRacing.QUIT:
+            self.running = False
+        elif command is not None:
+            self.stop_recording()
+            self.start_race()
+        elif not self.flow.in_race:
+            self.stop_recording()
+
+    def race_over(self) -> bool:
+        '''
+            Every human has finished or run dry
+        '''
+        return all(human.race.ended for human in self.humans)
+
+    def step_race(self, delta_time):
+        '''
+            The humans, then the field, then the views
+        '''
         self.input_recorder.tick()
 
-        if self.input_racing.consume('restart'):
+        if self.flow.direct and self.input_racing.consume('restart'):
             self.restart_race()
 
-        race = self.race_racing
-        player = self.player_racing
-        controls = race.racing
-
-        race.update(delta_time)
-
-        steer, accelerate, brake, nitro = self.player_inputs(delta_time, controls)
-
-        crossings = player.update(
-            delta_time,
-            steer=steer,
-            accelerate=accelerate,
-            brake=brake or race.state == RaceRacing.STATE_FINISHED,
-            nitro=nitro,
-            active=controls
-        )
-
-        for _ in range(crossings):
-            race.cross_line()
-
-        if player.fuel <= 0.0 and player.speed < SettingsRacing.OUT_OF_FUEL_SPEED:
-            race.run_out_of_fuel()
+        for index in range(len(self.humans)):
+            self.step_human(index, delta_time)
 
         self.field_racing.update(delta_time)
 
         for view in self.views:
             view.update(delta_time)
 
-        self.input_racing.end_step()
+        for human_input in self.inputs:
+            human_input.end_step()
 
-    def player_inputs(self, delta_time: float, controls: bool) -> tuple:
-        '''
-            (steer, accelerate, brake, nitro) from the keys, or from the autopilot (debug).
-        '''
-        if not controls:
-            return 0, False, False, False
+    def step_human(self, index: int, delta_time: float):
+        race = self.humans[index].race
+        car = self.humans[index].car
+        controls = race.racing
 
-        if self.autopilot is not None:
-            inputs = self.autopilot.inputs(self.player_racer, self.field_racing, delta_time)
-            return inputs['steer'], inputs['accelerate'], inputs['brake'], inputs['nitro']
+        race.update(delta_time)
 
-        return (
-            self.input_racing.steer,
-            self.input_racing.accelerate,
-            self.input_racing.brake,
-            self.input_racing.consume('nitro')
+        inputs = self.human_inputs(index, delta_time) if controls else {}
+
+        crossings = car.update(
+            delta_time,
+            steer=inputs.get('steer', 0),
+            accelerate=inputs.get('accelerate', False),
+            brake=inputs.get('brake', False) or race.state == RaceRacing.STATE_FINISHED,
+            nitro=inputs.get('nitro', False),
+            active=controls,
+            gear_up=inputs.get('gear_up', False),
+            gear_down=inputs.get('gear_down', False)
         )
+
+        for _ in range(crossings):
+            race.cross_line()
+
+        if car.fuel <= 0.0 and not car.pit.active and car.speed < SettingsRacing.OUT_OF_FUEL_SPEED:
+            race.run_out_of_fuel()
+
+    def human_inputs(self, index: int, delta_time: float) -> dict:
+        '''
+            Inputs of one human from the keys, or from its autopilot (debug).
+        '''
+        if self.autopilots[index] is not None:
+            return self.autopilots[index].inputs(self.humans[index], self.field_racing, delta_time)
+
+        human_input = self.inputs[index]
+        return {
+            'steer': human_input.steer,
+            'accelerate': human_input.accelerate,
+            'brake': human_input.brake,
+            'nitro': human_input.consume('nitro'),
+            'gear_up': human_input.consume('gear_up'),
+            'gear_down': human_input.consume('gear_down')
+        }
 
     def follow_camera(self):
         '''
@@ -304,14 +411,28 @@ class RetroGearEngine(IEngine):
         '''
             Draw the game at the internal resolution
         '''
+        if not self.flow.in_race:
+            self.menu_render.render(self.canvas)
+            return
+
+        # a lone player's results cover both halves, so the rival's banner gives way to them
+        if len(self.humans) == 1:
+            self.rival_view.hud_render.show_banner = not self.race_racing.ended
+
         for view, surface in zip(self.views, self.view_surfaces):
             view.render(surface)
 
         divider_y = SettingsRacing.VIEW_HEIGHT - 1
         pygame.draw.line(self.canvas, ColorPalette.SPLIT_LINE, (0, divider_y), (self.canvas.get_width() - 1, divider_y))
 
-        # the player's results cover both halves
-        self.hud_render.render_results(self.canvas)
+        # a lone player's results cover both halves; two players keep their banners
+        if len(self.humans) == 1:
+            self.hud_render.render_results(self.canvas)
+        elif self.race_over():
+            self.hud_render.render_prompt(self.canvas)
+
+        if self.flow.paused:
+            self.menu_render.render(self.canvas)
 
     # -------------------------
     # debug tools (DEBUG_MODE=true)
@@ -333,11 +454,54 @@ class RetroGearEngine(IEngine):
             F11: start recording (restarts the race) or stop and save the input script
         '''
         if self.input_recorder.active:
-            self.input_recorder.stop(env.CAPTURE_DIR)
+            self.stop_recording()
             return
 
         self.restart_race()
-        self.input_recorder.start(self.input_racing.held_actions())
+
+        held = self.input_racing.held_actions()
+        if len(self.inputs) > 1:
+            held += [f"{self.SECOND_PLAYER}{action}" for action in self.inputs[1].held_actions()]
+        self.input_recorder.start(held, setup=self.setup_lines())
+
+    def stop_recording(self):
+        if self.input_recorder.active:
+            self.input_recorder.stop(env.CAPTURE_DIR)
+
+    def setup_values(self) -> dict:
+        '''
+            The menu choices as numbers (cars from 1, gearbox 0 automatic / 1 manual)
+        '''
+        flow = self.flow
+        return {
+            'players': flow.players,
+            'car': flow.cars[0] + 1,
+            'car_2': flow.cars[1] + 1,
+            'gearbox': int(flow.manuals[0]),
+            'gearbox_2': int(flow.manuals[1]),
+        }
+
+    def setup_lines(self) -> list:
+        '''
+            Script lines that rebuild this race; the second player's only with two players
+        '''
+        lines = [f"# track: {self.flow.track}"]
+        for name, value in self.setup_values().items():
+            if self.flow.players > 1 or not name.endswith('_2'):
+                lines.append(f"set {name}={value}")
+        return lines
+
+    def key_for(self, action: str) -> int:
+        '''
+            First key of an action name (menu_*, p2_* or a race action) with the current key maps
+        '''
+        if action.startswith(self.SECOND_PLAYER):
+            keys = SettingsRacing.KEY_ACTIONS_P2[action[len(self.SECOND_PLAYER):]]
+        elif action in SettingsRacing.KEY_ACTIONS_MENU:
+            keys = SettingsRacing.KEY_ACTIONS_MENU[action]
+        else:
+            keys = self.input_racing.key_map[action]
+        return keys[0]
 
     def debug_state(self) -> dict:
         '''
@@ -364,6 +528,7 @@ class RetroGearEngine(IEngine):
             'nitro': player.nitro_left,
             'nitro_active': int(player.nitro_active),
             'offroad': int(player.offroad),
+            'skidding': int(player.skidding),
             'hits': player.hits,
             'curve': player.segment.racing_curve_factor,
             'position': field.position_of(self.player_racer),
@@ -377,6 +542,22 @@ class RetroGearEngine(IEngine):
             'rival_lap': rival.race.lap,
             'rival_hits': rival.car.hits,
             'rival_state': rival.race.state,
+            'rival_fuel': round(rival.car.fuel, 4),
+            'rival_nitro': rival.car.nitro_left,
+            'rival_gear': rival.car.gear,
+            'rival_in_pit': rival.car.pit.state,
+            'rival_pit_stops': rival.car.pit.stops,
+            'rpm': round(player.rpm_ratio, 3),
+            'in_pit': player.pit.state,
+            'pit_stops': player.pit.stops,
+            'pit_cars': sum(1 for racer in field.racers if racer.car.pit.stops > 0),
+            'most_stops': max(racer.car.pit.stops for racer in field.racers),
+            'dry_cars': sum(1 for racer in field.racers if racer.race.state == RaceRacing.STATE_OUT_OF_FUEL),
+            'finished_cars': len(field.finish_order),
+            'screen': self.flow.screen,
+            'paused': int(self.flow.paused),
+            'cursor': self.flow.cursor,
+            **self.setup_values(),
         }
 
     def debug_set(self, name: str, value: float) -> bool:
@@ -413,24 +594,47 @@ class RetroGearEngine(IEngine):
         elif name == 'rival_gap':
             self.field_racing.place_rival(value)
         elif name == 'autopilot':
-            self.set_autopilot(value)
+            self.set_autopilot(0, value)
+        elif name == 'autopilot_2':
+            self.set_autopilot(1, value)
+        elif name == 'screen':
+            self.flow.direct = False
+            self.flow.go(MathTools.clamp_range(int(value), FlowRacing.SCREEN_TITLE, FlowRacing.SCREEN_RESULTS))
+        elif name in self.SETUP_KEYS:
+            self.set_choice(name, int(value))
 
-        if self.autopilot is not None and name in ('z', 'camera_z', 'x'):
-            self.autopilot.target_x = None
+        if self.autopilots[0] is not None and name in ('z', 'camera_z', 'x'):
+            self.autopilots[0].target_x = None
 
         # a teleport shows its race position at once, not one step later
         self.field_racing.update_standings()
         self.follow_camera()
         return True
 
-    def set_autopilot(self, speed_cap: float):
+    def set_choice(self, name: str, value: int):
         '''
-            Debug: an AI driver at the player's wheel with this speed cap (0 = keys again).
+            Debug: change a menu choice and rebuild the race with it.
+        '''
+        flow = self.flow
+        index = 1 if name.endswith('_2') else 0
+        if name == 'players':
+            flow.players = MathTools.clamp_range(value, 1, 2)
+        elif name.startswith('car'):
+            flow.cars[index] = MathTools.clamp_range(value, 1, len(SettingsRacing.CARS)) - 1
+        else:
+            flow.manuals[index] = value > 0
+        self.start_race()
+
+    def set_autopilot(self, index: int, speed_cap: float):
+        '''
+            Debug: an AI driver at a human's wheel with this speed cap (0 = keys again).
             It fires its nitros like the rival but never blocks or catches up.
         '''
+        if index >= len(self.humans):
+            return
         if speed_cap <= 0.0:
-            self.autopilot = None
+            self.autopilots[index] = None
             return
 
-        self.autopilot = DriverRacing(seed=0, speed_cap=speed_cap, rival=True)
+        self.autopilots[index] = DriverRacing(seed=index * 1000, speed_cap=speed_cap, rival=True)
         logging.info(f"autopilot on, speed cap {speed_cap:.2f}")

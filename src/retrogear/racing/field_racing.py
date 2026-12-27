@@ -24,14 +24,16 @@ class FieldRacing():
     """
         Every car of a race: the starting grid, the AI racers' steps, car-vs-car contacts,
         the finish order and the standings.
-        - racers: grid order (0 = pole); the human and the rival share the back row
+        - racers: grid order (0 = pole); the human and the rival (or the second human) share the back row
+        - rival: the car of the bottom half, an AI or the second human
         - standings: finished cars by finish order, then by race distance, ties by grid order
     """
-    def __init__(self, racing_track: TrackRacing, human: RacerRacing):
+    def __init__(self, racing_track: TrackRacing, humans: List[RacerRacing]):
         self.racing_track = racing_track
         self.length: int = racing_track.get_max_distance()
 
-        self.human: RacerRacing = human
+        self.humans: List[RacerRacing] = list(humans)
+        self.human: RacerRacing = self.humans[0]
         self.rival: RacerRacing = None
         self.racers: List[RacerRacing] = []
 
@@ -73,6 +75,7 @@ class FieldRacing():
             self.lanes_at[index] if -narrowest[index] >= len(self.lanes_at[index]) else layout_of_count[-narrowest[index]]
             for index in range(len(subsegments))
         ]
+        self.keep_off_pit()
 
         self.curve_ahead = MathTools.window_max(curves, SettingsRacing.CURVE_LOOKAHEAD)
         self.straight_ahead = [value <= 0.0 for value in MathTools.window_max(curves, SettingsRacing.RIVAL_NITRO_LOOKAHEAD)]
@@ -83,6 +86,24 @@ class FieldRacing():
             if len(solid) > 0:
                 self.solid_props[z] = solid
         self.solid_slices = sorted(self.solid_props)
+
+    def keep_off_pit(self):
+        """
+            Along the pit, from PIT_LEAD slices before it, the lanes the AI picks from leave out the
+            pit lane and the lane beside the barrels (a car going in steers there on its own).
+        """
+        area = self.racing_track.pit
+        if area is None:
+            return
+
+        trimmed = {}
+        for index in range(area.at - SettingsRacing.PIT_LEAD, area.end):
+            z = index % self.length
+            layout = self.lanes_ahead[z]
+            if id(layout) not in trimmed:
+                kept = [center for center in layout if center * area.side < area.keep_off_x]
+                trimmed[id(layout)] = kept if len(kept) > 0 else layout
+            self.lanes_ahead[z] = trimmed[id(layout)]
 
     def slice_of(self, distance: float) -> int:
         return MathTools.floor(distance) % self.length
@@ -117,13 +138,15 @@ class FieldRacing():
     def build_grid(self):
         """
             Rows of two on the lanes either side of the center lane. Bots fill the rows from
-            the pole, faster to the front; the rival (right) and the human (left) share the back row.
+            the pole, faster to the front; the human (left) and the rival or the second human (right)
+            share the back row. Bots take the body colors no human drives.
         """
         count = max(2, SettingsRacing.RACE_CARS)
         bots = count - 2
         bot_rows = max(1, (bots + 1) // 2)
         back_row = (count - 1) // 2
         laps = self.racing_track.laps
+        colors = self.bot_colors()
 
         for index in range(bots):
             row = index // 2
@@ -135,26 +158,14 @@ class FieldRacing():
                 car=PlayerRacing(self.racing_track),
                 race=RaceRacing(laps=laps),
                 driver=DriverRacing(seed=index + 1, speed_cap=cap, block_chance=SettingsRacing.BLOCK_CHANCE),
-                color=SettingsRacing.OPPONENT_COLORS[index % len(SettingsRacing.OPPONENT_COLORS)],
+                color=colors[index % len(colors)],
                 grid_index=index
             )
             self.place(racer, row=row, side=index % 2)
             self.racers.append(racer)
 
-        self.rival = RacerRacing(
-            car=PlayerRacing(self.racing_track),
-            race=RaceRacing(laps=laps),
-            driver=DriverRacing(
-                seed=count,
-                speed_cap=SettingsRacing.RIVAL_SPEED,
-                block_chance=SettingsRacing.RIVAL_BLOCK_CHANCE,
-                rival=True,
-                catchup=True
-            ),
-            color=SettingsRacing.RIVAL_COLOR,
-            rival=True,
-            grid_index=count - 2
-        )
+        self.rival = self.humans[1] if len(self.humans) > 1 else self.make_rival(seed=count, laps=laps)
+        self.rival.grid_index = count - 2
         self.place(self.rival, row=back_row, side=1)
         self.racers.append(self.rival)
 
@@ -163,6 +174,29 @@ class FieldRacing():
         self.racers.append(self.human)
 
         logging.info(f"grid: {len(self.racers)} cars, {bots} bots, back row {back_row + 1}")
+
+    def bot_colors(self) -> list:
+        taken = [human.color for human in self.humans]
+        colors = [color for color in SettingsRacing.OPPONENT_COLORS if color not in taken]
+        # the red car (no color suffix) joins the bots when no human drives it
+        if None not in taken:
+            colors.append(None)
+        return colors
+
+    def make_rival(self, seed: int, laps: int) -> RacerRacing:
+        return RacerRacing(
+            car=PlayerRacing(self.racing_track),
+            race=RaceRacing(laps=laps),
+            driver=DriverRacing(
+                seed=seed,
+                speed_cap=SettingsRacing.RIVAL_SPEED,
+                block_chance=SettingsRacing.RIVAL_BLOCK_CHANCE,
+                rival=True,
+                catchup=True
+            ),
+            color=SettingsRacing.RIVAL_COLOR,
+            rival=True
+        )
 
     def place(self, racer: RacerRacing, row: int, side: int):
         """
@@ -200,8 +234,17 @@ class FieldRacing():
         """
         return [other for other in self.racers if other is not racer]
 
+    def nearest_human(self, racer: RacerRacing) -> RacerRacing:
+        """
+            The human closest to this racer along the race.
+        """
+        if len(self.humans) == 1:
+            return self.human
+        progress = self.progress(racer)
+        return min(self.humans, key=lambda human: abs(self.progress(human) - progress))
+
     def bots(self) -> List[RacerRacing]:
-        return [racer for racer in self.racers if not racer.human and not racer.rival]
+        return [racer for racer in self.racers if not racer.human and racer is not self.rival]
 
     # -------------------------
     # simulation
@@ -209,7 +252,7 @@ class FieldRacing():
 
     def update(self, delta_time: float):
         """
-            One step for the AI racers (the human was stepped by the engine), then contacts,
+            One step for the AI racers (the humans were stepped by the engine), then contacts,
             finishes and standings.
         """
         for racer in self.racers:
@@ -240,7 +283,7 @@ class FieldRacing():
         for _ in range(crossings):
             race.cross_line()
 
-        if car.fuel <= 0.0 and car.speed < SettingsRacing.OUT_OF_FUEL_SPEED:
+        if car.fuel <= 0.0 and not car.pit.active and car.speed < SettingsRacing.OUT_OF_FUEL_SPEED:
             race.run_out_of_fuel()
 
     def resolve_contacts(self):
@@ -257,6 +300,9 @@ class FieldRacing():
                 self.contact(first, second)
 
     def contact(self, first: RacerRacing, second: RacerRacing):
+        if first.car.pit.active or second.car.pit.active:
+            return
+
         gap = MathTools.wrap_delta(first.car.z, second.car.z, self.length)
         if abs(gap) >= SettingsRacing.CAR_LENGTH:
             return
@@ -270,10 +316,14 @@ class FieldRacing():
 
         front, back = (second, first) if gap > 0.0 else (first, second)
 
-        # the car behind pushes away from the one ahead (left when level, by grid order)
+        # the car behind pushes away from the one ahead (left when level, by grid order);
+        # in the single-file pit lane nobody is pushed sideways into the barrels
         side = MathTools.sign(back.car.x - front.car.x)
         if side == 0:
             side = -1 if back.grid_index < front.grid_index else 1
+        area = self.racing_track.pit
+        if area is not None and (area.in_lane(first.car.z, first.car.x) or area.in_lane(second.car.z, second.car.x)):
+            side = 0
 
         if abs(gap) >= SettingsRacing.CAR_LENGTH * 0.5 and back.car.speed > front.car.speed:
             back.car.bump(side=side, speed_limit=front.car.speed * SettingsRacing.BUMP_SPEED_FACTOR)
@@ -334,5 +384,6 @@ class FieldRacing():
 
         rival.car.x = human.car.x
         rival.car.speed = human.car.speed
-        rival.driver.target_x = None
+        if rival.driver is not None:
+            rival.driver.target_x = None
         self.update_standings()

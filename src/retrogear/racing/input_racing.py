@@ -17,11 +17,13 @@ class InputRacing():
         Player actions built from KEYDOWN/KEYUP events only (no polling), so injected
         events behave exactly like the keyboard.
         - held actions: accelerate, brake, left, right
-        - edge actions (pressed once): nitro, restart, read with consume()
+        - edge actions (pressed once): nitro, restart, gears, menu keys, read with consume()
+        'key_map' is one of the SettingsRacing.KEY_ACTIONS* maps (action -> keys).
     """
-    def __init__(self):
+    def __init__(self, key_map: dict = SettingsRacing.KEY_ACTIONS):
+        self.key_map = key_map
         self.key_actions = {}
-        for action, keys in SettingsRacing.KEY_ACTIONS.items():
+        for action, keys in key_map.items():
             for key in keys:
                 self.key_actions[key] = action
 

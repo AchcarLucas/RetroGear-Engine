@@ -27,9 +27,10 @@ class InputRecorderRacing():
         self.capture_count = 0
         self.last_path = None
 
-    def start(self, held_actions: list):
+    def start(self, held_actions: list, setup: list = ()):
         """
-            Start recording; actions already held become 'hold' lines.
+            Start recording; 'setup' holds the script lines that rebuild the race choices,
+            and actions already held become 'hold' lines.
         """
         self.active = True
         self.step_count = 0
@@ -39,6 +40,7 @@ class InputRecorderRacing():
             f"# recorded with F11 on {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
             "# the race restarted when recording started; replay it with the capture driver",
         ]
+        self.lines.extend(setup)
         for action in held_actions:
             self.lines.append(f"hold {action}")
         logging.info("input recording started")

@@ -31,8 +31,9 @@ class HudRender(IEngine):
     """
         Race HUD at 1x for one view (256x112) of the split screen: minimap with every car,
         lap timer, tachometer, speed, fuel gauge, nitro count, gear, lap, race position,
-        turn warning, speech bubble, countdown and an end banner. The results panel is drawn
-        over the whole canvas by the engine (render_results).
+        turn warning, speech bubble, countdown and an end banner. A lone player's results are
+        drawn over the whole canvas by the engine (render_results). The end screens use
+        outlined text over the scene, with no panel behind it.
     """
     TACHO_FRAME_WIDTH = 48
     FUEL_FRAME_WIDTH = 8
@@ -42,7 +43,13 @@ class HudRender(IEngine):
     MINIMAP_AREA = pygame.Rect(4, 4, 31, 22)
     MINIMAP_SAMPLE = 10
 
+    # speech bubbles: seconds on screen; "OUCH!" and "PIT!" are shorter. Seconds since the last
+    # "OUCH!" before a prop hit or a car bump may show it again: bumps are common in traffic, so
+    # they rarely do, and never in the crowd of the start (it never covers another bubble either)
     SPEECH_TIME = 1.6
+    QUICK_SPEECH_TIME = 1.0
+    OUCH_COOLDOWN = 10.0
+    BUMP_OUCH_COOLDOWN = 60.0
     BLINK_TIME = 0.25
 
     # layout inside a 256x112 view (right-edge pieces are offsets from the right side)
@@ -59,6 +66,15 @@ class HudRender(IEngine):
     REC_POSITION = (4, 40)
     POSITION_RIGHT = 14
     POSITION_Y = 82
+
+    # end of the race: checkered strips (squares of CHECKER pixels, two rows) around "FINISH",
+    # the banner inside a view and the results over the whole dimmed canvas
+    CHECKER = 4
+    BANNER_Y = 22
+    BANNER_WIDTH = 112
+    RESULTS_Y = 30
+    RESULTS_DIM = 150
+    RESULTS_PROMPT_Y = 190
 
     def __init__(self,
                  racing_track: TrackRacing,
@@ -82,10 +98,16 @@ class HudRender(IEngine):
 
         self.speech_text = ""
         self.speech_timer: float = 0.0
+        # a prop hit may speak from the start, a car bump only later
+        self.since_ouch: float = self.OUCH_COOLDOWN
         self.seen_hits: int = 0
         self.seen_bumps: int = 0
         self.fuel_warned: bool = False
         self.last_lap_said: bool = False
+        self.pit_said: bool = False
+
+        # translucent layer under the results, made on first use
+        self.dim_surface = None
 
         self.minimap_points = self.build_minimap_points()
         self.minimap_surface = self.build_minimap_surface()
@@ -156,14 +178,12 @@ class HudRender(IEngine):
     def update(self, delta_time: float):
         self.anim_time += delta_time
         self.speech_timer = max(0.0, self.speech_timer - delta_time)
+        self.since_ouch += delta_time
 
         player = self.player_racing
         race = self.race_racing
 
-        if player.hits > self.seen_hits or player.bumps > self.seen_bumps:
-            self.seen_hits = player.hits
-            self.seen_bumps = player.bumps
-            self.say("OUCH!")
+        self.update_ouch()
 
         if race.racing and player.fuel < SettingsRacing.FUEL_WARNING and not self.fuel_warned:
             self.fuel_warned = True
@@ -173,9 +193,55 @@ class HudRender(IEngine):
             self.last_lap_said = True
             self.say("LAST!")
 
-    def say(self, text: str):
+        self.update_pit_call()
+
+    def update_ouch(self):
+        """
+            "OUCH!" now and then on a prop hit, rarely on a car bump.
+        """
+        player = self.player_racing
+        hit = player.hits > self.seen_hits
+        bumped = player.bumps > self.seen_bumps
+        self.seen_hits = player.hits
+        self.seen_bumps = player.bumps
+        if not hit and not bumped:
+            return
+
+        wait = self.OUCH_COOLDOWN if hit else self.BUMP_OUCH_COOLDOWN
+        if self.since_ouch >= wait and self.speech_timer <= 0.0:
+            self.since_ouch = 0.0
+            self.say("OUCH!", self.QUICK_SPEECH_TIME)
+
+    def update_pit_call(self):
+        """
+            "PIT!" once per approach to the pit when this is the last chance to refuel.
+        """
+        area = self.racing_track.pit
+        if area is None:
+            return
+
+        player = self.player_racing
+        gap = area.at - player.z
+        near = 0.0 < gap < SettingsRacing.PIT_CALL_DISTANCE
+        if near and not self.pit_said and self.race_racing.racing and self.needs_pit():
+            self.say("PIT!", self.QUICK_SPEECH_TIME)
+            self.pit_said = True
+        elif not near:
+            self.pit_said = False
+
+    def needs_pit(self) -> bool:
+        """
+            True when the tank does not last until the next lap's pit, or until the finish.
+        """
+        player = self.player_racing
+        length = self.racing_track.get_max_distance()
+        laps_left = self.race_racing.laps - self.race_racing.lap
+        distance = length - player.z + min(laps_left * length, self.racing_track.pit.end)
+        return player.fuel < player.fuel_for(distance) * SettingsRacing.PIT_CALL_MARGIN
+
+    def say(self, text: str, duration: float = SPEECH_TIME):
         self.speech_text = text
-        self.speech_timer = self.SPEECH_TIME
+        self.speech_timer = duration
 
     def blink(self, period: float = BLINK_TIME) -> bool:
         return int(self.anim_time / period) % 2 == 0
@@ -244,7 +310,7 @@ class HudRender(IEngine):
         if racer.rival:
             return ColorPalette.HUD_RIVAL_DOT
         if racer.human:
-            return ColorPalette.HUD_PLAYER_DOT
+            return ColorPalette.CAR_DOTS.get(racer.color, ColorPalette.HUD_PLAYER_DOT)
         return ColorPalette.HUD_OPPONENT_DOT
 
     def render_timer(self, screen):
@@ -282,7 +348,8 @@ class HudRender(IEngine):
         self.font.draw(screen, f"×{self.player_racing.nitro_left}", 14, bottom - 24)
 
     def render_gear(self, screen):
-        self.font.draw(screen, f"AUTO:{self.player_racing.gear}", 4, screen.get_height() - 12)
+        label = "GEAR" if self.player_racing.manual else "AUTO"
+        self.font.draw(screen, f"{label}:{self.player_racing.gear}", 4, screen.get_height() - 12)
 
     def render_lap(self, screen):
         race = self.race_racing
@@ -337,59 +404,95 @@ class HudRender(IEngine):
         elif race.racing and race.go_timer > 0.0:
             self.font.draw_centered(screen, "GO!", center_x, self.COUNTDOWN_Y, scale=3)
 
-    def render_panel(self, screen, rect: pygame.Rect):
-        pygame.draw.rect(screen, ColorPalette.HUD_PANEL, rect)
-        pygame.draw.rect(screen, ColorPalette.HUD_PANEL_BORDER, rect, 1)
+    def render_checker(self, screen, center_x: int, y: int, width: int):
+        """
+            A two-row checkered strip, 'width' wide (rounded down to whole pairs of squares).
+        """
+        size = self.CHECKER
+        squares = max(2, width // (2 * size) * 2)
+        left = center_x - squares * size // 2
+        for row in range(2):
+            for column in range(squares):
+                color = ColorPalette.WHITE if (row + column) % 2 == 0 else ColorPalette.BLACK
+                pygame.draw.rect(screen, color, (left + column * size, y + row * size, size, size))
 
     def render_banner(self, screen):
         """
-            Small end-of-race banner inside this view (the rival's half; the player gets the results panel).
+            Small end-of-race banner inside this view (the rival's half, and both halves with two players;
+            a lone player gets the results over the whole canvas).
         """
         race = self.race_racing
         if not self.show_banner or not race.ended:
             return
 
         center_x = screen.get_width() // 2
-        panel = pygame.Rect(center_x - 56, 24, 112, 38)
-        self.render_panel(screen, panel)
+        top = self.BANNER_Y
 
         if race.state == RaceRacing.STATE_OUT_OF_FUEL:
-            self.font.draw_centered(screen, "OUT OF FUEL", center_x, panel.y + 15)
+            self.font.draw_outlined(screen, "OUT OF FUEL", center_x, top + 12, color=ColorPalette.HUD_REC, scale=2)
             return
 
-        self.font.draw_centered(screen, "FINISH", center_x, panel.y + 5)
+        self.render_checker(screen, center_x, top, self.BANNER_WIDTH)
+        self.font.draw_outlined(screen, "FINISH", center_x, top + 11, color=ColorPalette.HUD_WARNING, scale=2)
+        self.render_checker(screen, center_x, top + 30, self.BANNER_WIDTH)
+
         position = self.position()
         if position > 0:
-            self.font.draw_centered(screen, BitmapFontRender.format_position(position), center_x, panel.y + 17, scale=2)
+            self.font.draw_outlined(screen, BitmapFontRender.format_position(position), center_x, top + 42, scale=2)
+
+    def render_prompt(self, screen):
+        """
+            Two players: ENTER opens the results once both races have ended.
+        """
+        if self.blink(0.5):
+            center_x, center_y = screen.get_width() // 2, screen.get_height() // 2
+            self.font.draw_outlined(screen, "PRESS ENTER", center_x, center_y - 4, color=ColorPalette.HUD_WARNING)
+
+    def render_dim(self, screen):
+        """
+            Darken the whole screen, keeping the race visible under the results.
+        """
+        size = screen.get_size()
+        if self.dim_surface is None or self.dim_surface.get_size() != size:
+            self.dim_surface = pygame.Surface(size, pygame.SRCALPHA)
+            self.dim_surface.fill((0, 0, 0, self.RESULTS_DIM))
+        screen.blit(self.dim_surface, (0, 0))
 
     def render_results(self, screen):
         """
-            Results panel over the whole canvas when this racer's race has ended.
+            Results over the whole dimmed canvas when this racer's race has ended: "FINISH!" between
+            two checkered strips, the position and the lap times (or the out of fuel notice).
         """
         race = self.race_racing
         if not race.ended:
             return
 
+        self.render_dim(screen)
         center_x = screen.get_width() // 2
-        panel = pygame.Rect(center_x - 80, 46, 160, 124)
-        self.render_panel(screen, panel)
+        top = self.RESULTS_Y
 
         if race.state == RaceRacing.STATE_OUT_OF_FUEL:
-            self.font.draw_centered(screen, "OUT OF FUEL", center_x, panel.y + 10, scale=2)
-            self.font.draw_centered(screen, f"LAP {race.lap}/{race.laps}", center_x, panel.y + 42)
-            self.font.draw_centered(screen, f"TIME {BitmapFontRender.format_time(race.total_time)}", center_x, panel.y + 56)
+            self.font.draw_outlined(screen, "OUT OF FUEL", center_x, top + 30, color=ColorPalette.HUD_REC, scale=2)
+            self.font.draw_outlined(screen, f"LAP {race.lap}/{race.laps}", center_x, top + 62)
+            self.font.draw_outlined(screen, f"TIME {BitmapFontRender.format_time(race.total_time)}", center_x, top + 76)
         else:
-            self.font.draw_centered(screen, "FINISH!", center_x, panel.y + 6, scale=2)
+            self.render_checker(screen, center_x, top, screen.get_width())
+            self.font.draw_outlined(screen, "FINISH!", center_x, top + 12, color=ColorPalette.HUD_WARNING, scale=3)
+            self.render_checker(screen, center_x, top + 40, screen.get_width())
+
             position = self.position()
             if position > 0:
-                self.font.draw_centered(screen, BitmapFontRender.format_position(position), center_x, panel.y + 26, scale=2)
-            y = panel.y + 46
+                self.font.draw_outlined(screen, BitmapFontRender.format_position(position), center_x, top + 56, scale=2)
+
+            # equal-length lines, so the times line up
+            y = top + 82
             for index, lap_time in enumerate(race.lap_times):
-                self.font.draw_centered(screen, f"LAP {index + 1} {BitmapFontRender.format_time(lap_time)}", center_x, y)
+                self.font.draw_outlined(screen, f"{'LAP ' + str(index + 1):<6}{BitmapFontRender.format_time(lap_time)}", center_x, y)
                 y += 10
-            self.font.draw_centered(screen, f"TOTAL {BitmapFontRender.format_time(race.total_time)}", center_x, y + 2)
+            self.font.draw_outlined(screen, f"{'TOTAL':<6}{BitmapFontRender.format_time(race.total_time)}", center_x, y + 4)
             if race.best_lap is not None:
-                self.font.draw_centered(screen, f"BEST {BitmapFontRender.format_time(race.best_lap)}", center_x, y + 12)
+                self.font.draw_outlined(screen, f"{'BEST':<6}{BitmapFontRender.format_time(race.best_lap)}", center_x, y + 14,
+                                        color=ColorPalette.HUD_WARNING)
 
         if self.blink(0.5):
-            self.font.draw_centered(screen, "PRESS ENTER", center_x, panel.bottom - 14)
+            self.font.draw_outlined(screen, "PRESS ENTER", center_x, self.RESULTS_PROMPT_Y)

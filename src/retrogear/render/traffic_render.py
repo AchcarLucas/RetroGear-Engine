@@ -21,12 +21,10 @@ class TrafficRender(IEngine):
     """
         The other cars seen from a view: projected and scaled like props (PROP_WORLD_SCALE),
         bottom-anchored on their road row and clipped by nearer hills. Shadow, body frame in
-        the car's color (brake lights included), nitro flames and the sparks of a hit or a bump.
+        the car's color (brake lights included), nitro flames, the tire smoke of a strong curve
+        and the sparks of a hit or a bump.
     """
-    # positions on the full-size car sprite (128x72), measured from car_straight
-    EXHAUST_CENTERS = ((35.0, 62.0), (91.0, 62.0))
-    # the same on car_left_light
-    EXHAUST_CENTERS_LEFT = ((49.0, 62.0), (97.0, 62.0))
+    # position on the full-size car sprite (128x72), measured from car_straight
     SPARK_CENTERS = {-1: (12.0, 28.0), 1: (116.0, 28.0)}
     SHADOW_OFFSET = 6.0
 
@@ -38,6 +36,7 @@ class TrafficRender(IEngine):
     def __init__(self):
         self.anim_time: float = 0.0
         self.flame_frames = assets.get_sequence('nitro_flame')
+        self.smoke_frames = assets.get_sequence('tire_smoke')
         self.spark_frames = assets.get_sequence('spark')
 
     def event(self, event):
@@ -76,42 +75,56 @@ class TrafficRender(IEngine):
         left = int(x - width / 2)
         top = int(round(base_y - bounds.bottom * scale))
 
-        self.render_shadow(screen, left, top, scale, clip_y, blit)
+        self.render_shadow(screen, left, top, scale, clip_y, blit, CarRender.shadow_name(name), flip)
 
         body = assets.get_scaled(name, width, height, flip=flip)
         blit(screen, body, left, top, clip_y)
 
+        center = left + SettingsRacing.CAR_SPRITE_WIDTH * scale / 2
+        if car.skidding:
+            self.render_skid(screen, center, top, scale, clip_y, blit, CarRender.skid_puffs(car, name, flip))
+
         if car.nitro_active:
-            self.render_flames(screen, left, top, scale, clip_y, blit, self.exhaust_centers(name, flip))
+            exhausts = CarRender.frame_points(CarRender.EXHAUSTS, name, flip)
+            self.render_flames(screen, center, top, scale, clip_y, blit, exhausts)
 
         if car.spark_timer > 0.0:
             self.render_sparks(screen, car, left, top, scale, clip_y, blit)
 
-    def render_shadow(self, screen, left: int, top: int, scale: float, clip_y: float, blit):
-        if not assets.exists('car_shadow'):
+    def render_shadow(self, screen, left: int, top: int, scale: float, clip_y: float, blit, name: str, flip: bool):
+        if not assets.exists(name):
             return
-        image = assets.get('car_shadow')
+        image = assets.get(name)
         width = int(round(image.get_width() * scale))
         height = int(round(image.get_height() * scale))
         if width < 2 or height < 1:
             return
         car_width = int(round(SettingsRacing.CAR_SPRITE_WIDTH * scale))
         car_height = int(round(SettingsRacing.CAR_SPRITE_HEIGHT * scale))
-        shadow = assets.get_scaled('car_shadow', width, height)
+        shadow = assets.get_scaled(name, width, height, flip=flip)
         shadow_top = top + car_height - height + int(round(self.SHADOW_OFFSET * scale))
         blit(screen, shadow, left + (car_width - width) // 2, shadow_top, clip_y)
 
-    def exhaust_centers(self, name: str, flip: bool) -> tuple:
+    def render_skid(self, screen, center: float, top: int, scale: float, clip_y: float, blit, puffs: list):
         """
-            Exhaust positions on the full-size car for a body frame, mirrored with it.
+            Smoke off the rear tires in a strong curve ('puffs' from the center of the car).
         """
-        if not name.startswith('car_left'):
-            return self.EXHAUST_CENTERS
-        if not flip:
-            return self.EXHAUST_CENTERS_LEFT
-        return tuple((SettingsRacing.CAR_SPRITE_WIDTH - x, y) for x, y in self.EXHAUST_CENTERS_LEFT)
+        if len(self.smoke_frames) == 0:
+            return
+        for x, y, size, stage in puffs:
+            name = self.smoke_frames[stage % len(self.smoke_frames)]
+            image = assets.get(name)
+            width = int(round(image.get_width() * size * scale))
+            height = int(round(image.get_height() * size * scale))
+            if width < 2 or height < 2:
+                continue
+            puff = assets.get_scaled(name, width, height)
+            blit(screen, puff, int(center + x * scale - width / 2), int(top + y * scale - height), clip_y)
 
-    def render_flames(self, screen, left: int, top: int, scale: float, clip_y: float, blit, centers: tuple):
+    def render_flames(self, screen, center: float, top: int, scale: float, clip_y: float, blit, exhausts: tuple):
+        """
+            A flame on each exhaust ('exhausts' from the center of the car).
+        """
         if len(self.flame_frames) == 0:
             return
         name = self.flame_frames[int(self.anim_time / self.FLAME_FRAME_TIME) % len(self.flame_frames)]
@@ -121,8 +134,8 @@ class TrafficRender(IEngine):
         if width < 2 or height < 2:
             return
         flame = assets.get_scaled(name, width, height)
-        for exhaust_x, exhaust_y in centers:
-            center_x = left + exhaust_x * scale
+        for exhaust_x, exhaust_y in exhausts:
+            center_x = center + exhaust_x * scale
             center_y = top + exhaust_y * scale
             blit(screen, flame, int(center_x - width / 2), int(center_y - height / 2), clip_y)
 

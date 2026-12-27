@@ -1,0 +1,83 @@
+# tire smoke in strong curves: it comes out while the car turns into a curve that takes a good
+# share of its steering, and only then (skidding: 1 while there is smoke)
+set traffic=0
+set rival_gap=-1000
+wait_until state==1 timeout=5
+wait 1.1
+hold accelerate
+# the sharp right curve at top speed (0.7 from z=1250 to 1450)
+set z=1222
+set x=0.1
+set speed=58
+wait_until z>=1251 timeout=3
+expect skidding==0
+hold right
+wait 0.12
+expect skidding==1
+capture right_starting crop=72,56,116,56 zoom=4
+wait 0.5
+capture right_full crop=72,56,116,56 zoom=4
+# letting go of the key for a moment does not make it blink
+release right
+wait 0.15
+expect skidding==1
+capture key_released crop=72,56,116,56 zoom=4
+hold right
+wait 0.2
+expect skidding==1
+# steering out of the curve ends it, a little after
+release right
+hold left
+wait 0.7
+expect skidding==0
+release left
+# the left curve (-0.45 from z=800 to 1050), with the nitro
+set z=780
+set x=0.5
+set speed=59
+wait_until z>=802 timeout=3
+hold left
+tap nitro
+wait 0.45
+expect skidding==1
+capture left_nitro crop=72,56,116,56 zoom=4
+release left
+wait 0.7
+expect skidding==0
+# on a straight until the nitro is over
+set z=100
+set x=0
+wait_until nitro_active==0 timeout=4
+# a gentle curve makes none (0.35 from z=1700 to 1850)
+set z=1700
+set x=-0.3
+set speed=58
+hold right
+wait 0.4
+expect skidding==0
+capture gentle_curve crop=72,56,116,56 zoom=4
+release right
+# nor does the sharp one at low speed
+release accelerate
+set z=1290
+set x=0
+set speed=30
+hold right
+wait 0.3
+expect skidding==0
+release right
+# leaving the road ends it at once
+hold accelerate
+set z=1260
+set x=-0.8
+set speed=58
+wait 0.05
+hold right
+wait 0.1
+expect skidding==1
+set x=-1.3
+wait 0.05
+expect offroad==1
+expect skidding==0
+release right
+release accelerate

@@ -1,5 +1,7 @@
 import pygame
 
+from src.retrogear.utils.color_palette import ColorPalette
+
 from src.manager.locator_manager import LocatorManager
 
 locator = LocatorManager()
@@ -31,6 +33,9 @@ class BitmapFontRender():
 
     CELL = 8
     ADVANCE = 7
+
+    # the eight neighbors drawn under outlined text
+    OUTLINE_OFFSETS = ((-1, -1), (0, -1), (1, -1), (-1, 0), (1, 0), (-1, 1), (0, 1), (1, 1))
     SPEED_DIGIT_WIDTH = 8
     SPEED_DIGITS = "0123456789"
 
@@ -97,6 +102,16 @@ class BitmapFontRender():
 
     def draw_right(self, screen, text: str, right_x: int, y: int, color: tuple = None, scale: int = 1):
         self.draw(screen, text, right_x - self.text_width(text, scale), y, color, scale)
+
+    def draw_outlined(self, screen, text: str, center_x: int, y: int, color: tuple = ColorPalette.WHITE,
+                      scale: int = 1, outline: tuple = ColorPalette.BLACK):
+        """
+            Centered text with a 1-px outline all around, readable over any part of the scene.
+        """
+        x = center_x - self.text_width(text, scale) // 2
+        for dx, dy in self.OUTLINE_OFFSETS:
+            self.draw(screen, text, x + dx, y + dy, color=outline, scale=scale)
+        self.draw(screen, text, x, y, color=color, scale=scale)
 
     def draw_digits(self, screen, digits: str, x: int, y: int):
         """

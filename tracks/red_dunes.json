@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "id": "red_dunes",
+  "name": "Red Dunes",
+  "stage": 2,
+  "laps": 3,
+  "note": "Stage 2: long straights and fast curves in the desert, about one minute per lap (3500 slices). A tank lasts a little over two laps, so everyone stops once.",
+
+  "fuel_use": 1.5,
+  "pit": { "at": 3200, "length": 180, "side": "left", "note": "on the seven-lane main straight, ending before the starting grid" },
+
+  "theme": {
+    "backdrop": "landscape_2",
+    "sky": "#f2c18d",
+    "grass": ["#c8815a", "#b47451"],
+    "road": ["#4a4246", "#5a5054"],
+    "kerb": ["#dedede", "#ac3131"]
+  },
+
+  "start": { "gantry": "gantry_start" },
+
+  "curve_signs": { "sprite": "sign", "min_curve": 0.35, "x": 1.5, "before": 40, "cover": 1, "every": 5 },
+
+  "segments": [
+    { "length": 60, "width": 3.2, "curve": 0.0, "hill": 0.0, "note": "long start straight: seven lanes past the line, then three at once" },
+    { "length": 360, "width": 1.55, "curve": 0.0, "hill": 0.0 },
+    { "length": 220, "width": 1.55, "curve": 0.35, "hill": 0.0, "note": "fast right" },
+    { "length": 30, "width": 1.55, "curve": 0.0, "hill": 0.0, "note": "first dune, on a straight: the slope eases in and out" },
+    { "length": 30, "width": 1.55, "curve": 0.0, "hill": 0.1 },
+    { "length": 90, "width": 1.55, "curve": 0.0, "hill": 0.2 },
+    { "length": 30, "width": 1.55, "curve": 0.0, "hill": 0.1 },
+    { "length": 30, "width": 1.55, "curve": 0.0, "hill": -0.1 },
+    { "length": 90, "width": 1.55, "curve": 0.0, "hill": -0.2 },
+    { "length": 30, "width": 1.55, "curve": 0.0, "hill": -0.1 },
+    { "length": 30, "width": 1.55, "curve": 0.0, "hill": 0.0 },
+    { "length": 200, "width": 1.55, "curve": 0.4, "hill": 0.0, "note": "wide right around the dune" },
+    { "length": 280, "width": 1.55, "curve": 0.0, "hill": 0.0, "note": "stone field",
+      "props": [
+        { "sprite": "sign_warning", "at": 20, "x": 1.45 },
+        { "sprite": "stone", "at": 90, "x": -0.65 },
+        { "sprite": "stone", "at": 105, "x": -0.35 },
+        { "sprite": "stone", "at": 170, "x": 0.4 },
+        { "sprite": "stone", "at": 185, "x": 0.7 },
+        { "sprite": "stone", "at": 250, "x": 0.0 }
+      ] },
+    { "length": 140, "width": 1.55, "curve": -0.25, "hill": 0.0, "note": "an S: left, then right" },
+    { "length": 140, "width": 1.55, "curve": 0.25, "hill": 0.0 },
+    { "length": 80, "width": 1.55, "curve": 0.0, "hill": 0.0 },
+    { "length": 160, "width": 1.55, "curve": 0.6, "hill": 0.0, "note": "the one sharp curve, marked by cones",
+      "props": [
+        { "sprite": "cone", "at": 20, "x": -0.85 },
+        { "sprite": "cone", "at": 35, "x": -0.85 },
+        { "sprite": "cone", "at": 50, "x": -0.85 }
+      ] },
+    { "length": 100, "width": 1.55, "curve": 0.0, "hill": 0.0, "note": "back straight, over the second dune (a little higher)" },
+    { "length": 30, "width": 1.55, "curve": 0.0, "hill": 0.12 },
+    { "length": 100, "width": 1.55, "curve": 0.0, "hill": 0.22 },
+    { "length": 30, "width": 1.55, "curve": 0.0, "hill": 0.12 },
+    { "length": 30, "width": 1.55, "curve": 0.0, "hill": -0.12 },
+    { "length": 100, "width": 1.55, "curve": 0.0, "hill": -0.22 },
+    { "length": 30, "width": 1.55, "curve": 0.0, "hill": -0.12 },
+    { "length": 180, "width": 1.55, "curve": 0.0, "hill": 0.0 },
+    { "length": 300, "width": 1.55, "curve": 0.35, "hill": 0.0, "note": "last long right" },
+    { "length": 60, "width": 1.55, "curve": 0.0, "hill": 0.0, "note": "main straight: three lanes, then seven at once for the pit" },
+    { "length": 540, "width": 3.2, "curve": 0.0, "hill": 0.0, "note": "the pit on the left: two lanes behind the barrels" }
+  ],
+
+  "rows": [
+    { "sprite": "cactus", "from": 170, "to": 2860, "every": 55, "x": [2.6, -1.7, 2.2, -2.7, 1.8, -2.2],
+      "note": "sparse cacti on both sides, none within 100 slices of where the road changes width (60 and 2960)" },
+    { "sprite": "cactus", "from": 3085, "to": 3460, "every": 55, "x": [-2.2, 2.6, -1.7, 2.2, -2.7, 1.8], "note": "the same, on the main straight" },
+    { "sprite": "cactus", "from": 680, "to": 940, "every": 22, "x": [-1.9, 2.0], "note": "cactus grove over the first dune" },
+    { "sprite": "stone", "from": 90, "to": 3440, "every": 130, "x": [-1.6, 1.7], "note": "loose stones beside the road" }
+  ]
+}

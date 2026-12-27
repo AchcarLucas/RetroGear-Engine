@@ -7,8 +7,10 @@ from src.retrogear.racing.track_racing import TrackRacing
 from src.retrogear.racing.segment_racing import SegmentRacing
 from src.retrogear.racing.segment_colors_racing import SegmentColorsRacing
 from src.retrogear.racing.prop_racing import PropRacing
+from src.retrogear.racing.pit_racing import PitAreaRacing
 from src.retrogear.racing.settings_racing import SettingsRacing
 from src.retrogear.utils.color_palette import ColorPalette
+from src.retrogear.utils.math_tools import MathTools
 
 from src.manager.locator_manager import LocatorManager
 
@@ -42,7 +44,7 @@ class TrackLibraryRacing():
     MIN_WIDTH = 0.5
 
     # automatic chevron signs on sharp curves; keys missing from 'curve_signs' take these
-    CURVE_SIGNS_DEFAULTS = {'sprite': 'sign', 'min_curve': 0.35, 'x': 1.4, 'before': 40, 'cover': 0.6, 'every': 25}
+    CURVE_SIGNS_DEFAULTS = {'sprite': 'sign', 'min_curve': 0.35, 'x': 1.5, 'before': 40, 'cover': 1.0, 'every': 5}
 
     # theme color key -> SegmentColorsRacing arguments for its two alternating bands
     COLOR_KEYS = {
@@ -54,9 +56,14 @@ class TrackLibraryRacing():
     HEX_COLOR = re.compile(r"^#[0-9a-fA-F]{6}$")
 
     # known keys at each level of a file ('note' is free text anywhere); others are logged and ignored
-    TRACK_KEYS = ('version', 'id', 'name', 'stage', 'laps', 'theme', 'start', 'curve_signs', 'segments', 'rows', 'note')
+    TRACK_KEYS = ('version', 'id', 'name', 'stage', 'laps', 'theme', 'start', 'curve_signs', 'segments', 'rows',
+                  'fuel_use', 'pit', 'note')
     THEME_KEYS = ('backdrop', 'sky', 'grass', 'road', 'kerb', 'note')
     COLORS_KEYS = ('grass', 'road', 'kerb', 'note')
+    PIT_KEYS = ('at', 'length', 'side', 'note')
+    PIT_SIDES = {'left': -1, 'right': 1}
+    PIT_SIGN = 'sign_pit'
+    PIT_BARREL = 'barrel_stack'
     START_KEYS = ('gantry', 'note')
     CURVE_SIGNS_KEYS = ('sprite', 'min_curve', 'x', 'before', 'cover', 'every', 'note')
     SEGMENT_KEYS = ('length', 'width', 'curve', 'hill', 'props', 'colors', 'curve_signs', 'note')
@@ -106,6 +113,24 @@ class TrackLibraryRacing():
             file.stem for file in TrackLibraryRacing.TRACKS_DIR.glob("*.json")
             if file.name != TrackLibraryRacing.CATALOG_FILE
         )
+
+    @staticmethod
+    def track_info(track: str) -> dict:
+        """
+            What a menu shows about a track, without building it, or None for a file with problems.
+        """
+        path = TrackLibraryRacing.track_path(track)
+        data = TrackLibraryRacing.read_json(path)
+        if len(TrackLibraryRacing.validate(data, TrackLibraryRacing.load_catalog())) > 0:
+            logging.info(f"track left out of the menu, it has problems: {path}")
+            return None
+        return {
+            'track': track,
+            'name': data.get('name', data.get('id', 'untitled')),
+            'stage': data.get('stage', 0),
+            'laps': data.get('laps', SettingsRacing.RACE_LAPS),
+            'pit': 'pit' in data,
+        }
 
     @staticmethod
     def read_json(path: Path):
@@ -166,6 +191,10 @@ class TrackLibraryRacing():
                 racing_elevation_factor=segment.get('hill', 0.0),
                 racing_colors=colors
             ))
+
+        track_racing.fuel_use = data.get('fuel_use', 1.0)
+        if 'pit' in data:
+            TrackLibraryRacing.add_pit(track_racing, data['pit'], catalog)
 
         start = data.get('start', {})
         if 'gantry' in start:
@@ -228,6 +257,34 @@ class TrackLibraryRacing():
         )
 
     @staticmethod
+    def add_pit(track_racing: TrackRacing, pit: dict, catalog: dict):
+        """
+            The pit, on the road: a line of barrel stacks along the lane line nearest its side, every
+            PIT_BARREL_GAP slices over its whole length, and a row of signs on that side announcing
+            it, every PIT_SIGN_EVERY slices from PIT_SIGN_BEFORE slices before it to its start. The
+            barrels and the signs are placed when their prop types are in the catalog (logged
+            otherwise, since the pit can't be seen without them).
+        """
+        for name in (TrackLibraryRacing.PIT_SIGN, TrackLibraryRacing.PIT_BARREL):
+            if name not in catalog:
+                logging.info(f"pit: prop type '{name}' is not in tracks/props.json, the pit has no '{name}'")
+
+        side = TrackLibraryRacing.PIT_SIDES[pit.get('side', 'right')]
+        width = track_racing.get_racing_sub_segment(pit['at']).racing_width_factor
+        lanes = len(TrackRacing.lane_centers(width))
+        area = PitAreaRacing(at=pit['at'], length=pit['length'], side=side, lanes=lanes)
+        track_racing.pit = area
+
+        if TrackLibraryRacing.PIT_SIGN in catalog:
+            sign_x = side * SettingsRacing.PIT_SIGN_X
+            for z in range(area.at - SettingsRacing.PIT_SIGN_BEFORE, area.at, SettingsRacing.PIT_SIGN_EVERY):
+                track_racing.append_prop(TrackLibraryRacing.make_prop(TrackLibraryRacing.PIT_SIGN, z, sign_x, catalog))
+
+        if TrackLibraryRacing.PIT_BARREL in catalog:
+            for z in range(area.at, area.end + 1, SettingsRacing.PIT_BARREL_GAP):
+                track_racing.append_prop(TrackLibraryRacing.make_prop(TrackLibraryRacing.PIT_BARREL, z, area.barrier_x, catalog))
+
+    @staticmethod
     def segment_starts(track_racing: TrackRacing) -> list:
         """
             (start z, segment) for every node segment.
@@ -254,18 +311,29 @@ class TrackLibraryRacing():
     @staticmethod
     def add_curve_signs(track_racing: TrackRacing, segments: list, signs: dict, catalog: dict):
         """
-            Chevron signs on the outside of sharp curves, pointing into the turn.
+            Chevron signs on the outside of sharp curves, pointing into the turn: a row from
+            'before' slices ahead of the curve over a share of it ('cover', 1 for all of it).
+            Sharp segments in a row to the same side are one curve, announced once.
         """
-        for (start, segment), source in zip(TrackLibraryRacing.segment_starts(track_racing), segments):
+        starts = TrackLibraryRacing.segment_starts(track_racing)
+        # side each segment bends to where it gets signs (0 where it does not)
+        sides = []
+        for (_, segment), source in zip(starts, segments):
             curve = segment.racing_curve_factor
-            if abs(curve) < signs['min_curve'] or source.get('curve_signs', True) is False:
+            signed = abs(curve) >= signs['min_curve'] and source.get('curve_signs', True) is not False
+            sides.append(MathTools.sign(curve) if signed else 0)
+
+        for index, (start, segment) in enumerate(starts):
+            side = sides[index]
+            if side == 0:
                 continue
 
-            length = TrackRacing.segment_slices(segment)
+            # the lap is a loop: the segment before the first one is the last one
+            before = 0 if sides[index - 1] == side else signs['before']
+            covered = int(TrackRacing.segment_slices(segment) * signs['cover'])
             # right curve: outside is the left side, chevrons point right (mirrored sprite)
-            x = -signs['x'] if curve > 0 else signs['x']
-            for z in range(start - signs['before'], start + int(length * signs['cover']), signs['every']):
-                track_racing.append_prop(TrackLibraryRacing.make_prop(signs['sprite'], z, x, catalog, flip=curve > 0))
+            for z in range(start - before, start + covered, signs['every']):
+                track_racing.append_prop(TrackLibraryRacing.make_prop(signs['sprite'], z, -side * signs['x'], catalog, flip=side > 0))
 
     @staticmethod
     def add_row(track_racing: TrackRacing, row: dict, catalog: dict):
@@ -332,9 +400,13 @@ class TrackLibraryRacing():
 
         # rows are checked against the lap length only when every segment length is valid
         lap = None
+        if 'fuel_use' in data:
+            TrackLibraryRacing.check_number(problems, "track", data, 'fuel_use', minimum=0)
         if all(isinstance(segment, dict) and TrackLibraryRacing.is_whole(segment.get('length')) and segment['length'] >= 1
                for segment in segments):
             lap = sum(segment['length'] for segment in segments)
+        if 'pit' in data:
+            problems += TrackLibraryRacing.validate_pit(data['pit'], lap, segments)
         for number, row in enumerate(rows, start=1):
             problems += TrackLibraryRacing.validate_row(row, number, lap, catalog)
 
@@ -376,6 +448,60 @@ class TrackLibraryRacing():
         TrackLibraryRacing.ignore_unknown(start, TrackLibraryRacing.START_KEYS, "start")
         if 'gantry' in start:
             TrackLibraryRacing.check_asset(problems, "start", start, 'gantry')
+        return problems
+
+    @staticmethod
+    def validate_pit(pit, lap, segments: list) -> list:
+        if not isinstance(pit, dict):
+            return ["'pit' must be an object: { ... }"]
+
+        problems = []
+        TrackLibraryRacing.ignore_unknown(pit, TrackLibraryRacing.PIT_KEYS, "pit")
+        TrackLibraryRacing.check_number(problems, "pit", pit, 'at', required=True, minimum=0, whole=True)
+        TrackLibraryRacing.check_number(problems, "pit", pit, 'length', required=True,
+                                        minimum=SettingsRacing.PIT_MIN_LENGTH, whole=True)
+        if pit.get('side', 'right') not in TrackLibraryRacing.PIT_SIDES:
+            problems.append(f"pit: 'side' must be \"left\" or \"right\", got {json.dumps(pit['side'])}")
+
+        if len(problems) == 0 and lap is not None and pit['at'] + pit['length'] >= lap:
+            problems.append(f"pit: it must end before the lap does ('at' + 'length' = {pit['at'] + pit['length']}, "
+                            f"the lap is {lap} slices)")
+        elif len(problems) == 0 and lap is not None:
+            problems += TrackLibraryRacing.validate_pit_lanes(pit, lap, segments)
+        return problems
+
+    @staticmethod
+    def validate_pit_lanes(pit, lap: int, segments: list) -> list:
+        """
+            From PIT_LEAD slices before the pit to its end, the road keeps one lane count of at least
+            PIT_MIN_LANES (the pit lane, the lane beside the barrels and the racing lanes).
+        """
+        first = pit['at'] - SettingsRacing.PIT_LEAD
+        last = pit['at'] + pit['length']
+        windows = [(max(0, first), last)]
+        if first < 0:
+            windows.append((first + lap, lap))
+
+        counts = {}
+        start = 0
+        for number, segment in enumerate(segments, start=1):
+            end = start + segment['length']
+            width = segment.get('width', 1.0)
+            if TrackLibraryRacing.is_number(width) and any(start < high and low < end for low, high in windows):
+                counts[number] = (len(TrackRacing.lane_centers(width)), width)
+            start = end
+
+        problems = []
+        for number, (lanes, width) in counts.items():
+            if lanes < SettingsRacing.PIT_MIN_LANES:
+                problems.append(f"pit: the road needs at least {SettingsRacing.PIT_MIN_LANES} lanes "
+                                f"('width' {(SettingsRacing.PIT_MIN_LANES - 1) // 2}.0 or more) "
+                                f"from {SettingsRacing.PIT_LEAD} slices before 'at' to the end of the pit; "
+                                f"segment {number} has {lanes} ('width' {width})")
+                return problems
+        if len(set(lanes for lanes, _ in counts.values())) > 1:
+            problems.append(f"pit: the road must keep the same number of lanes from {SettingsRacing.PIT_LEAD} slices "
+                            f"before 'at' to the end of the pit (segments {', '.join(str(number) for number in counts)})")
         return problems
 
     @staticmethod

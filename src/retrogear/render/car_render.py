@@ -22,10 +22,17 @@ class CarRender(IEngine):
         brake lights, nitro flames, tire smoke and sparks. Effects are drawn at half size.
         'color' picks the body color variant (car_straight_<color>); None is the red car.
     """
-    # positions on the half-size car (64x36), measured from car_straight
-    EXHAUST_CENTERS = ((17.5, 28.0), (45.5, 28.0))
-    # the same on car_left_light
-    EXHAUST_CENTERS_LEFT = ((24.5, 28.0), (48.5, 28.0))
+    # measured on the full-size art, as (columns from the center of the frame, row): the flames'
+    # centers and the road under the rear tires, by body frame. The turning frames are drawn to
+    # the left and mirrored with the body
+    EXHAUSTS = {
+        'car_straight': ((-29.0, 62.0), (27.0, 62.0)),
+        'car_left': ((-15.0, 62.0), (33.0, 62.0)),
+    }
+    REAR_TIRES = {
+        'car_straight': ((-55.0, 74.0), (55.0, 74.0)),
+        'car_left': ((-42.0, 74.0), (42.0, 74.0)),
+    }
     WHEEL_CENTERS_X = (4.5, 59.5)
     SPARK_CENTERS = {-1: (6.0, 14.0), 1: (58.0, 14.0)}
 
@@ -37,8 +44,13 @@ class CarRender(IEngine):
     SMOKE_BRAKE_SPEED = 20.0
     SMOKE_LAUNCH_SPEED = 12.0
 
-    # steering frames from this much steer (the AI steers in analog)
-    STEER_FRAME = 0.3
+    # smoke of a strong curve: a puff lasts SKID_TIME seconds, and each rear tire has SKID_PUFFS
+    # of them in the air. A puff goes through the smoke frames (at these scales) while it moves
+    # this far out to the side and up, in pixels of the full-size car
+    SKID_TIME = 0.33
+    SKID_PUFFS = 3
+    SKID_REACH = (40.0, 14.0)
+    SKID_SCALES = (1.0, 1.25, 1.25)
 
     def __init__(self, player_racing: PlayerRacing, color: str = None):
         self.player_racing = player_racing
@@ -83,18 +95,18 @@ class CarRender(IEngine):
     @staticmethod
     def body_name(car: PlayerRacing, color: str = None) -> tuple:
         """
-            (asset name, mirrored) of a car's body. Steering frames are used when their art exists.
+            (asset name, mirrored) of a car's body. Turning frames are used when their art exists.
             A color variant adds '_<color>'; a frame missing in that color falls back to the
             color's straight frame, then to the red frame.
         """
         name, flip = 'car_straight', False
 
-        if abs(car.steer) >= CarRender.STEER_FRAME and car.speed > 0.0:
+        if car.turn != 0 and car.speed > 0.0:
             steer_name = 'car_left_hard' if car.offroad else 'car_left_light'
             if not assets.exists(steer_name):
                 steer_name = 'car_left_light'
             if assets.exists(steer_name):
-                name, flip = steer_name, car.steer > 0
+                name, flip = steer_name, car.turn > 0
 
         if name == 'car_straight' and car.braking and assets.exists('car_brake_lights'):
             name = 'car_brake_lights'
@@ -112,16 +124,50 @@ class CarRender(IEngine):
         return name
 
     @staticmethod
-    def exhaust_centers(name: str, flip: bool) -> tuple:
+    def shadow_name(name: str) -> str:
         """
-            Exhaust positions on the half-size car for a body frame, mirrored with it.
+            Shadow of a body frame: the turning car has its own, mirrored with the body.
         """
-        if not name.startswith('car_left'):
-            return CarRender.EXHAUST_CENTERS
-        if not flip:
-            return CarRender.EXHAUST_CENTERS_LEFT
-        width = SettingsRacing.CAR_SPRITE_WIDTH * SettingsRacing.CAR_SCREEN_SCALE
-        return tuple((width - x, y) for x, y in CarRender.EXHAUST_CENTERS_LEFT)
+        if name.startswith('car_left') and assets.exists('car_shadow_left'):
+            return 'car_shadow_left'
+        return 'car_shadow'
+
+    @staticmethod
+    def frame_points(table: dict, name: str, flip: bool) -> tuple:
+        """
+            Points of a body frame from EXHAUSTS or REAR_TIRES, mirrored with it (any color).
+        """
+        points = table['car_straight']
+        for frame, frame_points in table.items():
+            if name.startswith(frame):
+                points = frame_points
+        return tuple((-x, y) for x, y in points) if flip else points
+
+    @staticmethod
+    def skid_puffs(car: PlayerRacing, name: str, flip: bool) -> list:
+        """
+            Smoke of a strong curve on the rear tires of a body frame, the oldest puffs first, as
+            (columns from the center of the frame, row of the base, scale, smoke frame index).
+        """
+        # the smoke builds up (no puff is older than it) and trails off (no new ones at its end)
+        oldest = car.skid_time / CarRender.SKID_TIME
+        youngest = 1.0 - car.skid_timer / CarRender.SKID_TIME
+
+        ages = []
+        for tire, point in enumerate(CarRender.frame_points(CarRender.REAR_TIRES, name, flip)):
+            for puff in range(CarRender.SKID_PUFFS):
+                # share of its life, from 0 to 1; the tires take turns, so they do not puff together
+                age = (oldest + (puff + tire * 0.5) / CarRender.SKID_PUFFS) % 1.0
+                if youngest <= age <= oldest:
+                    ages.append((age, point))
+
+        puffs = []
+        reach_x, reach_y = CarRender.SKID_REACH
+        for age, (x, y) in sorted(ages, reverse=True):
+            stage = int(age * len(CarRender.SKID_SCALES))
+            x += reach_x * age if x > 0 else -reach_x * age
+            puffs.append((x, y - reach_y * age, CarRender.SKID_SCALES[stage], stage))
+        return puffs
 
     def render(self, screen):
         left, top = self.car_position(screen)
@@ -129,16 +175,19 @@ class CarRender(IEngine):
         self.render_shadow(screen, left, top)
         self.render_body(screen, left, top)
         self.render_smoke(screen, left, top)
+        self.render_skid(screen, left, top)
         self.render_flames(screen, left, top)
         self.render_sparks(screen, left, top)
 
     def render_shadow(self, screen, left: int, top: int):
-        if not assets.exists('car_shadow'):
+        body_name, flip = self.body_frame()
+        name = self.shadow_name(body_name)
+        if not assets.exists(name):
             return
-        image = assets.get('car_shadow')
+        image = assets.get(name)
         width = int(image.get_width() * SettingsRacing.CAR_SCREEN_SCALE)
         height = int(image.get_height() * SettingsRacing.CAR_SCREEN_SCALE)
-        shadow = assets.get_scaled('car_shadow', width, height)
+        shadow = assets.get_scaled(name, width, height, flip=flip)
         screen.blit(shadow, (left + (self.car_width - width) // 2, top + self.car_height - height + 3))
 
     def render_body(self, screen, left: int, top: int):
@@ -157,11 +206,15 @@ class CarRender(IEngine):
         if not self.player_racing.nitro_active or len(self.flame_frames) == 0:
             return
         name = self.flame_frames[self.frame_index(len(self.flame_frames), 0.05)]
-        for exhaust_x, exhaust_y in self.exhaust_centers(*self.body_frame()):
-            self.render_effect(screen, name, left + exhaust_x, top + exhaust_y + 3)
+        scale = SettingsRacing.CAR_SCREEN_SCALE
+        for x, y in self.frame_points(self.EXHAUSTS, *self.body_frame()):
+            self.render_effect(screen, name, left + self.car_width / 2 + x * scale, top + y * scale)
 
     def smoking(self) -> bool:
         player = self.player_racing
+        if player.skidding:
+            # a strong curve has its own smoke
+            return False
         if player.offroad and player.speed > self.SMOKE_OFFROAD_SPEED:
             return True
         if player.braking and player.speed > self.SMOKE_BRAKE_SPEED:
@@ -176,6 +229,19 @@ class CarRender(IEngine):
         height = int(image.get_height() * self.EFFECT_SCALE)
         for wheel_x in self.WHEEL_CENTERS_X:
             self.render_effect(screen, name, left + wheel_x, top + self.car_height + 2 - height / 2)
+
+    def render_skid(self, screen, left: int, top: int):
+        """
+            Smoke off the rear tires in a strong curve.
+        """
+        if not self.player_racing.skidding or len(self.smoke_frames) == 0:
+            return
+        scale = SettingsRacing.CAR_SCREEN_SCALE
+        for x, y, size, stage in self.skid_puffs(self.player_racing, *self.body_frame()):
+            name = self.smoke_frames[stage % len(self.smoke_frames)]
+            center_x = left + self.car_width / 2 + x * scale
+            center_y = top + y * scale - assets.get(name).get_height() * size * scale / 2
+            self.render_effect(screen, name, center_x, center_y, scale=size * scale)
 
     def render_sparks(self, screen, left: int, top: int):
         player = self.player_racing

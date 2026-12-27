@@ -31,6 +31,7 @@ This project includes the following pixel art assets:
 ![Car Brake Lights Pixel Art](assets/car/car_brake_lights.png)
 ![Car Left Light Pixel Art](assets/car/car_left_light.png)
 ![Car Shadow Pixel Art](assets/car/car_shadow.png)
+![Car Shadow Left Pixel Art](assets/car/car_shadow_left.png)
 ![Car Straight Blue Pixel Art](assets/car/car_straight_blue.png)
 ![Car Brake Lights Blue Pixel Art](assets/car/car_brake_lights_blue.png)
 ![Car Left Light Blue Pixel Art](assets/car/car_left_light_blue.png)
@@ -43,8 +44,16 @@ This project includes the following pixel art assets:
 ![Car Straight Purple Pixel Art](assets/car/car_straight_purple.png)
 ![Car Brake Lights Purple Pixel Art](assets/car/car_brake_lights_purple.png)
 ![Car Left Light Purple Pixel Art](assets/car/car_left_light_purple.png)
+![Car Top Pixel Art](assets/car/car_top.png)
+![Car Top Blue Pixel Art](assets/car/car_top_blue.png)
+![Car Top Yellow Pixel Art](assets/car/car_top_yellow.png)
+![Car Top Silver Pixel Art](assets/car/car_top_silver.png)
+![Car Top Purple Pixel Art](assets/car/car_top_purple.png)
 ![Sign Warning Pixel Art](assets/props/sign_warning.png)
 ![Gantry Start Pixel Art](assets/props/gantry_start.png)
+![Sign Pit Pixel Art](assets/props/sign_pit.png)
+![Barrel Stack Pixel Art](assets/props/barrel_stack.png)
+![Pit Pump Pixel Art](assets/props/pit_pump.png)
 
 #### Effects Pixel Art Gallery
 
@@ -57,6 +66,8 @@ This project includes the following pixel art assets:
 ![Tire Smoke 1 Pixel Art](assets/effects/tire_smoke_1.png)
 ![Tire Smoke 2 Pixel Art](assets/effects/tire_smoke_2.png)
 ![Tire Smoke 3 Pixel Art](assets/effects/tire_smoke_3.png)
+![Pit Crew 1 Pixel Art](assets/effects/pit_crew_1.png)
+![Pit Crew 2 Pixel Art](assets/effects/pit_crew_2.png)
 
 #### HUD Pixel Art Gallery
 
@@ -73,6 +84,8 @@ This project includes the following pixel art assets:
 ![Minimap Frame Pixel Art](assets/hud/minimap_frame.png)
 ![Turn Arrow Pixel Art](assets/hud/turn_arrow.png)
 ![Speech Bubble Pixel Art](assets/hud/speech_bubble.png)
+![Title Logo Pixel Art](assets/hud/title_logo.png)
+![Menu Cursor Pixel Art](assets/hud/menu_cursor.png)
 
 #### Landscape Pixel Art Gallery
 
@@ -123,22 +136,36 @@ or
 .venv/bin/python3 -m src.main
 ```
 
-The game draws at 256×224 (`RENDER_WIDTH` × `RENDER_HEIGHT`) and scales it by a whole number to fit the window (`SCREEN_WIDTH` × `SCREEN_HEIGHT`), both set in `.env`. The picture is always split in two 256×112 halves, each with its own HUD: the top half follows your car and the bottom half follows your rival.
+The game draws at 256×224 (`RENDER_WIDTH` × `RENDER_HEIGHT`) and scales it by a whole number to fit the window (`SCREEN_WIDTH` × `SCREEN_HEIGHT`), both set in `.env`. The picture is always split in two 256×112 halves, each with its own HUD: the top half follows your car and the bottom half follows your rival, or the second player in a two-player race.
 
-The track comes from `TRACK` in `.env`: a track id from the `tracks/` folder (default `green_hills`, the file `tracks/green_hills.json`) or the path to a `.json` file. Tracks are plain JSON files, so you can build your own without touching the code: see the tutorial in [`tracks/README.md`](tracks/README.md). If a track file has mistakes, the game lists every problem in the terminal and does not start the race.
+The game opens on the title screen, with an AI race at sunset behind the menus. From there you pick 1 or 2 players, then a car and a gearbox for each player, then the track, and race. Once the race is over, the results let you race again, change cars or go back to the title. `START_SCREEN` in `.env` sets the first screen: `title` (default) or `race`, which skips the menus and goes straight into a race on `TRACK`.
+
+The track menu lists the tracks of the `tracks/` folder by stage: Green Hills (stage 1) and Red Dunes (stage 2, in the desert, with a pit stop), both 3 laps. `TRACK` in `.env` is the track the menu starts on: a track id from the `tracks/` folder (default `green_hills`, the file `tracks/green_hills.json`) or the path to a `.json` file. Tracks are plain JSON files, so you can build your own without touching the code: see the tutorial in [`tracks/README.md`](tracks/README.md). If the `TRACK` file has mistakes, the game lists every problem in the terminal and does not start.
 
 ### Controls
 
+| Action | 1 player | 2 players: top (P1) | 2 players: bottom (P2) |
+|---|---|---|---|
+| Accelerate | ↑ / W | W | ↑ |
+| Brake | ↓ / S | S | ↓ |
+| Steer | ← → / A D | A D | ← → |
+| Nitro (3 per race) | Space | Space | Right Ctrl / M |
+| Gear down / up (manual gearbox) | Q / E | Q / E | , / . |
+
 | Key | Action |
 |---|---|
-| ↑ / W | Accelerate |
-| ↓ / S | Brake |
-| ← → / A D | Steer |
-| Space | Nitro (3 per race) |
-| Enter | Restart the race |
-| Esc | Quit |
+| Arrows / WASD | Move in the menus (on the car screen: left and right pick the car, up and down switch the gearbox) |
+| Enter / Space | Confirm in the menus |
+| Esc | Back in the menus, quit on the title, pause during a race (resume, restart or title) |
+| Enter | Open the results once the race is over (with `START_SCREEN=race`: restart the race) |
 
-You race 19 other cars (each track file sets its laps, 3 on Green Hills): 18 bots and your rival, the purple car. You start 20th, on the back row beside the rival, and your position shows at the bottom right of your half. Curves push the car to the outside, the grass slows it down, and cones and stones on the road cost a lot of speed. Running into a car from behind slows you down, and side contacts push both cars apart. An empty tank ends the race.
+Closing the window always quits.
+
+You race 19 other cars (each track file sets its laps): 18 bots and your rival, the purple car. You start 20th, on the back row beside the rival, and your position shows at the bottom right of your half. With two players, the second player takes the rival's place on the grid and in the bottom half. Curves push the car to the outside, harder in sharp curves, and the rear tires smoke when a car turns hard into a strong curve. The grass slows the car down, and cones and stones on the road cost a lot of speed. Running into a car from behind slows you down, and side contacts push both cars apart. An empty tank ends the race.
+
+There are four cars, the same body in four colors: EMBER (red, balanced), TIDE (blue, the fastest, with the least grip and the highest fuel use), SOLAR (yellow, the best acceleration and grip) and FROST (silver, the most economical). Two players cannot take the same car, and the bots and the rival drive the balanced one. Each player also picks an automatic or a manual gearbox: with the manual one you shift with the gear keys, and the HUD shows `GEAR:n` instead of `AUTO:n`.
+
+On Red Dunes a full tank lasts a little over two of the three laps, so everyone needs one pit stop. The pit is on the main straight, where the road widens from 3 to 7 lanes: a line of barrels on the left, with the pit lane behind it and pit signs before it. Drive behind the barrels and the car brakes and stops in its box by itself, while your half of the screen shows the stop from above. The tank fills while the race clock keeps running; press accelerate again to leave (held down, the car leaves when the tank is full). The AI cars plan their own stops. Green Hills has no pit.
 
 ### Debug tools (`DEBUG_MODE=true`)
 
@@ -147,7 +174,7 @@ Debug mode is on in `.env.example`.
 | Key | Action |
 |---|---|
 | F12 | Save a screenshot of the 256×224 image to `CAPTURE_DIR` |
-| F11 | Start recording your inputs (restarts the race), press again to save `record_<date>_<time>.txt` to `CAPTURE_DIR` |
+| F11 | During a race: start recording the inputs (restarts the race), press again to save `record_<date>_<time>.txt` to `CAPTURE_DIR` |
 
 `CAPTURE_DIR` defaults to the system temp folder (`retrogear_captures`). A recording can be replayed without a window:
 
@@ -155,7 +182,9 @@ Debug mode is on in `.env.example`.
 python3 .claude/scripts/capture_frames.py <record_file.txt> --out <folder outside the repo>
 ```
 
-The same command runs the input scripts in `.claude/scripts/capture_scripts/`, one per feature (pass a file or the whole folder). It saves contact sheets of the captured frames and the game state, and exits with 1 when a check fails. Scripts can also keep fewer bots, place the rival, or let an AI driver take your car (`set traffic`, `set rival_gap`, `set autopilot`). The script format is described at the top of `capture_frames.py`.
+A recording keeps the players, cars and gearboxes of the race. It names its track at the top, but replays on Green Hills unless you pass `--track` (for example `--track red_dunes`).
+
+The same command runs the input scripts in `.claude/scripts/capture_scripts/`, one per feature (pass a file or the whole folder). It saves contact sheets of the captured frames and the game state, and exits with 1 when a check fails. Scripts can also keep fewer bots, place the rival, or let an AI driver take your car or the second player's (`set traffic`, `set rival_gap`, `set autopilot`, `set autopilot_2`). They can also pick the race choices (`set players`, `set car`, `set car_2`, `set gearbox`, `set gearbox_2`) or open a screen (`set screen`), and press the gear keys, the second player's keys (`p2_<action>`) and the menu keys. The scripts that need Red Dunes are in `capture_scripts/red_dunes/`: run them with `--track red_dunes` (running the main folder does not include them). The script format is described at the top of `capture_frames.py`.
 
 To check a track without playing it, `--track` picks the track and `--tour` captures the start of every segment:
 
@@ -169,7 +198,7 @@ To save the best moments of a race (overtakes, nitro, curves) as a GIF or MP4, a
 python3 .claude/scripts/highlight_gif.py [record_file.txt] [--moments n] [--format gif|mp4|both]
 ```
 
-The AI drives, unless you pass an F11 recording. The files go to `retrogear_captures` in the system temp folder (`--out` picks another folder, outside the repo). It needs `ffmpeg` in the PATH. The other options are described at the top of `highlight_gif.py`.
+The AI drives, unless you pass an F11 recording, of one or two players (`--track` picks the track, as above). The files go to `retrogear_captures` in the system temp folder (`--out` picks another folder, outside the repo). It needs `ffmpeg` in the PATH. The other options are described at the top of `highlight_gif.py`.
 
 ### Plans and changelog
 
@@ -183,5 +212,6 @@ The project's plans are in `.claude/plans/`, one file per plan, each in its fina
 - `opponents_split_screen.md` — the race against 19 AI cars (18 bots and a rival), the always-on split screen (you on top, the rival below), car-vs-car bumps, the position readout and the colored car sprites
 - `preview_museum.md` — the page in `preview/` that keeps every past README GIF, with the date and commit of each one
 - `car_turn_sprite.md` — the turning car sprite (`car_left_light`, mirrored for the right) in the five car colors, and the nitro flames placed on it
+- `phase_2.md` — phase 2, a complete game: the title screen and menus, pause and results, four cars, the manual gearbox, two local players, the pit stop and the new Red Dunes track, plus the driving-feel changes asked for after playing it
 
 `changelog.txt` at the repo root is a dated log of changes. In Claude Code, `/update-docs` refreshes `CLAUDE.md`, `README.md` and `changelog.txt` from the changes made since the last changelog entry (and the GIF at the top of this page when the game changed), `/commit` splits the current work into small commits in the project's message format (it never pushes), `/pull-request` writes the title and description of a pull request for you to paste into GitHub (it never creates it), and `/preview` replaces that GIF with the best moment of a race. They run only when you type them.

@@ -1,0 +1,38 @@
+# the four cars after the same 12 seconds: the blue one is the fastest, the silver one keeps the most fuel
+set car=1
+set traffic=0
+set rival_gap=-1000
+wait_until state==1 timeout=5
+set z=0
+set speed=60
+hold accelerate
+wait 4
+expect speed==60
+capture red
+set car=2
+set traffic=0
+set rival_gap=-1000
+wait_until state==1 timeout=5
+set z=0
+set speed=61.2
+wait 4
+expect speed>61
+capture blue
+set car=3
+set traffic=0
+set rival_gap=-1000
+wait_until state==1 timeout=5
+set z=0
+set speed=60
+wait 4
+expect speed<59.2
+capture yellow
+set car=4
+set traffic=0
+set rival_gap=-1000
+wait_until state==1 timeout=5
+set z=0
+set speed=60
+wait 4
+expect fuel>0.98
+capture silver

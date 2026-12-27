@@ -1,0 +1,129 @@
+# track: red_dunes (run with --track red_dunes)
+# the pit stop: a car that gets behind the barrels is taken in by the pit at any speed: it brakes
+# and moves to the outer lane on the road (in_pit 2), then the stop is seen from above: it rolls
+# slowly into its box (3), is refuelled until a new press of accelerate (1) and rolls slowly out
+# of it (4); its driver has it back behind the barrels and drives out where they end (0)
+# (seven lanes; the pit: z 3200 to 3380, the two lanes left of the barrels on x = -0.43,
+# centers -0.86 and -0.57)
+set traffic=0
+set rival_gap=-1000
+wait_until state==1 timeout=5
+# full throttle all the way in, never braking
+set z=3080
+set x=-0.3
+set speed=58
+set fuel=0.3
+hold accelerate
+hold left
+wait_until x<=-0.6 timeout=3
+release left
+wait_until z>=3150 timeout=5
+capture barrels_ahead
+wait_until in_pit==2 timeout=5
+wait 0.35
+capture taken_in
+# slow on the way into the box: about three seconds, under 15 km/h
+wait_until in_pit==3 timeout=3
+expect speed_kmh<15
+wait 1.5
+capture rolling_in
+expect in_pit==3
+expect speed_kmh<15
+expect pit_stops==0
+wait 1
+expect in_pit==3
+wait_until in_pit==1 timeout=1
+expect pit_stops==1
+expect hits==0
+expect speed==0
+expect x<-0.85
+expect x>-0.87
+expect z<3260
+# the key still held from the way in does not end the stop, a new press does
+wait 1.5
+capture filling
+expect in_pit==1
+expect fuel>0.5
+release accelerate
+wait 0.2
+hold accelerate
+wait_frames 2
+expect in_pit==4
+expect fuel<0.75
+# slow on the way out of the box too
+wait 1.2
+capture rolling_out
+expect in_pit==4
+expect speed_kmh<16
+wait 1.2
+expect in_pit==4
+wait_until in_pit==0 timeout=1
+expect speed_kmh<16
+# one stop per visit: out where the barrels end, back to the racing lanes
+wait_until z>=3385 timeout=10
+expect pit_stops==1
+hold right
+wait_until x>=0 timeout=3
+release right
+capture back_on_track
+expect hits==0
+expect lap==1
+# beside the barrels, on the racing lanes, nothing happens
+set z=3190
+set x=-0.2
+set speed=58
+wait_until z>=3385 timeout=5
+expect pit_stops==1
+expect hits==0
+# a slow car slips in between two barrels
+release accelerate
+set z=3241
+set x=-0.2
+set speed=8
+hold left
+wait_until in_pit==2 timeout=5
+release left
+wait_until in_pit==1 timeout=5
+expect pit_stops==2
+expect hits==0
+capture slipped_in
+wait 0.7
+# a full tank stays full until the driver leaves
+set fuel=0.98
+wait 0.5
+expect fuel==1
+expect in_pit==1
+capture full_tank
+hold accelerate
+wait_frames 2
+expect in_pit==4
+wait_until in_pit==0 timeout=3
+# with the key held from the way in, the car leaves by itself once the tank is full
+set z=3190
+set x=-0.6
+set speed=58
+set fuel=0.8
+wait_until in_pit==1 timeout=6
+expect pit_stops==3
+wait_until in_pit==4 timeout=3
+expect fuel>0.99
+wait_until in_pit==0 timeout=3
+# driving into the line of barrels means a hit
+set z=3296
+set x=-0.42
+set speed=20
+wait 1
+expect hits>=1
+expect in_pit==0
+# an empty car that coasts in is saved
+release accelerate
+set z=3180
+set x=-0.7
+set speed=24
+set fuel=0
+wait_until in_pit==1 timeout=10
+expect state==1
+expect pit_stops==4
+wait 1
+expect fuel>0.1
+capture saved

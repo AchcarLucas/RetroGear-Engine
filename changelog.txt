@@ -1,5 +1,114 @@
 ## Changelog
 
+### 2026-12-27
+
+- Curve signs along the whole curve (src/retrogear/ and tracks/)
+  The close row of chevrons now runs from just before each sharp curve to
+  its end, on both tracks. The track guide, the phase 2 plan and CLAUDE.md
+  say so too.
+
+- CLAUDE.md and README.md: phase 2
+  Refreshed with /update-docs:
+  * CLAUDE.md: summary, status table, phase 2 decisions, commands, dev
+    tools, architecture, asset notes, and the menu stub quirk removed;
+  * README.md: the menus and START_SCREEN, the two tracks, the keys for one
+    and two players, the cars, the pit stop, the tools and the new plan in
+    the plan list.
+
+- preview/preview.gif
+  New GIF, made with /preview: the start of a race on Red Dunes, with
+  overtakes and nitro.
+
+- Driving feel, bots and signs (src/retrogear/ and tracks/)
+  Asked for after playing phase 2:
+  * a stronger push in sharp curves;
+  * tire smoke off the rear tires in strong curves, for every car;
+  * bots hold a lane;
+  * curve signs: a close row of larger signs only just before a sharp curve,
+    on both tracks (Green Hills changes only its signs); pit signs only
+    before the pit.
+
+- Fix at a change of road width (racing_render.py and tracks/red_dunes.json)
+  Props and other cars no longer jump sideways where the road changes width,
+  and Red Dunes has no cactus near its two width changes.
+
+- .claude/scripts/: capture_frames.py, highlight_gif.py and input scripts
+  * capture_frames.py: the race opens directly; new actions (gears, the
+    second player, menus) and set keys for the race choices and the screen;
+  * highlight_gif.py: also reads the recordings of two players;
+  * new scripts: car_specs, manual_gears, menu_flow, pause, two_players and
+    curve_smoke, and red_dunes/pit_stop and pit_race (run with
+    --track red_dunes);
+  * opponents_bump and race_position: updated for the fewer speech bubbles
+    and the new results.
+
+- tracks/README.md
+  Tutorial updated for phase 2: the new keys fuel_use and pit, the new curve
+  sign defaults, Red Dunes, and keeping scenery away from a change of width.
+
+- New art for phase 2 (assets/, + .pvx in raw/)
+  Drawn with Pivxel and listed in the README gallery:
+  * car/car_top.png and its blue, yellow, silver and purple versions: the car
+    seen from above, for the pit;
+  * props/sign_pit.png, barrel_stack.png and pit_pump.png: the pit signs, its
+    barrel line and its fuel pump;
+  * effects/pit_crew_1.png and pit_crew_2.png: the two frames of the pit
+    helpers;
+  * hud/title_logo.png and menu_cursor.png: the title logo and the menu
+    cursor.
+
+- tracks/red_dunes.json
+  New track, Red Dunes, stage 2: a desert with long straights, 3 laps. The
+  road widens from 3 to 7 lanes for the pit, and a race needs one stop.
+
+- Screen flow and menus (src/retrogear/ and .env.example)
+  Title, players (1 or 2), car and gearbox, track, race and results:
+  * title screen: an AI race at sunset, the logo and START / QUIT plates
+    (title_render.py, demo_racing.py);
+  * menus, and a pause with ESC: resume, restart or title (flow_racing.py,
+    menu_render.py, retrogear_engine.py). menu_render.py replaces the old
+    broken stub;
+  * translucent menu panels and a "FINISH!" banner without black boxes
+    (hud_render.py, bitmap_font_render.py);
+  * new .env key START_SCREEN: title, or race to open straight into a race
+    (.env.example, env_manager.py).
+
+- Four cars and a manual gearbox (src/retrogear/)
+  * four cars: the same body in 4 colors, each with its own top speed,
+    acceleration, grip and fuel use: EMBER red, TIDE blue, SOLAR yellow and
+    FROST silver (car_spec_racing.py, settings_racing.py);
+  * manual gearbox, with GEAR:n on the HUD (player_racing.py,
+    hud_render.py).
+
+- Pit stop (src/retrogear/ and tracks/props.json)
+  On the road: a line of barrels beside a 7-lane straight, with the pit lane
+  behind it.
+  * the car stops by itself, refuels, and rolls slowly in and out
+    (pit_racing.py, player_racing.py);
+  * its half of the screen shows the stop from above (pit_render.py);
+  * the AI plans its own stops (driver_racing.py, field_racing.py);
+  * HUD: a "PIT!" call and fewer speech bubbles (hud_render.py);
+  * new track keys fuel_use and pit (track_library_racing.py,
+    track_racing.py), and sign_pit and barrel_stack in tracks/props.json.
+
+- Two local players (src/retrogear/)
+  The second player takes the rival's place in the bottom half, with its own
+  keys. F11 recordings keep both players' keys and the race choices
+  (field_racing.py, input_racing.py, input_recorder_racing.py,
+  view_render.py, retrogear_engine.py).
+
+- .claude/plans/phase_2.md
+  The approved plan for phase 2: menus, 4 cars, manual gearbox, pit stop, two
+  players and a desert track, with the requests made after playing it.
+
+- Turning car on the road (assets/car/ and src/retrogear/render/)
+  The wheels of the turning car no longer float above the road:
+  * car_left_light.png and its blue, yellow, silver and purple versions:
+    redrawn (+ .pvx in raw/);
+  * car_shadow_left.png (+ .pvx in raw/): the turning car's own shadow,
+    mirrored with the body (car_render.py, traffic_render.py). Listed in the
+    README gallery.
+
 ### 2026-12-25
 
 - CLAUDE.md and README.md: turning car sprite

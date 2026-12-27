@@ -1,0 +1,23 @@
+# two humans on one keyboard: WASD on top, arrows below, no AI rival; the results wait for both
+set players=2
+set gearbox_2=1
+set traffic=0
+wait_until state==1 timeout=5
+hold accelerate
+wait 2
+expect speed>15
+expect rival_speed==0
+hold p2_accelerate
+wait 1
+tap p2_gear_up
+expect rival_gear==2
+tap p2_nitro
+expect rival_nitro==2
+expect nitro==3
+capture both
+set lap=3
+set z=3180
+wait_until state==2 timeout=10
+capture first_done
+expect rival_state==1
+release accelerate

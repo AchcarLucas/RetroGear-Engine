@@ -152,7 +152,7 @@ The game draws at 256×224 (`RENDER_WIDTH` × `RENDER_HEIGHT`) and scales it by 
 
 The game opens on the title screen, with an AI race at sunset behind the menus. From there you pick 1 or 2 players, then a car and a gearbox for each player, then the track, and race. Once the race is over, the results let you race again, change cars or go back to the title. `START_SCREEN` in `.env` sets the first screen: `title` (default) or `race`, which skips the menus and goes straight into a race on `TRACK`.
 
-The track menu lists the tracks of the `tracks/` folder by stage. There are six:
+The track menu lists the tracks of the `tracks/` folder by stage. There are 22:
 
 | Stage | Track | Laps | What to expect |
 |---|---|---|---|
@@ -162,6 +162,22 @@ The track menu lists the tracks of the `tracks/` folder by stage. There are six:
 | 4 | Palm Coast | 3 | A green coast with palms, and blind crests right before curves |
 | 5 | Night Avenue | 3 | A city at night, on a road that changes width, with a pool of light under every car |
 | 6 | Harbor Loop | 6 | A harbor city by day, with road blocks and a pit stop |
+| 7 | Cactus Bend | 4 | Dry plains in the morning, with one very long bend between cacti |
+| 8 | Coral Bay | 3 | White sand and palms, flowing and almost flat: the easy one |
+| 9 | Neon Mile | 3 | A violet night, with a long seven-lane straight made for the nitro |
+| 10 | Dockside | 6 | Docks under a gray sky, with short straights, road blocks and a pit stop |
+| 11 | Dry Creek | 5 | Orange plains, with dips through green creek beds and stones on the road |
+| 12 | Lagoon Pass | 3 | An early morning coast, where grass and sand take turns and the road changes width |
+| 13 | Midnight Row | 4 | A cold blue night, with ten curves on three narrow lanes |
+| 14 | Crane Yard | 5 | A container yard in a yellow haze, with dense fields of road blocks and a pit stop |
+| 15 | Rust Canyon | 4 | A red canyon at sunset, between rows of stones |
+| 16 | Sunset Shore | 3 | The coast at sunset, over long rolling hills |
+| 17 | Moonlit Coast | 3 | A palm coast at night |
+| 18 | Anchor Point | 5 | The harbor at dawn, with a crest on almost every straight and a pit stop |
+| 19 | Thunder Mesa | 5 | Dark plains before a storm, with two slaloms and two very sharp lefts |
+| 20 | Palm Heights | 3 | Green heights, with three blind crests right before strong curves |
+| 21 | Blackout | 4 | The darkest night, with road blocks and a seven-lane stretch |
+| 22 | Lighthouse | 6 | The finale and the longest race: blind crests, road blocks and a pit stop |
 
 `TRACK` in `.env` is the track the menu starts on: a track id from the `tracks/` folder (default `green_hills`, the file `tracks/green_hills.json`) or the path to a `.json` file. Tracks are plain JSON files, so you can build your own without touching the code: see the tutorial in [`tracks/README.md`](tracks/README.md). If the `TRACK` file has mistakes, the game lists every problem in the terminal and does not start.
 
@@ -190,7 +206,7 @@ At the start, the camera flies in to the grid while each half shows whose it is.
 
 There are four cars, the same body in four colors: EMBER (red, balanced), TIDE (blue, the fastest, with the least grip and the highest fuel use), SOLAR (yellow, the best acceleration and grip) and FROST (silver, the most economical). Two players cannot take the same car, and the bots and the rival drive the balanced one. Each player also picks an automatic or a manual gearbox: with the manual one you shift with the gear keys, and the HUD shows `GEAR:n` instead of `AUTO:n`.
 
-Two tracks need a pit stop, because a full tank does not last the race: on Red Dunes it lasts a little over two of the three laps, and on Harbor Loop about four of the six. The pit is on the main straight, where the road has 7 lanes: a line of barrels, on the left on Red Dunes and on the right on Harbor Loop, with the pit lane behind it and pit signs before it. When you need to stop, `PIT` and an arrow show the side. Drive behind the barrels and the car brakes and stops in its box by itself, while your half of the screen shows the stop from above. The tank fills while the race clock keeps running; press accelerate again to leave (held down, the car leaves when the tank is full). The AI cars plan their own stops. The other tracks have no pit, and one tank is enough.
+Six tracks need a pit stop, because a full tank does not last the race: it runs out after about two thirds of it, or a little over two of the three laps on Red Dunes. One full refuel is enough. The pit is on the main straight, where the road has 7 lanes: a line of barrels with the pit lane behind it and pit signs before it. It is on the left on Red Dunes, Dockside and Anchor Point, and on the right on Harbor Loop, Crane Yard and Lighthouse. When you need to stop, `PIT` and an arrow show the side. Drive behind the barrels and the car brakes and stops in its box by itself, while your half of the screen shows the stop from above. The tank fills while the race clock keeps running; press accelerate again to leave (held down, the car leaves when the tank is full). The AI cars plan their own stops. The other tracks have no pit, and one tank is enough.
 
 ### Debug tools (`DEBUG_MODE=true`)
 
@@ -239,6 +255,7 @@ The project's plans are in `.claude/plans/`, one file per plan, each in its fina
 - `car_turn_sprite.md` — the turning car sprite (`car_left_light`, mirrored for the right) in the five car colors, and the nitro flames placed on it
 - `phase_2.md` — phase 2, a complete game: the title screen and menus, pause and results, four cars, the manual gearbox, two local players, the pit stop and the new Red Dunes track, plus the driving-feel changes asked for after playing it
 - `phase_2_5.md` — phase 2.5, four new tracks (Mesa Flats, Palm Coast, Night Avenue and Harbor Loop) with their props and backdrops, and what came with them: night, two-color skies, big messages, a longer nitro, and the start and finish cameras
+- `phase_2_6.md` — phase 2.6, 16 more tracks (stages 7 to 22), made only with track files: variations of the four tracks of phase 2.5, each with its own layout, light and idea
 
 `.claude/reference/` holds the study behind phase 2.5: notes on how the tracks of the original *Top Gear* work. The tracks here are original.
 

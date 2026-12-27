@@ -563,7 +563,7 @@ python3 .claude/scripts/render_audio.py --check
 ```
 
 - **Loop:** the end joins the beginning by itself, so do not write a fade or a final chord.
-- **`--check`** asks for 60 to 90 seconds, at most 800 KB, the right loudness, no wrong notes, no click where the song loops, and no melody or groove already used by another song. Run it with no name, as above: `--check my_song` is quicker, but it does not compare your song with the others.
+- **`--check`** asks for 60 to 90 seconds, at most 1 MB, the right loudness, no wrong notes, no click where the song loops, and no melody or groove already used by another song. Run it with no name, as above: `--check my_song` is quicker, but it does not compare your song with the others.
 - **Write your own melody.** Songs copied from Top Gear, or from any other game or record, do not go in the project.
 - An ambience or an effect is `assets/sounds/raw/<name>.json`, made with the same script. The easiest start is a copy of one that is close.
 

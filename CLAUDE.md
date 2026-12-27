@@ -105,7 +105,7 @@ The engine is based on *Top Gear* (Gremlin Graphics / Kemco, 1992; *Top Racer* i
   - fast 16-bit rock and synth, all original, made by our own script, with no new dependency and no downloaded sound;
   - every track has its own song, looping, with its own melody, groove and opening: two songs must not begin alike;
   - volumes last until the game closes; `.env` holds the first values;
-  - `assets/music/` stays under 20 MB in all;
+  - each song is at most 1 MB, with no limit on `assets/music/` as a whole (changed after phase 4, which had 20 MB in all);
   - Claude cannot hear: it measures (levels, clicks, loop, notes) and says which sounds nobody has listened to yet;
   - left out for now: voices, saved settings, song names on screen, another song on the last lap.
 - Ask before choosing among options the reference leaves open.

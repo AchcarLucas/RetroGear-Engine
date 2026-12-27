@@ -35,12 +35,12 @@ Closing the window always quits.
 
 ## From the title to the podium
 
-The game opens on the title screen, with an AI race at sunset behind the menus. From there you pick 1 or 2 players, a car and a gearbox for each player, and then a cup. The game shows the four tracks of the cup, and you race them in order:
+The game opens on the title screen, with an AI race at sunset behind the menus. From there you pick 1 or 2 players, a car and a gearbox for each player, and then a cup. The cup screen shows one cup at a time, with the outlines of its tracks, their laps and which ones have a pit stop: the arrows change the cup, and after the last one comes the first again. The game then shows the tracks of the cup you picked, and you race them in order:
 
 1. **Race.** When it is over, press Enter: the picture fades to black for up to about three seconds while the other cars finish.
 2. **Results.** All 20 cars, with their times and the points they earned.
 3. **Standings.** The points of the cup so far. Then the tracks come back, with the next race marked.
-4. **Winner.** After the fourth race, the driver who won the cup lifts the trophy, and you go on to the next cup if you placed well enough. After the last cup, a final screen shows your place in each cup you played.
+4. **Winner.** After the last race of the cup, the driver who won the cup lifts the trophy, and you go on to the next cup if you placed well enough. After the last cup, a final screen shows your place in each cup you played.
 
 ## Cups and tracks
 
@@ -49,7 +49,7 @@ The game opens on the title screen, with an AI race at sunset behind the menus. 
 - **The cup:** finish in the top 3 on points to go on to the next cup. Points start from zero in every cup.
 - **Two players:** each one scores alone, but you go on as a team, so it is enough if one of you qualifies.
 
-You can start with any of the six cups. Progress is not saved. There are 24 tracks, each in one cup, and the last race of every cup has a pit stop:
+You can start with any of the seven cups. Progress is not saved. There are 25 tracks, each in one cup. The first six cups have four races, and the last of the four has a pit stop. The Solo Cup is a single race with no pit stop, under the same rules.
 
 | Cup | Race | Track | Laps | What to expect |
 |---|---|---|---|---|
@@ -76,7 +76,8 @@ You can start with any of the six cups. Progress is not saved. There are 24 trac
 | Storm | 1 | Thunder Mesa | 5 | Dark plains before a storm, with two slaloms and two very sharp lefts |
 | | 2 | Palm Heights | 3 | Green heights, with three blind crests right before strong curves |
 | | 3 | Blackout | 4 | The darkest night, with road blocks and a seven-lane stretch |
-| | 4 | Lighthouse | 6 | The finale and the longest race: blind crests, road blocks and a pit stop |
+| | 4 | Lighthouse | 6 | The longest race: blind crests, road blocks and a pit stop |
+| Solo | 1 | Rolling Surf | 5 | A harbor coast in a storm, with five waves in a row, each one higher than the last: an easy one, on five lanes with soft curves |
 
 ## The race
 

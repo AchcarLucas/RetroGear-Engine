@@ -35,7 +35,7 @@ class FlowRacing():
     SCREEN_RESULTS = 5
     # the race fades to black and the other cars finish it, on the way to the results
     SCREEN_ENDING = 6
-    # the rest of a cup: its four tracks (before every race), the points, the winner, and the end
+    # the rest of a cup: its tracks (before every race), the points, the winner, and the end
     # of the last cup
     SCREEN_CUP_TRACKS = 7
     SCREEN_STANDINGS = 8

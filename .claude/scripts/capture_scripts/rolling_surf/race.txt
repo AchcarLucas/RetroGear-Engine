@@ -1,0 +1,21 @@
+# track: rolling_surf (run with --track rolling_surf)
+# a full race driven by the AI: everybody finishes on one tank
+set autopilot=0.96
+wait_until state==1 timeout=5
+# the track plays its own song
+expect music==25
+wait_until z<100 timeout=20
+# up the last and biggest wave of the coaster, then the flat stretch after it
+wait_until z>=930 timeout=40
+capture coaster
+wait_until z>=1060 timeout=10
+capture after_coaster
+wait_until lap==2 timeout=80
+capture lap2
+wait_until state==2 timeout=300
+expect lap==5
+capture finish
+expect hits==0
+wait_until finished_cars>=20 timeout=60
+expect dry_cars==0
+expect fuel>0.2

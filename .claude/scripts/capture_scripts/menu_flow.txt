@@ -15,7 +15,13 @@ capture car_blue_manual
 tap menu_confirm
 expect screen==3
 capture cup_1
-tap menu_down
+# one cup at a time: left and right turn the pages, and go around from the first to the last
+tap menu_left
+expect cursor==6
+tap menu_right
+expect cursor==0
+tap menu_right
+expect cursor==1
 capture cup_2
 # ESC goes back one screen at a time
 tap menu_confirm
@@ -25,7 +31,8 @@ capture cup_2_tracks
 tap menu_back
 expect screen==3
 expect cup==0
-tap menu_up
+expect cursor==1
+tap menu_left
 tap menu_confirm
 expect cup==1
 expect cup_race==1

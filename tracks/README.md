@@ -33,14 +33,15 @@ Each track is one file in this folder, `tracks/<id>.json`. `TrackLibraryRacing.l
 | `thunder_mesa.json` | Thunder Mesa, stage 19: dark plains before a storm, two slaloms and two very sharp lefts. |
 | `palm_heights.json` | Palm Heights, stage 20: three blind crests, each just before a strong right. |
 | `blackout.json` | Blackout, stage 21: the darkest night, with road blocks and a seven-lane stretch. |
-| `lighthouse.json` | Lighthouse, stage 22: the finale, the longest race, with a pit stop on the right. |
+| `lighthouse.json` | Lighthouse, stage 22: the end of the Storm Cup, the longest race, with a pit stop on the right. |
 | `clover_vale.json` | Clover Vale, stage 23: green farmland in the early morning, the easy opener of the first cup. |
 | `salt_basin.json` | Salt Basin, stage 24: a pale salt plain at dawn, with long sweeping lefts and a few stones. |
-| `championships.json` | The cups of the menu: which 4 tracks each one has. See [Cups](#cups). |
+| `rolling_surf.json` | Rolling Surf, stage 25: a harbor coast in a storm, with an empty roadside and a roller coaster of five waves, each one higher than the last. The easy race of the Solo Cup. |
+| `championships.json` | The cups of the menu, and the tracks of each one. See [Cups](#cups). |
 | `props.json` | The prop catalog: every object a track can place (trees, signs, cones...), shared by all tracks. |
 | `README.md` | This tutorial. |
 
-The menu offers **cups** of 4 tracks. To drive a single track, like one you are building, set `START_SCREEN=race` in `.env`: the game then opens straight in a race on the track named by `TRACK` (default `green_hills`).
+The menu offers **cups** of 1 to 4 tracks. To drive a single track, like one you are building, set `START_SCREEN=race` in `.env`: the game then opens straight in a race on the track named by `TRACK` (default `green_hills`).
 
 JSON has no comments. Instead, every object in a track file accepts a `note` key with free text.
 
@@ -510,7 +511,7 @@ A segment's `colors` object overrides the theme on that segment only. It takes t
 
 ## Songs
 
-A song is a text file, `assets/music/raw/<name>.json`, that `.claude/scripts/render_audio.py` turns into `assets/music/<name>.ogg`. It needs `ffmpeg` in the PATH, and nothing else. The songs of the 24 tracks are named after their track.
+A song is a text file, `assets/music/raw/<name>.json`, that `.claude/scripts/render_audio.py` turns into `assets/music/<name>.ogg`. It needs `ffmpeg` in the PATH, and nothing else. The songs of the 25 tracks are named after their track.
 
 A whole song, small but complete:
 
@@ -584,25 +585,31 @@ python3 .claude/scripts/render_audio.py --check
 |---|---|---|---|
 | `id` | yes | text | Name of the cup in messages. Two cups cannot share one. |
 | `name` | yes | text, up to 13 characters | Name on the screens. Write it in capitals, like the other texts of the game. |
-| `tracks` | yes | list of exactly 4 track ids | The races, in order. An id is the file name without `.json`. |
+| `tracks` | yes | list of 1 to 4 track ids | The races, in order. An id is the file name without `.json`. |
 | `note` | no | text | Free text. |
 
-To put your track in the game, swap it for one of the 4 ids of a cup, or add a cup of your own at the end of the list. The cup menu was laid out for the 6 cups the game ships with, so check that screen if you add more.
+To put your track in the game, swap it for one of the ids of a cup, or add a cup of your own. A cup can have a single race, so one track is enough:
+
+```json
+{ "id": "my_cup", "name": "MY CUP", "tracks": ["my_track"] }
+```
+
+You can add as many cups as you like: the menu shows one at a time, in the order of the list.
 
 How a cup is played:
 - Finish a race in the **top 5** or the cup ends there. An empty tank has no finish, so it ends the cup too. A race cannot be restarted.
 - The first ten score 20, 15, 12, 10, 8, 6, 4, 3, 2 and 1 points. A car that ran out of fuel scores nothing.
-- After the 4 races, the **top 3 in points** go on to the next cup. Points start from zero in every cup.
+- After the last race, the **top 3 in points** go on to the next cup. In a cup of one race, that is the top 3 of the race. Points start from zero in every cup.
 - With two players, one of them in the top 5 (and on the podium of the cup) is enough for both.
 
-In the 6 cups of the game each track belongs to one cup, and the last race always has a pit stop. Both are a choice, not a rule of the format.
+The first 6 cups of the game have 4 races each, and their last race always has a pit stop. The seventh, the Solo Cup, is a single race without one. Each track belongs to one cup. All of this is a choice, not a rule of the format.
 
 A cup file with problems stops the game when the cup menu opens, with the list of all of them:
 
 ```
 ValueError: <repo>/tracks/championships.json: 2 problem(s), nothing was loaded:
   - cup 1: there is no track 'clover_vail' in tracks/
-  - cup 2: 'tracks' must be a list of 4 track ids
+  - cup 2: 'tracks' must be a list of 1 to 4 track ids
 ```
 
 ## Testing
@@ -759,13 +766,13 @@ The mistake is usually at the end of the line before the one named. Look for a m
 ### Track not found
 
 ```
-TRACK ERROR: track not found: <repo>/tracks/my_trak.json (tracks in <repo>/tracks: anchor_point, blackout, cactus_bend, clover_vale, coral_bay, crane_yard, dockside, dry_creek, green_hills, harbor_loop, lagoon_pass, lighthouse, mesa_flats, midnight_row, moonlit_coast, my_track, neon_mile, night_avenue, palm_coast, palm_heights, red_dunes, rust_canyon, salt_basin, sunset_shore, thunder_mesa)
+TRACK ERROR: track not found: <repo>/tracks/my_trak.json (tracks in <repo>/tracks: anchor_point, blackout, cactus_bend, clover_vale, coral_bay, crane_yard, dockside, dry_creek, green_hills, harbor_loop, lagoon_pass, lighthouse, mesa_flats, midnight_row, moonlit_coast, my_track, neon_mile, night_avenue, palm_coast, palm_heights, red_dunes, rolling_surf, rust_canyon, salt_basin, sunset_shore, thunder_mesa)
 ```
 
 The id has a typo. The list in brackets shows the ids that exist. A value ending in `.json` is read as a path from the folder you run in, so write the id without `.json`, or the path with its folder:
 
 ```
-TRACK ERROR: track not found: my_track.json (tracks in <repo>/tracks: anchor_point, blackout, cactus_bend, clover_vale, coral_bay, crane_yard, dockside, dry_creek, green_hills, harbor_loop, lagoon_pass, lighthouse, mesa_flats, midnight_row, moonlit_coast, my_track, neon_mile, night_avenue, palm_coast, palm_heights, red_dunes, rust_canyon, salt_basin, sunset_shore, thunder_mesa)
+TRACK ERROR: track not found: my_track.json (tracks in <repo>/tracks: anchor_point, blackout, cactus_bend, clover_vale, coral_bay, crane_yard, dockside, dry_creek, green_hills, harbor_loop, lagoon_pass, lighthouse, mesa_flats, midnight_row, moonlit_coast, my_track, neon_mile, night_avenue, palm_coast, palm_heights, red_dunes, rolling_surf, rust_canyon, salt_basin, sunset_shore, thunder_mesa)
 ```
 
 The game shows the same message as a `ValueError`.

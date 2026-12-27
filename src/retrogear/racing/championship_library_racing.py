@@ -17,8 +17,9 @@ class ChampionshipLibraryRacing():
     """
     VERSION = 1
 
-    # races of a cup, and the longest name the screens have room for
-    RACES = 4
+    # races of a cup (fewest, most), and the longest name the screens have room for
+    MIN_RACES = 1
+    MAX_RACES = 4
     MAX_NAME = 13
 
     FILE_KEYS = ('version', 'championships', 'note')
@@ -87,8 +88,9 @@ class ChampionshipLibraryRacing():
             problems.append(f"{where}: 'name' has more than {ChampionshipLibraryRacing.MAX_NAME} characters")
 
         tracks = cup.get('tracks')
-        if not isinstance(tracks, list) or len(tracks) != ChampionshipLibraryRacing.RACES:
-            return problems + [f"{where}: 'tracks' must be a list of {ChampionshipLibraryRacing.RACES} track ids"]
+        fewest, most = ChampionshipLibraryRacing.MIN_RACES, ChampionshipLibraryRacing.MAX_RACES
+        if not isinstance(tracks, list) or not fewest <= len(tracks) <= most:
+            return problems + [f"{where}: 'tracks' must be a list of {fewest} to {most} track ids"]
         for track in tracks:
             if track not in known:
                 problems.append(f"{where}: there is no track '{track}' in tracks/")

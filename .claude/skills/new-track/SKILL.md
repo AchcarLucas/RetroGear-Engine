@@ -194,7 +194,7 @@ Only after approval. If the project changed since the copy, merge by hand instea
 
 - `tracks/<id>.json`;
 - `assets/music/<id>.ogg` and `raw/<id>.json`;
-- each new sprite, its `raw/` source, its line in `tracks/props.json`, and its line in the README gallery;
+- each new sprite, its `raw/` source, its line in `tracks/props.json`, and its line in the gallery of `docs/assets.md`;
 - `.claude/scripts/capture_scripts/<id>/`;
 - `tracks/README.md`: the track table, the number of tracks, the two sample messages that list the ids, and the prop table if there are new props;
 - `tracks/championships.json`, only if the user chose a cup.

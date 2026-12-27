@@ -4,7 +4,7 @@ How RetroGear - Engine looked over time: every GIF that has been at the top of t
 
 ### 6. New tracks and night
 
-2026-12-27 · [phase 2.5 plan](../.claude/plans/phase_2_5.md)
+2026-12-27 · commit [`8b0fbcf`](https://github.com/AchcarLucas/RetroGear-Engine/commit/8b0fbcf)
 
 - Four new tracks, for a total of six: dry plains, a palm coast, a city at night (in the GIF) and a harbor city, each with its own props and backdrop
 - Night: dark colors, a pool of light under every car and a two-color sky

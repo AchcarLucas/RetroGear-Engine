@@ -13,6 +13,7 @@ Each track is one file in this folder, `tracks/<id>.json`. `TrackLibraryRacing.l
 | File | What it is |
 |---|---|
 | `green_hills.json` | Green Hills, stage 1, the track the game ships with. A good example to read. |
+| `red_dunes.json` | Red Dunes, stage 2: a desert track with a pit stop on a seven-lane main straight. |
 | `props.json` | The prop catalog: every object a track can place (trees, signs, cones...), shared by all tracks. |
 | `README.md` | This tutorial. |
 
@@ -60,7 +61,7 @@ A **row** repeats one prop along the track every so many slices: a line of trees
 
 ### Curve signs
 
-With `curve_signs` on, the game places red and white chevron signs on the outside of every sharp curve by itself.
+With `curve_signs` on, the game places a close row of red and white chevron signs just before every sharp curve by itself, on its outside. The row ends where the curve starts.
 
 ### Theme
 
@@ -121,7 +122,7 @@ Add these three lines after `"laps": 2,`:
 
 - `landscape_1` is the green hills strip on the horizon.
 - `gantry_start` puts the start/finish gantry over the line (slice 0).
-- `curve_signs: true` puts chevrons before and along both right curves, since their curve (0.5) is above the default threshold (0.35).
+- `curve_signs: true` puts a row of chevrons just before both right curves, since their curve (0.5) is above the default threshold (0.35).
 
 ### Step 4: props and rows
 
@@ -179,10 +180,10 @@ Here is the complete file:
    ```
      [inline] line 3: expect lap==2 -> PASS (lap=2)
      ...
-     [inline] OK (6835 steps, 113.92s simulated)
+     [inline] OK (7574 steps, 126.23s simulated)
    ```
 
-   Nobody steers, so the curves push the car onto the grass and into the signs, and the race takes about 111 seconds instead of a little over 40. The 19 other cars finish well before it. That is fine for this check: it proves the laps count and the race ends. Change `lap==2` to your number of laps.
+   Nobody steers, so the curves push the car onto the grass, into the trees and the signs, and the race takes about 125 seconds instead of a little over 40. The 19 other cars finish well before it. That is fine for this check: it proves the laps count and the race ends. Change `lap==2` to your number of laps.
 
 3. **Play it.** Set `TRACK=my_track` in `.env`, then start the game:
 
@@ -206,14 +207,16 @@ Here is the complete file:
 |---|---|---|---|---|
 | `version` | yes | whole number | none | File format version. Must be `1`. |
 | `id` | no | text | none | The track's id. Keep it equal to the file name: `TRACK=my_track` loads `tracks/my_track.json` by file name, not by this key. |
-| `name` | no | text | the `id`, else `untitled` | Name shown in the log. |
-| `stage` | no | whole number ≥ 1 | none | Stage number, for a future menu and championship. Not used by the game yet. |
+| `name` | no | text | the `id`, else `untitled` | Name shown in the track menu and in the log. |
+| `stage` | no | whole number ≥ 1 | none | Stage number. The track menu lists the tracks in this order. |
 | `laps` | no | whole number ≥ 1 | 3 | Laps per race. |
 | `theme` | no | object | engine colors, no backdrop | Look of the track. See `theme`. |
 | `start` | no | object | no gantry | `{ "gantry": "gantry_start" }` puts the start/finish gantry on slice 0. |
 | `curve_signs` | no | object, `true` or `false` | `false` | Automatic chevron signs on sharp curves. See `curve_signs`. |
 | `segments` | yes | list of segments | none | The road, in driving order. At least one segment. |
 | `rows` | no | list of rows | none | Repeating scenery. See `rows`. |
+| `fuel_use` | no | number ≥ 0 | 1.0 | Fuel consumption multiplier. At 1.0 a tank lasts about 200 seconds of full throttle, more than a race on Green Hills. Red Dunes uses 1.5: a tank lasts a little over two of its three laps, so everyone has to stop once. |
+| `pit` | no | object | no pit | Pit lane on the road, behind a line of barrels. See `pit`. |
 | `note` | no | text | none | Free text. Allowed in every object of the file. |
 
 ### `theme`
@@ -236,27 +239,48 @@ All keys are optional. A missing color takes the default shown.
 
 Leave `start` out (or leave it empty) for no gantry.
 
+### `pit`
+
+A pit lane on the road itself, where cars stop to refuel, for example `{ "at": 3200, "length": 180, "side": "left" }`.
+
+| Key | Required | Value | Default | Meaning |
+|---|---|---|---|---|
+| `at` | yes | whole number ≥ 0 | none | First slice of the pit, counted from the start of the lap. |
+| `length` | yes | whole number ≥ 100 | none | Length in slices. |
+| `side` | no | `"left"` or `"right"` | `"right"` | Side of the road. |
+
+- **How it works.** A line of `barrel_stack` props, one every 5 slices, runs along the second lane line from that edge, from `at` to the end. The two outer lanes behind it are the pit. A player's car that gets behind the barrels is taken in at any speed: it brakes and moves over to the outer lane by itself, and is refuelled until the driver accelerates again (or, with the key held all along, until the tank is full). Meanwhile its half of the screen shows the stop from above, painted in the track's own colors: the car rolls slowly into its box, the crew works while the tank fills, and the car pulls away slowly. The slow way in and out takes about 5.6 seconds, besides the time to fill the tank. The barrels are solid: a driver gets behind them before they start, or slips between two of them at low speed. The AI stops in the outer lane and drives in and out on the inner one, so it can pass the cars being served.
+- **The road needs at least 7 lanes** (`width` 3.0 or more) from 60 slices before `at` to the end, with the same number of lanes all along. Red Dunes widens at once, from 1.55 to 3.2 (three lanes to seven), like the reference game, and narrows back at once after the line.
+- The AI cars that are not going in keep off the two pit lanes and the lane beside the barrels from 60 slices before `at`.
+- The game also puts a row of `sign_pit` just off the road on that side (at `x` ±1.2), one every 10 slices, from 240 slices before `at` to the start of the pit. There are none along the pit. The signs and the barrels are placed only when those types are in `tracks/props.json`.
+- The pit must end before the lap does. End it at least 90 slices before the line, so it does not sit beside the starting grid.
+- Put it on a straight, after a stretch long enough to see it coming.
+- Keep segment props out of the pit lane, and rows and segment props away from its row of signs.
+- A track with a high `fuel_use` and no `pit` is a race nobody can finish. The AI plans its own stops from `fuel_use`, the laps and the length of the lap.
+
 ### `curve_signs`
 
 `true` or `{}` turns the signs on with the defaults below. `false`, or no `curve_signs` key, turns them off. An object changes only the keys it names.
+
+Sharp segments that follow one another to the same side count as one curve: only the first one gets signs before it.
 
 | Key | Value | Default | Meaning |
 |---|---|---|---|
 | `sprite` | prop name | `"sign"` | Prop type used for the signs. |
 | `min_curve` | number ≥ 0 | 0.35 | Only segments with a curve of at least this much, left or right, get signs. |
-| `x` | number | 1.4 | Distance from the center. The signs stand on the outside of the curve: on the left for a right curve, on the right for a left curve, always pointing into the turn. |
+| `x` | number | 1.5 | Distance from the center. The signs stand on the outside of the curve: on the left for a right curve, on the right for a left curve, always pointing into the turn. |
 | `before` | whole number ≥ 0 | 40 | The first sign stands this many slices before the curve starts. |
-| `cover` | number ≥ 0 | 0.6 | The signs continue up to this fraction of the curve's length. |
-| `every` | whole number ≥ 1 | 25 | Slices between two signs. |
+| `cover` | number ≥ 0 | 0 | The signs go on into the curve, up to this fraction of its length. With 0 they end where the curve starts. |
+| `every` | whole number ≥ 1 | 5 | Slices between two signs. A small number makes a close row. |
 
 ### `segments[]`
 
 | Key | Required | Value | Default | Meaning |
 |---|---|---|---|---|
 | `length` | yes | whole number ≥ 1 | none | Length in slices. |
-| `width` | no | number ≥ 0.5 | 1.0 | Road width. The whole part sets the lane lines: from 0.5 to 1.99 there are 2 dashed lines (3 lanes), from 2.0 there are 4, from 3.0 there are 6 (5 and 7 lanes). The lines always split the road into lanes of equal width. Green Hills uses 1.55. |
+| `width` | no | number ≥ 0.5 | 1.0 | Road width. The whole part sets the lane lines: from 0.5 to 1.99 there are 2 dashed lines (3 lanes), from 2.0 there are 4, from 3.0 there are 6 (5 and 7 lanes). The lines always split the road into lanes of equal width. Green Hills uses 1.55. A new width starts at once where the segment starts: the road edge steps out or in. The camera and the cars ease over 24 slices around the step (`WIDTH_EASE`), so a car off the center slides into its lane instead of jumping. |
 | `curve` | no | number | 0 | Positive bends right, negative bends left. Green Hills uses 0.25 to 0.7. From 0.45 on, the HUD also shows a turn arrow before the curve. |
-| `hill` | no | number | 0 | Positive climbs, negative drops. Green Hills uses ±0.3 to ±0.5. |
+| `hill` | no | number | 0 | Positive climbs, negative drops. Green Hills uses ±0.3 to ±0.5; Red Dunes eases its dunes in with ±0.1 to ±0.22. |
 | `props` | no | list of props | none | Props placed in this segment. See below. |
 | `colors` | no | object | the theme | `grass`, `road` and `kerb` color pairs for this segment only. See "Themes". |
 | `curve_signs` | no | flag | `true` | `false` keeps the automatic chevrons off this segment. |
@@ -314,11 +338,13 @@ The prop types today:
 |---|---|---|---|---|
 | `tree_model_1` | 64×128 | 2.4 | yes | Roadside trees. |
 | `grass_model_1` | 32×32 | 1.4 | no | Grass tufts near the edge. |
-| `sign` | 36×42 | 2.2 | yes | Chevron curve sign. The image points left; use `"flip": true` to point right. |
+| `sign` | 36×42 | 2.6 | yes | Chevron curve sign. The image points left; use `"flip": true` to point right. |
 | `sign_warning` | 36×42 | 2.2 | yes | Warning sign before obstacles. |
 | `cone` | 32×32 | 1.8 | yes | Obstacle on the road. |
 | `stone` | 32×32 | 1.8 | yes | Obstacle on the road or by it. |
 | `cactus` | 64×128 | 2.0 | yes | Desert scenery. |
+| `sign_pit` | 36×42 | 3.4 | yes | Signs before a pit. The game places them by itself, from the track's `pit`. |
+| `barrel_stack` | 24×58 | 1.8 | yes | The barrel line between the road and the pit lane. The game places it by itself, from the track's `pit`. |
 
 ### Adding a new prop
 
@@ -386,7 +412,7 @@ Leave `backdrop` out, or set it to `null`, for a plain sky.
 
   "start": { "gantry": "gantry_start" },
 
-  "curve_signs": { "every": 30 },
+  "curve_signs": { "every": 10 },
 
   "segments": [
     { "length": 300, "note": "start straight" },
@@ -408,8 +434,8 @@ Leave `backdrop` out, or set it to `null`, for a plain sky.
 ```
 
 - Sand replaces the grass, with a pale sky behind the orange dunes.
-- `"curve_signs": { "every": 30 }` keeps every default but spaces the signs 30 slices apart.
-- The left bend (segment 6) is sharp enough for signs, but `"curve_signs": false` leaves it bare. Without that line the track would get 5 more signs.
+- `"curve_signs": { "every": 10 }` keeps every default but spaces the signs 10 slices apart, twice the default.
+- The left bend (segment 6) is sharp enough for signs, but `"curve_signs": false` leaves it bare. Without that line the track would get 4 more signs.
 - The stone row only covers slices 300 to 699, the first curve and the start of the dirt stretch.
 
 ### Per-segment colors
@@ -425,7 +451,7 @@ A segment's `colors` object overrides the theme on that segment only. It takes t
 
 ### In the game
 
-Set `TRACK` in `.env`, then run `python3 -m src.main` (it needs a display; ESC or closing the window quits). `TRACK` takes either:
+Set `TRACK` in `.env`, then run `python3 -m src.main` (it needs a display; closing the window quits) and pick it in the track menu, where it is already selected. With `START_SCREEN=race` the game skips the menus and opens on it. `TRACK` takes either:
 - an id from this folder: `TRACK=my_track` loads `tracks/my_track.json`;
 - a path to a `.json` file, absolute or relative to the folder you run from (the repository root): `TRACK=tracks/my_track.json`.
 
@@ -477,7 +503,7 @@ python3 .claude/scripts/capture_frames.py --track tracks/my_track.json --tour --
 ```
 
 ```
-INFO: track My Track (my_track.json): 6 segments, 1200 slices, 83 props, 2 laps
+INFO: track My Track (my_track.json): 6 segments, 1200 slices, 85 props, 2 laps
 ```
 
 The summary line is a quick check: lap length in slices, number of props and laps.
@@ -494,7 +520,7 @@ The summary line is a quick check: lap length in slices, number of props and lap
 | `--keep-frames` | Also save every capture as its own PNG. |
 | `--baseline <earlier out>` | Compare with an earlier run made with `--keep-frames`, as a share of changed pixels per picture. |
 
-**Script commands:** `hold <action>`, `release <action>`, `tap <action>`, `wait <seconds>`, `wait_frames <n>`, `wait_until <var><op><number> [timeout=<s>]`, `set <var>=<number>` (`z`, `camera_z`, `x`, `speed`, `fuel`, `nitro`, `lap`, and for the other cars `traffic`, `rival_gap`, `autopilot`), `capture <label>` and `expect <var><op><number>`. The actions are `accelerate`, `brake`, `left`, `right`, `nitro` and `restart`. `state==2` means the race is finished. The full format is described at the top of `capture_frames.py`.
+**Script commands:** `hold <action>`, `release <action>`, `tap <action>`, `wait <seconds>`, `wait_frames <n>`, `wait_until <var><op><number> [timeout=<s>]`, `set <var>=<number>` (`z`, `camera_z`, `x`, `speed`, `fuel`, `nitro`, `lap`, and for the other cars `traffic`, `rival_gap`, `autopilot`, or the race choices `players`, `car`, `gearbox`), `capture <label>` and `expect <var><op><number>`. The actions are `accelerate`, `brake`, `left`, `right`, `nitro`, `gear_up`, `gear_down` and `restart`. `state==2` means the race is finished. The full format is described at the top of `capture_frames.py`.
 
 **Exit codes:** 0 when everything passed, 1 when an `expect` failed or a `wait_until` timed out, 2 for a script error or a track error.
 
@@ -515,7 +541,7 @@ TRACK ERROR: <repo>/tracks/my_track.json: 12 problem(s), nothing was loaded:
   - segment 2: 'length' must be a whole number, got 200.5
   - segment 2: 'curve' must be a number, got "0.5"
   - segment 3: 'width' must be at least 0.5, got 0.3
-  - segment 4 (last straight), prop 1: unknown sprite "cones" (tracks/props.json has: cactus, cone, grass_model_1, sign, sign_warning, stone, tree_model_1)
+  - segment 4 (last straight), prop 1: unknown sprite "cones" (tracks/props.json has: barrel_stack, cactus, cone, grass_model_1, sign, sign_pit, sign_warning, stone, tree_model_1)
   - segment 4 (last straight), prop 2: 'at' is 200, past the end of its segment (length 200, so 'at' goes from 0 to 199)
   - segment 4 (last straight), prop 3: 'x' is missing
   - segment 4 (last straight), prop 4: 'flip' must be true or false, got "yes"
@@ -545,6 +571,10 @@ TRACK ERROR: <repo>/tracks/my_track.json: 12 problem(s), nothing was loaded:
 | `start: 'gantry' "gate" is not an image in assets/` | Use `gantry_start`. |
 | `'sky' must be a color like "#87ceeb", got "skyblue"` | Colors are `"#rrggbb"` with six hex digits. |
 | `'grass' must be two colors like ["#007d00", "#006400"], got ["#007d00"]` | Give exactly two colors. Also check for a missing digit, as in `"#43575"`. |
+| `pit: it must end before the lap does ('at' + 'length' = 3600, the lap is 3500 slices)` | Move `at` back or shorten the pit. |
+| `pit: 'length' must be at least 100, got 10` | A shorter pit has no room to brake and stop. |
+| `pit: the road needs at least 7 lanes ('width' 3.0 or more) from 60 slices before 'at' to the end of the pit; segment 14 has 3 ('width' 1.55)` | Widen the road there, or move the pit. |
+| `pit: 'side' must be "left" or "right", got "up"` | Use one of the two. |
 | `'curve_signs' must be an object { ... }, true or false` | At the top level, use `true`, `false` or an object. |
 | `segment 2: 'curve_signs' must be true or false` | In a segment, only `true` or `false`. |
 | `'laps' must be at least 1, got 0` | Use 1 or more (same for `stage`). |
@@ -569,13 +599,13 @@ The mistake is usually at the end of the line before the one named. Look for a m
 ### Track not found
 
 ```
-TRACK ERROR: track not found: <repo>/tracks/my_trak.json (tracks in <repo>/tracks: green_hills, my_track)
+TRACK ERROR: track not found: <repo>/tracks/my_trak.json (tracks in <repo>/tracks: green_hills, my_track, red_dunes)
 ```
 
 The id has a typo. The list in brackets shows the ids that exist. A value ending in `.json` is read as a path from the folder you run in, so write the id without `.json`, or the path with its folder:
 
 ```
-TRACK ERROR: track not found: my_track.json (tracks in <repo>/tracks: green_hills, my_track)
+TRACK ERROR: track not found: my_track.json (tracks in <repo>/tracks: green_hills, my_track, red_dunes)
 ```
 
 The game shows the same message as a `ValueError`.
@@ -619,17 +649,21 @@ Use a folder outside the repository, like `/tmp/retrogear/tour`.
 - **The minimap comes from the curves.** It adds up every curve times its length and scales the total to one full turn. So:
   - a circuit whose curves mostly turn one way draws a closed loop, like the oval of `my_track`;
   - if left and right curves cancel out, there is no outline at all, and if they nearly cancel, the outline is a tangle;
-  - today the loop is always drawn turning clockwise, so a circuit that turns mostly left looks like its mirror image.
+  - today the loop is always drawn turning clockwise, so a circuit that turns mostly left looks like its mirror image;
+  - to keep two roads from crossing on the map, turn one way and keep curves the other way short: Red Dunes turns only right, plus one short S.
 - **Curve strength.** The car drifts to the outside of every curve unless the player steers.
   - Green Hills stays between 0.25 and 0.7.
   - With `curve_signs` on, curves from 0.35 get chevrons (the default `min_curve`). From 0.45 the HUD also shows a turn arrow.
-  - At top speed, full steering holds the line up to a curve of about 1.2. Above that the player has to brake.
+  - The push grows faster above 0.4 (`SHARP_CURVE`), so a sharp curve is felt. At top speed, full steering holds the line up to a curve of about 0.65 (0.55 in TIDE, the car with the least grip, 0.8 in SOLAR). Above that the player has to enter on the inside, let go of the gas or brake.
 - **Hills.**
   - Stay around ±0.3 to ±0.5. At 1.0 a climb looks like a wall.
   - Hills do not need to add up to zero, since only the stretch in front of the camera is drawn. Pairing a climb with a drop of the same size and length looks most natural (Green Hills: +0.5 for 150 slices, then -0.5 for 150).
   - A crest hides what lies behind it. That makes a good surprise, but put a warning sign before obstacles past a crest.
+  - A climb is drawn by raising each row ahead, so on a steep or long climb the far road stands up and its kerbs stretch. For a smooth dune, ease the slope in and out with short steps, as Red Dunes does: 30 slices at 0.1, 90 at 0.2, 30 at 0.1, then the same down.
+  - Keep hills off curves. A curve on a climb fans the outer kerb out sideways.
 - **Give warning.** Props are clear only within about 20 slices, a third of a second at top speed. Green Hills puts a `sign_warning` 60 slices or more before its cones and stones.
-- **Fuel limits the race length.** There are no pit stops yet, and a full tank lasts about 200 seconds of full throttle, about 12,000 slices. Keep laps × lap length well below that: Green Hills is 3 × 3250 = 9750. Slow driving on the grass burns more fuel per slice.
+- **Keep scenery away from a change of width.** `x` is measured in road widths, so a prop at `x` 1.8 stands about twice as far from the center on a road of 3.2 as on one of 1.55. Red Dunes has no cactus within 100 slices of the two places where its road changes width: its rows of cacti stop before them and start again after them (`from` and `to`).
+- **Fuel limits the race length.** A full tank lasts about 200 seconds of full throttle, about 12,000 slices at `fuel_use` 1.0. Without a `pit`, keep laps × lap length well below that: Green Hills is 3 × 3250 = 9750. Slow driving on the grass burns more fuel per slice.
 - **Solid props near the road get hit.** The car reaches ±1.9, so solid props within about ±2 can be hit by a car on the grass, as with the trees at ±1.7 in Green Hills. Put scenery that should never be hit farther out, or use a non-solid type.
 - **Props on the same slice.** Props are added in this order: gantry, curve signs, rows, then segment props. On the same slice, the later ones are drawn on top.
 - **Signs by hand.** The `sign` image points left. For a sign pointing right, add `"flip": true`.

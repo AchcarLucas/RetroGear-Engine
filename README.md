@@ -125,6 +125,23 @@ This project includes the following pixel art assets:
 - `cactus`, `grass_model_1` and `tree_model_1` have both formats: the `.pvx` matches the current image, and the `.pxo` holds the earlier drawing
 - Assets with several states (gauge levels, animation frames) are a single horizontal sprite sheet named `<name>_sprite.png`, split into frames in code. The effects and the driver of the winner screen use one numbered file per frame instead (`<name>_<n>.png`)
 
+### Music and Sound Assets
+
+Every song and effect is original and made by a script in this project, from a text file with its notes or its waves:
+
+- `assets/music/*.ogg` — one looping song per track, named after the track, plus the music of the menus, the cup and the winner, and three short jingles
+- `assets/sounds/*.wav` — the engines, the effects of the car, the race, the pit and the menus, and the background of each place (birds, wind, sea, night and storm)
+- `assets/music/raw/*.json` and `assets/sounds/raw/*.json` — the editable source of each one, with the same name
+
+After changing a source, render it again and check it (needs `ffmpeg` in the PATH; with no name, it does all of them):
+
+```
+python3 .claude/scripts/render_audio.py [name ...]
+python3 .claude/scripts/render_audio.py --check [name ...]
+```
+
+How to write a song for your own track is in [`tracks/README.md`](tracks/README.md#songs).
+
 ### Configuration and Installation
 
 1) Create the venv
@@ -209,6 +226,8 @@ You can start with any of the six cups. Progress is not saved. There are 24 trac
 
 To drive a single track, without a cup, set `START_SCREEN=race` in `.env` (the default is `title`). The game then skips the menus and goes straight into a race on `TRACK`: a track id from the `tracks/` folder (default `green_hills`, the file `tracks/green_hills.json`) or the path to a `.json` file. Tracks and cups are plain JSON files, so you can build your own without touching the code: see the tutorial in [`tracks/README.md`](tracks/README.md). If the `TRACK` file has mistakes, the game lists every problem in the terminal and does not start.
 
+Every track has its own song, which starts at GO. `MUSIC_VOLUME` and `EFFECTS_VOLUME` in `.env` (0 to 10) set the volumes the game opens with, and the OPTIONS screen, on the title and in the pause, changes them until the game closes. Without an audio device the game runs silent.
+
 ### Controls
 
 | Action | 1 player | 2 players: top (P1) | 2 players: bottom (P2) |
@@ -223,9 +242,11 @@ To drive a single track, without a cup, set `START_SCREEN=race` in `.env` (the d
 |---|---|
 | Arrows / WASD | Move in the menus (on the car screen: left and right pick the car, up and down switch the gearbox) |
 | Enter / Space | Confirm in the menus |
-| Esc | Back in the menus, quit on the title, pause during a race (resume or quit the cup; with `START_SCREEN=race`: resume, restart or title). Between two races of a cup, the tracks screen asks before quitting |
+| Esc | Back in the menus, quit on the title, pause during a race (resume, options or quit the cup; with `START_SCREEN=race`: resume, restart, options or title). Between two races of a cup, the tracks screen asks before quitting |
 | Enter / Space | Go on to the results once the race is over (with two players, once both are done) |
 | Enter | With `START_SCREEN=race`: restart the race, until you go to the title |
+| ← → | On the OPTIONS screen: change the volume |
+| F9 | Sound off and on, at any time |
 
 Closing the window always quits.
 
@@ -254,7 +275,7 @@ python3 .claude/scripts/capture_frames.py <record_file.txt> --out <folder outsid
 
 A recording keeps the players, cars and gearboxes of the race. It names its track at the top, but replays on Green Hills unless you pass `--track` (for example `--track red_dunes`). A race recorded in a cup replays as a single race, with the default colors of the bots.
 
-The same command runs the input scripts in `.claude/scripts/capture_scripts/`, one per feature (pass a file or the whole folder). It saves contact sheets of the captured frames and the game state, and exits with 1 when a check fails. Scripts can also keep fewer bots, place the rival, or let an AI driver take your car or the second player's (`set traffic`, `set rival_gap`, `set autopilot`, `set autopilot_2`). They can also pick the race choices (`set players`, `set car`, `set car_2`, `set gearbox`, `set gearbox_2`), open a screen (`set screen`) or prepare a cup (`set cup`, `set cup_race`, `set cup_points`), and press the gear keys, the second player's keys (`p2_<action>`) and the menu keys. The main folder runs on Green Hills. The scripts for another track are in a subfolder named after it, such as `capture_scripts/red_dunes/`: run them with `--track red_dunes` (running the main folder does not include them). The script format is described at the top of `capture_frames.py`.
+The same command runs the input scripts in `.claude/scripts/capture_scripts/`, one per feature (pass a file or the whole folder). It saves contact sheets of the captured frames and the game state, and exits with 1 when a check fails. Scripts can also keep fewer bots, place the rival, or let an AI driver take your car or the second player's (`set traffic`, `set rival_gap`, `set autopilot`, `set autopilot_2`). They can also pick the race choices (`set players`, `set car`, `set car_2`, `set gearbox`, `set gearbox_2`), open a screen (`set screen`) or prepare a cup (`set cup`, `set cup_race`, `set cup_points`), and press the gear keys, the second player's keys (`p2_<action>`) and the menu keys. The main folder runs on Green Hills. The scripts for another track are in a subfolder named after it, such as `capture_scripts/red_dunes/`: run them with `--track red_dunes` (running the main folder does not include them). The script format is described at the top of `capture_frames.py`. With `--sound`, one script runs in real time and what the game would play is saved as a `.wav`.
 
 To check a track without playing it, `--track` picks the track and `--tour` captures the start of every segment:
 
@@ -268,7 +289,7 @@ To save the best moments of a race (overtakes, nitro, curves) as a GIF or MP4, a
 python3 .claude/scripts/highlight_gif.py [record_file.txt] [--moments n] [--format gif|mp4|both]
 ```
 
-The AI drives, unless you pass an F11 recording, of one or two players (`--track` picks the track, as above). The files go to `retrogear_captures` in the system temp folder (`--out` picks another folder, outside the repo). It needs `ffmpeg` in the PATH. The other options are described at the top of `highlight_gif.py`.
+The AI drives, unless you pass an F11 recording, of one or two players (`--track` picks the track, as above). The files go to `retrogear_captures` in the system temp folder (`--out` picks another folder, outside the repo). It needs `ffmpeg` in the PATH. An MP4 can have the sound of the game too (`--sound`). The other options are described at the top of `highlight_gif.py`.
 
 ### Plans and changelog
 
@@ -287,6 +308,7 @@ The project's plans are in `.claude/plans/`, one file per plan, each in its fina
 - `phase_2_6.md` — phase 2.6, 16 more tracks (stages 7 to 22), made only with track files: variations of the four tracks of phase 2.5, each with its own layout, light and idea
 - `phase_2_7.md` — phase 2.7, fixes: tire smoke only while the car leans into a curve, results with a place for all 20 cars and a time for every finisher, and cars out of fuel that no longer block the road
 - `phase_3.md` — phase 3, championships: six cups of four tracks with points, the standings and winner screens, and two new tracks (Clover Vale and Salt Basin)
+- `phase_4.md` — phase 4, music and sound: a song for each of the 24 tracks, engines, effects and ambiences, the OPTIONS screen, and the script that makes them all
 
 `.claude/reference/` holds the study behind phase 2.5: notes on how the tracks of the original *Top Gear* work. The tracks here are original.
 

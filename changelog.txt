@@ -2,6 +2,40 @@
 
 ### 2026-12-27
 
+- CLAUDE.md, README.md and docs/: Solo Cup and Rolling Surf
+  Refreshed with /update-docs:
+  * CLAUDE.md: summary, status table, track list, dev tools and the folder for
+    the plans of tracks;
+  * README.md: the seventh cup and its track;
+  * docs/how_to_play.md: the new cup, the new track and the cup screen;
+  * docs/development.md: the new plan in the plan list;
+  * docs/new_track.md: a cup of its own for a single track, and where its plan
+    is saved.
+
+- New track Rolling Surf and the Solo Cup (tracks/ and assets/music/)
+  Stage 25, an easy race on a stormy harbor coast, without a pit stop:
+  * rolling_surf.json: five waves in a row, each one higher than the last;
+  * championships.json: the Solo Cup, the seventh and last, with this single
+    race;
+  * music/: its own song, rolling_surf, with its source in raw/;
+  * tracks/README.md: the new track and the new cup;
+  * .claude/plans/track/rolling_surf.md: the approved plan;
+  * capture_scripts/rolling_surf/: a full race (run with --track).
+
+- One cup at a time on the cup screen, and shorter cups (src/)
+  The menu now has room for any number of cups:
+  * cup screen: left and right change the cup, with the outlines of its
+    tracks, its name and its races;
+  * a cup can have 1 to 4 races, and the cup tracks, standings and all cups
+    screens adapt to it;
+  * tracks/README.md: how to write a cup of 1 to 4 tracks;
+  * .claude/scripts/: menu_flow, cup_final and the help of capture_frames.py
+    follow the new screen and the seventh cup.
+
+- .claude/skills/new-track
+  * recommends a cup of its own for a single track;
+  * saves the plans of tracks in .claude/plans/track/, one file per track.
+
 - Song size limit
   Each song can be up to 1 MB, and the music folder has no limit any more:
   * .claude/scripts/render_audio.py: --check uses the new limit;

@@ -1,0 +1,8 @@
+{
+  "seconds": 0.95, "level": -11,
+  "layers": [
+    {"wave": "square", "pitch": 1318.5, "volume": [[0, 0], [0.004, 1], [0.4, 0.7], [0.95, 0]], "filter": {"type": "low", "cutoff": 4200}, "vibrato": [7, 0.12], "gain": 0.4},
+    {"wave": "pulse25", "pitch": 987.8, "volume": [[0, 0], [0.004, 0.8], [0.4, 0.5], [0.95, 0]], "filter": {"type": "low", "cutoff": 3500}, "gain": 0.35},
+    {"wave": "sine", "pitch": 659.3, "volume": [[0, 0], [0.004, 1], [0.4, 0.7], [0.95, 0]], "gain": 0.4}
+  ]
+}

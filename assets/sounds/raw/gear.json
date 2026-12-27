@@ -1,0 +1,9 @@
+{
+  "seconds": 0.16, "level": -14,
+  "layers": [
+    {"wave": "noise", "volume": [[0, 1], [0.012, 0.25], [0.03, 0]], "filter": {"type": "band", "cutoff": 2100, "q": 1.4}, "gain": 1.6},
+    {"wave": "square", "pitch": [[0, 210], [0.05, 105]], "volume": [[0, 0.7], [0.05, 0]], "filter": {"type": "low", "cutoff": 1200}, "gain": 0.6},
+    {"wave": "noise", "seed": 3, "start": 0.055, "volume": [[0, 1], [0.015, 0.3], [0.05, 0]], "filter": {"type": "band", "cutoff": 1300, "q": 1.6}, "gain": 1.5},
+    {"wave": "sine", "pitch": [[0, 150], [0.06, 70]], "start": 0.055, "volume": [[0, 1], [0.08, 0]], "gain": 0.6}
+  ]
+}

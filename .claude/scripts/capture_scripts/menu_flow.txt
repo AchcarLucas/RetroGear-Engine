@@ -64,6 +64,7 @@ tap menu_back
 expect paused==1
 capture quit_cup
 tap menu_down
+tap menu_down
 tap menu_confirm
 expect screen==0
 expect cup==0

@@ -14,6 +14,7 @@
         --seconds <s>      length of each one (default 8)
         --start <s>        skip the search: take this moment, in simulated seconds
         --format <f>       gif, mp4 (60 fps, to edit or convert elsewhere) or both (default gif)
+        --sound            put the sound of the game in the mp4 (plays each moment once more, in real time)
         --fps <n>          GIF frame rate: 10, 20 or 30 (default 20)
         --scale <n>        integer upscale of the 256x224 canvas (default 2)
         --track <track>    track id or .json file (default green_hills)
@@ -22,10 +23,12 @@
     Exit code: 0 = ok, 1 = the race failed or ffmpeg failed, 2 = bad arguments, script or track.
 """
 import argparse
+import os
 import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 
 from pathlib import Path
 
@@ -168,6 +171,7 @@ def parse_args():
     parser.add_argument("--seconds", type=float, default=8.0)
     parser.add_argument("--start", type=float)
     parser.add_argument("--format", choices=("gif", "mp4", "both"), default="gif")
+    parser.add_argument("--sound", action="store_true")
     parser.add_argument("--fps", type=int, choices=(10, 20, 30), default=20)
     parser.add_argument("--scale", type=int, default=2)
     parser.add_argument("--track", default=driver.DEFAULT_TRACK)
@@ -176,6 +180,8 @@ def parse_args():
 
     if args.moments < 1 or args.seconds < 1 or args.scale < 1 or (args.start is not None and args.start < 0):
         parser.error("--moments, --seconds and --scale must be at least 1, and --start 0 or more")
+    if args.sound and args.format == "gif":
+        parser.error("--sound needs --format mp4 or both")
     if args.recording and not Path(args.recording).is_file():
         parser.error(f"not found: {args.recording}")
     if driver.is_inside_repo(args.out):
@@ -185,9 +191,10 @@ def parse_args():
     return args
 
 
-def encode(frames: list, size: tuple, kind: str, args, path: Path) -> bool:
+def encode(frames: list, size: tuple, kind: str, args, path: Path, sound: tuple = None) -> bool:
     """
-        Raw RGB frames (60 fps) to one file. Uses pipes on both ends: a snap ffmpeg cannot open /tmp.
+        Raw RGB frames (60 fps) to one file, with the sound (samples, rate, channels) in an mp4.
+        Uses pipes on both ends: a snap ffmpeg cannot open /tmp.
     """
     upscale = f"scale=iw*{args.scale}:ih*{args.scale}:flags=neighbor"
     if kind == "gif":
@@ -205,11 +212,27 @@ def encode(frames: list, size: tuple, kind: str, args, path: Path) -> bool:
             "-movflags", "frag_keyframe+empty_moov", "-f", "mp4"
         ]
 
+    # the sound goes through a second pipe, fed while ffmpeg reads the frames
+    sound_input, pipes, feeder = [], (), None
+    if sound is not None and kind == "mp4":
+        samples, sound_rate, channels = sound
+        reader, writer = os.pipe()
+        pipes = (reader,)
+        sound_input = ["-f", "s16le", "-ar", str(sound_rate), "-ac", str(channels), "-i", f"pipe:{reader}"]
+        # the recording runs a hair slower than the game: stretched to the length of the video
+        tempo = len(samples) / (sound_rate * channels * 2) / (len(frames) / FPS)
+        output = [*output[:2], "-af", f"atempo={tempo:.5f}", "-c:a", "aac", "-b:a", "192k", *output[2:]]
+        feeder = threading.Thread(target=feed, args=(writer, samples), daemon=True)
+        feeder.start()
+
     command = [
         "ffmpeg", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
-        "-s", f"{size[0]}x{size[1]}", "-r", str(rate), "-i", "pipe:0", *output, "pipe:1"
+        "-s", f"{size[0]}x{size[1]}", "-r", str(rate), "-i", "pipe:0", *sound_input, *output, "pipe:1"
     ]
-    result = subprocess.run(command, input=b"".join(frames), capture_output=True)
+    result = subprocess.run(command, input=b"".join(frames), capture_output=True, pass_fds=pipes)
+    if feeder is not None:
+        os.close(pipes[0])
+        feeder.join()
     if result.returncode != 0 or len(result.stdout) == 0:
         print(f"ERROR: ffmpeg failed: {result.stderr.decode(errors='replace').strip()}")
         return False
@@ -219,17 +242,28 @@ def encode(frames: list, size: tuple, kind: str, args, path: Path) -> bool:
     return True
 
 
+def feed(writer: int, samples: bytes):
+    with open(writer, "wb") as pipe:
+        try:
+            pipe.write(samples)
+        except BrokenPipeError:
+            # ffmpeg stopped early: its own error is shown
+            pass
+
+
 def main():
     args = parse_args()
     out_dir = Path(args.out).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    driver.setup_environment(out_dir, False, args.track)
+    sound_file = out_dir / "sound.raw" if args.sound else None
+    driver.setup_environment(out_dir, False, args.track, sound_file)
     env, RetroGearEngine = driver.boot()
 
     import pygame
     from src.retrogear.racing.settings_racing import SettingsRacing
     from src.retrogear.utils.capture_tools import CaptureTools
+    from src.manager.sound_manager import SoundManager
 
     name = Path(args.recording).stem if args.recording else "autopilot"
     text = Path(args.recording).read_text() if args.recording else AUTOPILOT_SCRIPT
@@ -239,7 +273,11 @@ def main():
         actions = driver.script_actions(SettingsRacing, RetroGearEngine)
         commands = driver.parse_script(text, actions, engine.debug_state().keys(), RetroGearEngine.DEBUG_SET_KEYS)
         runner = HighlightRunner(name, engine, pygame, SettingsRacing, CaptureTools, on_step=on_step)
+        runners[:] = [runner]
         return runner.run(commands)
+
+    # the runner of this pass
+    runners = []
 
     # first pass: score the race
     scorer = MomentScorer(SettingsRacing)
@@ -278,13 +316,39 @@ def main():
     except RenderDone:
         pass
 
+    def record(start: int) -> tuple:
+        """
+            Plays the race again: fast up to the moment, then in real time with its sound.
+        """
+        places = []
+
+        def on_step(engine, step):
+            if step == start - 1:
+                engine.sound_racing.events.clear()
+                places.append(sound_file.stat().st_size)
+                runners[0].real_time = True
+            if step == start + length - 1:
+                raise RenderDone()
+
+        try:
+            play(on_step)
+        except RenderDone:
+            pass
+        pygame.mixer.quit()
+        frame_bytes = SoundManager.CHANNELS * abs(SoundManager.SAMPLE_BITS) // 8
+        first = places[0] // frame_bytes * frame_bytes
+        samples = sound_file.read_bytes()[first:]
+        sound_file.unlink()
+        return samples, SoundManager.RATE, SoundManager.CHANNELS
+
     ok = True
     kinds = ("gif", "mp4") if args.format == "both" else (args.format,)
     for number, (score, start) in enumerate(windows, start=1):
         print(f"moment {number}: {scorer.describe(start, length)}, score {score:.1f}")
+        sound = record(start) if args.sound else None
         for kind in kinds:
             path = out_dir / f"highlight_{name}_{number}.{kind}"
-            ok = encode(clips[start], driver.RENDER_SIZE, kind, args, path) and ok
+            ok = encode(clips[start], driver.RENDER_SIZE, kind, args, path, sound) and ok
 
     return 0 if ok else 1
 

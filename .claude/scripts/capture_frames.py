@@ -18,6 +18,8 @@
         --tour             capture the start of every segment of the track (script 'tour', labels seg01, seg02...)
         --keep-frames      also save every capture as its own PNG (frames/<script>/)
         --baseline <dir>   compare with an earlier --out folder (share of changed pixels)
+        --sound            also save what the game would play as <script>.wav: runs in real time, one script
+                           at a time
         --verbose          show the engine's info log (also lists unknown keys ignored in a track file)
 
     It does not read .env: it sets its own window, render size, track and DEBUG_MODE=true.
@@ -38,8 +40,8 @@
                                                or a cup: cup=<1..6> opens its tracks, cup_race=<1..4> puts it
                                                before that race (the earlier ones won by the player),
                                                cup_points=<n> changes player 1's points so far,
-                                               or screen=<0..10> (title, players, car, cup, race, results, ending,
-                                               cup tracks, standings, winner, all cups)
+                                               or screen=<0..11> (title, players, car, cup, race, results, ending,
+                                               cup tracks, standings, winner, all cups, options)
         capture <label> [crop=x,y,w,h] [zoom=N]
         expect <var><op><number>
     Actions: accelerate, brake, left, right, nitro, restart, gear_down, gear_up, the second player's
@@ -54,6 +56,8 @@ import json
 import os
 import re
 import sys
+import time
+import wave
 
 from pathlib import Path
 
@@ -106,6 +110,7 @@ def parse_args():
     parser.add_argument("--tour", action="store_true", help="capture the start of every segment of the track")
     parser.add_argument("--keep-frames", action="store_true", help="also save each capture as a PNG")
     parser.add_argument("--baseline", help="earlier --out folder to compare with")
+    parser.add_argument("--sound", action="store_true", help="save the sound of one script (real time)")
     parser.add_argument("--verbose", action="store_true", help="show the engine's info log")
     return parser.parse_args()
 
@@ -140,12 +145,16 @@ def collect_scripts(args) -> list:
     return scripts
 
 
-def setup_environment(out_dir: Path, verbose: bool, track: str):
+def setup_environment(out_dir: Path, verbose: bool, track: str, sound_file: Path = None):
     """
         Environment for EnvManager and SDL, set before anything from src is imported.
     """
     os.environ["SDL_VIDEODRIVER"] = "dummy"
     os.environ["SDL_AUDIODRIVER"] = "dummy"
+    if sound_file is not None:
+        # SDL writes the samples to a file, at the pace of a real device
+        os.environ["SDL_AUDIODRIVER"] = "disk"
+        os.environ["SDL_DISKAUDIOFILE"] = str(sound_file)
     os.environ["PYGAME_HIDE_SUPPORT_PROMPT"] = "1"
 
     logging_config = out_dir / "logging_capture.json"
@@ -190,6 +199,9 @@ def boot():
 
     from src.manager.asset_manager import AssetManager
     locator.add_locator('assets', AssetManager())
+
+    from src.manager.sound_manager import SoundManager
+    locator.add_locator('sounds', SoundManager())
 
     from src.retrogear.engine.retrogear_engine import RetroGearEngine
     return env, RetroGearEngine
@@ -332,7 +344,7 @@ def tour_script(engine, track_library) -> str:
 # -------------------------
 
 class ScriptRunner():
-    def __init__(self, name, engine, pygame, settings, capture_tools):
+    def __init__(self, name, engine, pygame, settings, capture_tools, real_time=False):
         self.name = name
         self.engine = engine
         self.pygame = pygame
@@ -344,6 +356,9 @@ class ScriptRunner():
         self.held = []
         self.steps = 0
         self.failed = False
+        # with sound: the real moment of step 0
+        self.real_time = real_time
+        self.started = None
 
     def state_text(self, state=None) -> str:
         state = state or self.engine.debug_state()
@@ -358,6 +373,17 @@ class ScriptRunner():
                 raise ScriptFailed(f"simulation limit of {SIM_LIMIT_SECONDS}s reached")
             self.engine.step(self.settings.FIXED_STEP)
             self.steps += 1
+            if self.real_time:
+                self.play_sound()
+
+    def play_sound(self):
+        """
+            The sound of this step, then a wait until its real moment.
+        """
+        self.engine.sound_render.update(self.settings.FIXED_STEP)
+        if self.started is None:
+            self.started = time.monotonic() - self.steps / FPS
+        time.sleep(max(0.0, self.started + self.steps / FPS - time.monotonic()))
 
     def key_of(self, action: str) -> int:
         if action == 'record':
@@ -506,6 +532,19 @@ def save_outputs(runner, out_dir: Path, keep_frames: bool, capture_tools) -> lis
     return written
 
 
+def save_sound(raw_file: Path, path: Path, sound_manager):
+    """
+        The raw samples of SDL's disk driver as a .wav.
+    """
+    with wave.open(str(path), 'wb') as file:
+        file.setnchannels(sound_manager.CHANNELS)
+        file.setsampwidth(abs(sound_manager.SAMPLE_BITS) // 8)
+        file.setframerate(sound_manager.RATE)
+        file.writeframes(raw_file.read_bytes())
+    raw_file.unlink()
+    print(f"  sound: {path}")
+
+
 def compare_baseline(runner, written, out_dir: Path, baseline: Path, pygame, capture_tools):
     frames_dir = out_dir / "frames" / runner.name
     base_frames_dir = baseline / "frames" / runner.name
@@ -542,14 +581,20 @@ def main():
         print("ERROR: no script given (files, a folder or --inline)")
         return 2
 
+    if args.sound and len(scripts) != 1:
+        print("ERROR: --sound takes one script at a time")
+        return 2
+
     out_dir.mkdir(parents=True, exist_ok=True)
-    setup_environment(out_dir, args.verbose, args.track)
+    sound_file = out_dir / "sound.raw" if args.sound else None
+    setup_environment(out_dir, args.verbose, args.track, sound_file)
     env, RetroGearEngine = boot()
 
     import pygame
     from src.retrogear.racing.settings_racing import SettingsRacing
     from src.retrogear.racing.track_library_racing import TrackLibraryRacing
     from src.retrogear.utils.capture_tools import CaptureTools
+    from src.manager.sound_manager import SoundManager
 
     actions = script_actions(SettingsRacing, RetroGearEngine)
     exit_code = 0
@@ -580,7 +625,7 @@ def main():
             exit_code = max(exit_code, 2)
             continue
 
-        runner = ScriptRunner(name, engine, pygame, SettingsRacing, CaptureTools)
+        runner = ScriptRunner(name, engine, pygame, SettingsRacing, CaptureTools, real_time=args.sound)
         code = runner.run(commands)
         written = save_outputs(runner, out_dir, args.keep_frames, CaptureTools)
 
@@ -590,6 +635,10 @@ def main():
         print(f"  [{name}] final: {runner.state_text()}")
         print(f"  [{name}] {'OK' if code == 0 else 'FAILED'} ({runner.steps} steps, {runner.steps / FPS:.2f}s simulated)")
         exit_code = max(exit_code, code)
+
+        if args.sound:
+            pygame.mixer.quit()
+            save_sound(sound_file, out_dir / f"{name}.wav", SoundManager)
 
     return exit_code
 

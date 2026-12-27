@@ -1,11 +1,13 @@
 # RetroGear-Engine
 
-A proof of concept (POC) of a **pseudo-3D scanline racing engine**, in the style of the classic Top Gear, written in Python with pygame. The road, grass, lanes and kerbs are drawn procedurally line by line. Sprites from `assets/` (car, effects, HUD, props, backdrop) are loaded through `AssetManager`. **Playable:** a title screen and menus, 1 or 2 local players, 4 cars, an automatic or manual gearbox, and 3-lap races of 20 cars on 2 tracks (stage 1 Green Hills; stage 2 Red Dunes, a desert track with a pit stop), on an always-on split screen (player 1 on top, the rival or player 2 below). Tracks are JSON files in `tracks/`, so a new track needs no code (tutorial: `tracks/README.md`).
+A proof of concept (POC) of a **pseudo-3D scanline racing engine**, in the style of the classic Top Gear, written in Python with pygame. The road, grass, lanes and kerbs are drawn procedurally line by line. Sprites from `assets/` (car, effects, HUD, props, backdrop) are loaded through `AssetManager`. **Playable:** a title screen and menus, 1 or 2 local players, 4 cars, an automatic or manual gearbox, and races of 20 cars over 3 to 6 laps on 6 tracks (stage 1 Green Hills, 2 Red Dunes, 3 Mesa Flats, 4 Palm Coast, 5 Night Avenue, 6 Harbor Loop; Red Dunes and Harbor Loop have a pit stop), on an always-on split screen (player 1 on top, the rival or player 2 below). Tracks are JSON files in `tracks/`, so a new track needs no code (tutorial: `tracks/README.md`).
 
 ## Reference game: Top Gear (SNES, 1992)
 The engine is based on *Top Gear* (Gremlin Graphics / Kemco, 1992; *Top Racer* in Japan). Use it as the reference for **mechanics, camera and feel only**. Everything shipped must be original:
 - no names, car or driver designs, logos, track layouts, music, text lines or sprites copied from Top Gear;
 - no recreation of a specific screen or track.
+
+`.claude/reference/top_gear_usa.md` studies how the tracks of its first group work (pace, obstacles, light, pit, laps). Use it for how tracks work, never for layouts, art or names.
 
 **How it looks and plays** (from SNES screenshots and the Wikipedia and MoeGamer articles):
 - **Camera and road:** a "vanishing point" racer. The camera sits behind the car. You never truly turn: you control speed and horizontal position, and curves push the car toward the outside edge unless you steer.
@@ -35,7 +37,7 @@ The engine is based on *Top Gear* (Gremlin Graphics / Kemco, 1992; *Top Racer* i
   - multi-lap races
   - points by finishing position, with a top 5 needed to qualify
   - championship in groups of 4 races per country or region, with a password between groups
-- **Night races:** night stages darken the scene and fade the far road into fog or black, with simple headlights. There is no weather.
+- **Night races:** night stages darken the scene and fade the far road into fog or black, with simple headlights (the night race of the first group has neither: a dark palette and a pool of light under each car). There is no weather.
 
 **Where the engine stands against this reference**
 
@@ -45,18 +47,18 @@ The engine is based on *Top Gear* (Gremlin Graphics / Kemco, 1992; *Top Racer* i
 | Scanline road, curves, hills, hill clipping | Implemented (`SegmentRacing` factors, `RacingRender.project_road` / `lerp_road`) |
 | Alternating bands, lane dashes, red and white kerbs | Implemented (`stribe_mod`, `ColorPalette`, `SettingsRacing`) |
 | Variable road width and multiple lanes | Implemented (`racing_width_factor`; `RacingRender.render_stribe_track_line` splits the road into equal lanes, two lines per whole unit of width, at least two). The lanes are defined once in `TrackRacing.lane_lines` / `lane_centers`, which the AI drives on. Where the width steps, the camera and the cars use a width eased over `WIDTH_EASE` slices (`TrackRacing.view_width_factor`), and a prop takes the width of its own slice |
-| Horizon backdrop | Implemented (`BackdropRender`: its bottom sunk `BACKDROP_SINK` rows under the farthest road row so the hill tops fit in a view, scrolled by curves). Each track file picks its backdrop and sky: Green Hills uses `landscape_1`, Red Dunes `landscape_2` |
-| Roadside props scaled by perspective | Implemented (`PropRacing` stored in `TrackRacing`, drawn by `RacingRender.render_props` with hill clipping, start gantry, a close row of curve signs along each sharp curve, from just before it to its end, from `curve_signs`). `SegmentObjectsRacing` is still an unused placeholder |
+| Horizon backdrop | Implemented (`BackdropRender`: its bottom sunk `BACKDROP_SINK` rows under the farthest road row so the hill tops fit in a view, scrolled by curves). Each track file picks its backdrop (`landscape_1` to `landscape_6`, one per stage) and its sky: one color, or a `[top, horizon]` pair drawn as dithered bands that follow the horizon (`SkyRender`) |
+| Roadside props scaled by perspective | Implemented (`PropRacing` stored in `TrackRacing`, drawn by `RacingRender.render_props` with hill clipping, start gantry, a close row of curve signs along each sharp curve, from just before it to its end, from `curve_signs`). Mesa Flats and Harbor Loop have obstacle fields of `road_block` on the road. `SegmentObjectsRacing` is still an unused placeholder |
 | Player car, input, collisions | Implemented (`CarRender`: car, shadow, brake lights, nitro flames, tire smoke, sparks; `InputRacing`; prop collisions in `PlayerRacing`, the car model of every car). Turning cars use one drawing, `car_left_light`, and its own shadow `car_shadow_left` (`CarRender.shadow_name`), both mirrored in code for the right turn (decided: no `car_left_hard` and no drift frames; `CarRender.body_name` falls back to `car_left_light` off the road). The turning frame has priority over the brake lights, which have no turning art. Curves sharper than `SHARP_CURVE` push harder (`PlayerRacing.curve_push`), and a car turning into a strong curve smokes from its rear tires over the turning frame (`PlayerRacing.skidding`) |
 | Car choice | Implemented: 4 cars (`CarSpecRacing`, `SettingsRacing.CARS`: EMBER red, TIDE blue, SOLAR yellow, FROST silver), one body in 4 colors, differing in top speed, acceleration, grip and fuel use. Bots and the rival use the balanced EMBER numbers |
 | Opponents, car-vs-car collisions, race position | Implemented (`FieldRacing`: grid, AI steps, car-vs-car bumps, standings; `DriverRacing`: AI that presses the same inputs as a player, on the same `PlayerRacing` physics; `RacerRacing`; `TrafficRender`). 18 bots, the rival and the player, who starts 20th beside the rival; with 2 players the second human takes the rival's slot and the bottom half. AI cars drive only on the painted lanes, and bots hold a home lane (`HOME_HOLD`) except to dodge, overtake or block. Colors: each human the color of their car, the rival purple, bots the other colors (`OPPONENT_COLORS`, `RIVAL_COLOR`) |
-| HUD | Implemented in each half (`HudRender`, `BitmapFontRender`): minimap with every car, lap timer, tachometer, speed, fuel gauge, nitro, `AUTO:n` or `GEAR:n`, `LAP n/<laps>`, race position `1ST`…`20TH`, turn arrow, speech bubble (`OUCH!` with cooldowns, the `PIT!` call), countdown. An end banner in the rival's half (in both halves with 2 players), and a lone player's results over the full canvas |
+| HUD | Implemented in each half (`HudRender`, `BitmapFontRender`): minimap with every car, lap timer, tachometer, speed, fuel gauge, nitro, `AUTO:n` or `GEAR:n`, `LAP n/<laps>`, race position `1ST`…`20TH`, turn arrow, countdown. Big centered messages, one at a time from a queue (`n LAPS LEFT`, `FINAL LAP`, `FUEL LOW`, `PIT` with an arrow to its side), and a callout of the new position on every change. Speech bubbles only for `OUCH!`, a cheer when a nitro fires and a taunt after passing a car, with cooldowns on `OUCH!` and the taunt. At the finish the final position blinks in that half; a lone player's results cover the canvas `FINISH_HOLD` seconds later, or at once when out of fuel |
 | Menus | Implemented (`FlowRacing`: TITLE → PLAYERS → CAR + GEARBOX → TRACK → RACE → RESULTS, and a pause on ESC; `MenuRender` draws them over `TitleRender`, an AI race at sunset from `DemoRacing`). `.env` `START_SCREEN=race` opens straight in a race on `TRACK` |
-| Speed, gears, fuel, nitro, laps, timer | Implemented (`PlayerRacing`, `RaceRacing`): automatic or manual gearbox, 3 nitros, fuel use per car and per track (`fuel_use`), empty tank ends the race, laps from the track file (`RACE_LAPS` = 3 when it has none) |
-| Manual gearbox, pit stop | Implemented. Manual gearbox chosen per player (`GEAR_SPEED_RATIOS`); the AI always drives automatic. Pit stop from the track key `pit` (only Red Dunes has one): on the road, a line of `barrel_stack` on a road of at least `PIT_MIN_LANES` lanes, the two outer lanes behind it being the pit lane (`PitAreaRacing`, one `PitRacing` per car). The car rolls to its box, refuels until its driver accelerates, and its half shows the stop from above (`PitRender`). The AI plans its own stops (`DriverRacing`) |
-| Split screen | Implemented, always on (decided): two 256×112 views (`VIEW_WIDTH/HEIGHT`) on canvas subsurfaces, player 1 on top and the rival or player 2 below, with a 1-px divider. Each `ViewRender` has its own camera, car and HUD |
+| Speed, gears, fuel, nitro, laps, timer | Implemented (`PlayerRacing`, `RaceRacing`): automatic or manual gearbox, 3 nitros (a push of `NITRO_DURATION`, then the extra speed fades slowly at `NITRO_DECAY`; the AI rides it out too), fuel use per car and per track (`fuel_use`), empty tank ends the race, laps from the track file (`RACE_LAPS` = 3 when it has none) |
+| Manual gearbox, pit stop | Implemented. Manual gearbox chosen per player (`GEAR_SPEED_RATIOS`); the AI always drives automatic. Pit stop from the track key `pit` (Red Dunes on the left, Harbor Loop on the right): on the road, a line of `barrel_stack` on a road of at least `PIT_MIN_LANES` lanes, the two outer lanes behind it being the pit lane (`PitAreaRacing`, one `PitRacing` per car). The car rolls to its box, refuels until its driver accelerates, and its half shows the stop from above (`PitRender`). The AI plans its own stops (`DriverRacing`) |
+| Split screen | Implemented, always on (decided): two 256×112 views (`VIEW_WIDTH/HEIGHT`) on canvas subsurfaces, player 1 on top and the rival or player 2 below, with a 1-px divider. Each `ViewRender` has its own camera, car and HUD. The camera flies in to the grid during the countdown (with the label `PLAYER 1`, `PLAYER 2` or `RIVAL`) and stays parked at the line after the finish |
 | Points, championship, password | Not started |
-| Night and fog | Not started. Could build on `SegmentColorsRacing` |
+| Night and fog | Partly. Night is implemented as theme keys (Night Avenue): dark colors, a gray `lane`, and `night: true` for a pool of light under every car in place of its shadow (`CarRender.render_pool`, `TrafficRender.render_pool`). Fog and headlights: not started |
 
 **When evolving the project:**
 - Build new features as new modules that follow the existing conventions. Examples:
@@ -72,7 +74,16 @@ The engine is based on *Top Gear* (Gremlin Graphics / Kemco, 1992; *Top Racer* i
   - the pit is on the road, behind a line of barrels, like the reference, and only the stop itself is seen from above;
   - the second player takes the rival's slot and the bottom half;
   - no big black boxes: translucent menu panels and outlined text.
-- Ask before choosing among options the reference leaves open. Still open: the laps per race beyond phase 1 (each track file sets its own `laps` for now).
+- Decided in phase 2.5 (`.claude/plans/phase_2_5.md`):
+  - a track outline never crosses or overlaps itself on the minimap;
+  - the roads of `green_hills.json` and `red_dunes.json` are kept;
+  - each track file sets its own `laps`: short laps, 3 to 6 per race;
+  - night is a dark palette with pools of light, with no fog;
+  - big centered messages for laps, fuel, pit and position; speech bubbles only for short lines;
+  - a longer nitro with a slow decay;
+  - the finish is a parked camera with the final position, and a lone player's results come after a hold (no `FINISH` banner);
+  - left out for now: a stretch of road without lane lines, lapped bots, lap records, championship, points and password.
+- Ask before choosing among options the reference leaves open.
 - Make roadside props and backgrounds with the `pixel-art` skill, in the project's own style.
 - When the user approves a plan, save its final version as `.claude/plans/<snake_case_name>.md`. Keep one file per plan, holding only the latest approved version (no rejected drafts).
 - The docs (`CLAUDE.md`, `README.md`, `changelog.txt`) are refreshed with the `update-docs` skill, which only the user starts (`/update-docs`).
@@ -82,7 +93,7 @@ The engine is based on *Top Gear* (Gremlin Graphics / Kemco, 1992; *Top Racer* i
 - Pinned in `requirements.txt`: `pygame==2.6.1`, `loguru==0.7.3`, `python-dotenv==1.2.1`.
 - There are **no tests, no linter or formatter config, no CI and no pyproject**. Do not invent them.
 - **Art is made in one of two editors:**
-  - **Pixelorama v1.1.10** (`.pxo`), used by the user. `sign`, `stone`, `landscape_1` and `landscape_2` still come from it.
+  - **Pixelorama v1.1.10** (`.pxo`), used by the user. `sign`, `stone`, `landscape_1` and `landscape_2` still come from it (`landscape_3` to `landscape_6` are from Pivxel).
   - **Pivxel**, a local pixel editor exposed as the `pivxel` MCP server in `.mcp.json` (`http://127.0.0.1:3847/mcp`), which Claude can draw with directly. It saves `.pvx` and cannot open `.pxo`. All other assets come from it, including the current `cactus`, `grass_model_1` and `tree_model_1`.
   - Both source formats live in `assets/<category>/raw/`, and the PNG exports go in `assets/<category>/` (see "Assets and visual identity").
 
@@ -108,7 +119,7 @@ python3 .claude/scripts/highlight_gif.py [record_file.txt] [--moments n] [--form
   - It runs the real engine with the SDL dummy driver and does not read `.env`. It sets `START_SCREEN=race`, so the race opens directly and old scripts and recordings still run (`set screen=<0..5>` opens the menus). It injects real key events, steps at a fixed 1/60 s and writes size-capped contact sheets (`<script>_sheet_n.png`, `<script>_zoom_n.png`) plus one `debug_state()` line per capture. Open the sheets with the Read tool.
   - `--out` must be outside the repository (use the scratchpad). Other options: `--keep-frames`, `--baseline <earlier out>` (share of changed pixels), `--verbose`.
   - `--track <id | file.json>` runs on another track (default `green_hills`; the driver sets `TRACK` itself). `--tour` adds a script that captures the start of every segment. A track file with problems exits with 2 and lists each problem.
-  - Input scripts live in `.claude/scripts/capture_scripts/`, one per feature (27 scripts, on Green Hills). Scripts for another track live in a subfolder named after it and run with `--track` (`red_dunes/`: `pit_stop`, `pit_race`). Run the whole folder after a change; a full pass takes about 20 s, mostly `race_position` (a full race) and `balance` (a full lap). The script format is described at the top of `capture_frames.py`. The commands are `hold`, `release`, `tap`, `wait`, `wait_frames`, `wait_until`, `set` and `capture` (with optional `crop=` and `zoom=`), plus `expect` checks. `set` teleports, sets the field (`traffic`, `rival_gap`, `autopilot`, `autopilot_2`), changes a race choice and rebuilds the race (`players`, `car`, `car_2`, `gearbox`, `gearbox_2`) or opens a screen (`screen`). The actions are the race keys (now with `gear_down` / `gear_up`), `p2_<action>` for player 2 and `menu_up/down/left/right/confirm/back`.
+  - Input scripts live in `.claude/scripts/capture_scripts/`, one per feature (31 scripts, on Green Hills). Scripts for another track live in a subfolder named after it and run separately with `--track` (`red_dunes/`: `pit_stop`, `pit_race`; `harbor_loop/`: `pit_stop`, `race`; `night_avenue/`: `night_pool`, `race`; `mesa_flats/` and `palm_coast/`: `race`). Run the whole folder after a change; a full pass of the main folder takes about 25 s, mostly `race_position` (a full race) and `balance` (a full lap). The script format is described at the top of `capture_frames.py`. The commands are `hold`, `release`, `tap`, `wait`, `wait_frames`, `wait_until`, `set` and `capture` (with optional `crop=` and `zoom=`), plus `expect` checks. `set` teleports, sets the field (`traffic`, `rival_gap`, `autopilot`, `autopilot_2`), changes a race choice and rebuilds the race (`players`, `car`, `car_2`, `gearbox`, `gearbox_2`) or opens a screen (`screen`). The actions are the race keys (now with `gear_down` / `gear_up`), `p2_<action>` for player 2 and `menu_up/down/left/right/confirm/back`.
   - A script that tests only the player's car starts with `set traffic=0` and `set rival_gap=-1000`, like the existing ones.
   - Exit code: 0 ok, 1 a failed `expect` or a timeout, 2 a script error or a track error.
 - **Race highlights `.claude/scripts/highlight_gif.py`:**
@@ -117,7 +128,7 @@ python3 .claude/scripts/highlight_gif.py [record_file.txt] [--moments n] [--form
 - **Keep the simulation deterministic** so captures and recordings replay exactly:
   - logic only in `RetroGearEngine.step()` with a fixed step and a fixed order (in a race: the humans, then `FieldRacing.update`, then the views; outside it: `FlowRacing` and the menus' `DemoRacing`);
   - input only from key events (no `pygame.key.get_pressed`);
-  - no randomness or wall clock inside a step: the AI's only chance is `MathTools.hash01`, a stateless hash.
+  - no randomness or wall clock inside a step: the only chance (AI choices, speech lines) is `MathTools.hash01`, a stateless hash.
 
 ## Skills (`.claude/skills/`)
 | Skill | Runs | What it does |
@@ -154,15 +165,19 @@ src/retrogear/racing/             data model: SegmentRacing → SubSegmentRacing
 src/retrogear/render/             ViewRender: one half of the split screen (its own RacingRender camera, CarRender, PitRender, HudRender)
                                   RacingRender: project_road → lerp_road → draw sky/backdrop/road/grass/lanes/kerbs (stribe_mod)
                                   → props and other cars merged by depth (TrafficRender)
-                                  BackdropRender, CarRender, HudRender, BitmapFontRender, PitRender (the pit stop from above),
+                                  SkyRender (one color or a two-color gradient), BackdropRender, CarRender, HudRender,
+                                  BitmapFontRender, PitRender (the pit stop from above),
                                   MenuRender (every screen outside the race, and the pause), TitleRender (title and menu
                                   background: DemoRacing at sunset, logo, START / QUIT plates)
 src/retrogear/utils/              ColorPalette (RGB constants), MathTools (static math helpers), CaptureTools (size-capped PNGs)
-tracks/                           track files (<id>.json, schema version 1: green_hills, stage 1; red_dunes, stage 2, with a pit),
+tracks/                           track files (<id>.json, schema version 1), by stage: green_hills, red_dunes (pit), mesa_flats,
+                                  palm_coast, night_avenue (night), harbor_loop (pit);
                                   prop catalog props.json, tutorial README.md
 .claude/scripts/                  capture_frames.py (headless capture driver), capture_scripts/*.txt (input scripts;
-                                  red_dunes/ runs with --track red_dunes), highlight_gif.py (best race moments as GIF or MP4)
+                                  each <track_id>/ subfolder runs with --track <track_id>),
+                                  highlight_gif.py (best race moments as GIF or MP4)
 .claude/plans/                    project plans, one .md per plan, each in its final approved version
+.claude/reference/                study of the reference game's tracks (top_gear_usa.md)
 .claude/skills/                   pixel-art (art workflow), update-docs (/update-docs: CLAUDE.md, README.md, changelog.txt),
                                   preview (/preview: new README gif from a race),
                                   commit (/commit: small commits in the project format, never pushes),
@@ -175,9 +190,9 @@ preview/                          README gif (preview.gif, replaced by /preview 
                                   entries are added only when the user asks
 ```
 - **Import order is critical.** `main.py` registers `'env'`, `'logging'` and `'assets'` in the `LocatorManager` **before** it imports the engine, because the domain modules read the locator at import time. For example, `SettingsRacing.MAX_VISIBLE_SLICE_Z` uses `env.RENDER_HEIGHT`, and the renderers read `'assets'`. A new module must never be imported before that registration.
-- **Each view's camera follows its car.** `RetroGearEngine.follow_camera()` calls `ViewRender.follow()` for both views, which puts the camera `CAR_Z_OFFSET` slices behind the followed car, offset by its lane `x` (-1 left road edge, +1 right road edge) against the eased view width. The followed car stays fixed at the bottom center of its view.
+- **Each view's camera follows its car.** `RetroGearEngine.follow_camera()` calls `ViewRender.follow()` for both views, which puts the camera `CAR_Z_OFFSET` slices behind the followed car, offset by its lane `x` (-1 left road edge, +1 right road edge) against the eased view width. The followed car stays fixed at the bottom center of its view. The camera leaves its car twice (`ViewRender.free_camera`), and the car is then drawn as traffic: it flies in from `INTRO_DISTANCE` slices behind during the first `INTRO_TIME` seconds of the countdown, and it stops just past the gantry at the finish (`ViewRender.park`), while a `DriverRacing` drives the finished human's car on (`RetroGearEngine.cooldown_drivers`).
 - **World scale comes from the car.** `SettingsRacing` derives `CAR_Z_OFFSET`, `PROP_WORLD_SCALE` and the hit widths from the car's screen size and the projection, so props match the car's pixel density at its depth. `CAR_PERSPECTIVE` keeps its phase 1 value (92/105), so the 112-row views changed neither the world scale nor the physics; `CAMERA_HEIGHT` and `ELEVATION_SCALE` fit the projection to a view.
-- **Frame order, per view:** road, far props and cars, then the view's own car, then near props and cars (or, while its car is in the pit, `PitRender`'s view from above instead), then the HUD. The engine then draws the 1-px divider, a lone player's results (with 2 players, a `PRESS ENTER` prompt once both have ended) and the pause menu over the full canvas. Outside a race, `MenuRender` draws the whole canvas over `TitleRender`'s scene.
+- **Frame order, per view:** road, far props and cars, then the view's own car, then near props and cars (or, while its car is in the pit, `PitRender`'s view from above instead), then the HUD. The engine then draws the 1-px divider, a lone player's results after `FINISH_HOLD` (with 2 players, a `PRESS ENTER` prompt once both have ended) and the pause menu over the full canvas. Outside a race, `MenuRender` draws the whole canvas over `TitleRender`'s scene.
 
 ## Code conventions (follow the predominant pattern)
 - **Files and classes:**
@@ -186,7 +201,7 @@ preview/                          README gif (preview.gif, replaced by /preview 
   - Classes are declared as `class Name():` with empty parentheses.
 - **Constants:** UPPER_CASE class attributes:
   - tuning in `SettingsRacing` (or a new `Settings<Domain>`)
-  - colors in `ColorPalette` (track files override the sky, grass, road and kerb colors)
+  - colors in `ColorPalette` (track files override the sky, grass, road, kerb and lane colors)
   - prop types (`scale`, `solid`) in `tracks/props.json`
   - environment config in `EnvManager` + `.env.example`
 - **Math helpers:** go in `MathTools` as `@staticmethod`, not as ad-hoc inline helpers.
@@ -246,14 +261,14 @@ preview/                          README gif (preview.gif, replaced by /preview 
   - Checker dithering for transitions, noise for organic texture.
   - Dark outline on hard props, none or selective on organic props.
   - Existing canvases:
-    - props: 32×32 (small ground props), 64×128 (tall props), 36×42 (`sign`, `sign_warning`, `sign_pit`), 24×58 `barrel_stack`, 64×64 `gantry_start` (the left half, mirrored in code)
-    - landscapes: 1024×64, mirror-tiled
+    - props: 32×32 (small ground props), 64×128 (tall props, `street_lamp`), 48×128 `tower_model_1`, 64×48 `billboard`, 48×32 `bush_model_1`, 32×24 `road_block`, 24×24 `tumbleweed`, 16×24 `hydrant`, 36×42 (`sign`, `sign_warning`, `sign_pit`), 24×58 `barrel_stack`, 64×64 `gantry_start` (the left half, mirrored in code)
+    - landscapes: 1024×64, mirror-tiled (their `.pvx` holds 2 frames of 512×64, because Pivxel stops at 512)
     - car: 128×72 (`car_straight`, `car_left_light`, `car_brake_lights` and their color variants) and 128×16 (`car_shadow`, `car_shadow_left`), drawn at half size (`CAR_SCREEN_SCALE`) for the followed car and scaled by perspective for the others
     - effects: 24×24 (`nitro_flame_<n>`, `spark_<n>`) and 32×24 (`tire_smoke_<n>`), drawn at half size. They are numbered files loaded with `AssetManager.get_sequence`, not sprite sheets
     - pit stop seen from above, at 1×: `car_top` 64×32 (facing right, with color variants), `pit_pump` 24×32, `pit_crew_<n>` 16×24 (2 numbered frames, `get_sequence`)
     - HUD, at 1×: sheets with 48×24 frames (`tacho_sprite`) and 8×40 frames (`fuel_gauge_sprite`), fonts `font_main` 128×24 and `font_speed` 80×14, small pieces from 8×8 (`nitro_icon`, `menu_cursor`) to 40×32 (`minimap_frame`), and `title_logo` 206×44
   - New canvases can take any size that fits the content, but **width and height must be even (multiples of 2)**.
-- **Naming:** snake_case. Some props use `<object>_model_<n>` (`tree_model_1`, `grass_model_1`), others a bare name (`sign`, `stone`, `cactus`), and landscapes use `landscape_<n>`. There is no fixed rule, so ask which form to use when it is unclear. Car color variants are separate files with a color suffix, `<frame>_<color>` (`car_straight_blue`, `car_brake_lights_purple`, `car_top_silver`); `CarRender` falls back to the color's straight frame, then to the red one.
+- **Naming:** snake_case. Plants and buildings mostly use `<object>_model_<n>` (`tree_model_1`, `palm_model_1`, `tower_model_1`), single objects a bare name (`sign`, `stone`, `road_block`; also `cactus`), and landscapes use `landscape_<n>`. Ask which form to use when it is unclear. Car color variants are separate files with a color suffix, `<frame>_<color>` (`car_straight_blue`, `car_brake_lights_purple`, `car_top_silver`); `CarRender` falls back to the color's straight frame, then to the red one.
 - **Folders:** assets are grouped by category, and each category has its own `raw/` folder:
   - `car/`, `effects/`, `hud/`, `props/` and `landscapes/`.
   - A new asset goes in the category that fits it. When nothing fits, create a new category folder with its own `raw/`.

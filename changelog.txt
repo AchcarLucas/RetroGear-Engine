@@ -2,6 +2,76 @@
 
 ### 2026-12-27
 
+- CLAUDE.md and README.md: phase 2.5
+  Refreshed with /update-docs:
+  * CLAUDE.md: summary, status table, phase 2.5 decisions, dev tools,
+    architecture and asset notes;
+  * README.md: the six tracks, what the screen shows, the new props and
+    backdrops in the gallery, and the new plan in the plan list.
+
+- preview/
+  * preview.gif: a new GIF of a race on Night Avenue, with overtakes and a
+    nitro;
+  * the preview museum and "How it evolved" in README.md: two new entries,
+    phase 2 (Red Dunes) and the new tracks and night.
+
+- .claude/scripts/capture_scripts/
+  * new scripts: hud_messages, nitro_decay, intro_camera and finish_camera;
+  * new folders for the four new tracks (run with --track): a full race on
+    each, plus the night lights and the Harbor Loop pit stop;
+  * demo, finish, launch, low_fuel, nitro, opponents_grid and split_screen:
+    updated for the new messages, nitro and cameras.
+
+- Start and finish cameras (src/retrogear/)
+  * start: each half's camera flies to its car on the grid during the
+    countdown, with the name of the half (player 1, player 2 or rival);
+  * finish: the camera stops at the line while the car drives on by itself,
+    and the final position blinks in that half, in place of the "FINISH!"
+    banner. A lone player's results come a little later
+    (view_render.py, hud_render.py, retrogear_engine.py).
+
+- Longer nitro (player_racing.py, driver_racing.py)
+  The push lasts longer and the extra speed then fades slowly. The AI makes
+  use of it too, and still slows down for the curves.
+
+- Race messages and speech bubbles (hud_render.py)
+  * big messages in the middle of each half: laps left, final lap, low fuel,
+    the pit with an arrow to its side, and every change of position. They
+    replace the fuel, last lap and pit bubbles;
+  * new bubbles: a cheer when a nitro fires and a taunt after passing a car.
+
+- Four new tracks (tracks/)
+  Stages 3 to 6, with short laps; the track menu now lists six:
+  * mesa_flats.json: Mesa Flats, dry plains with a slalom of road blocks;
+  * palm_coast.json: Palm Coast, a green coast with palms and blind crests;
+  * night_avenue.json: Night Avenue, a city at night on a road that changes
+    width;
+  * harbor_loop.json: Harbor Loop, a harbor city with fields of road blocks
+    and a pit stop;
+  * README.md: the new tracks, theme keys, props and backdrops, a section on
+    night tracks, and the rule that a track outline never crosses itself.
+
+- Sky, lane color and night for the tracks (src/retrogear/)
+  New optional theme keys in the track files:
+  * sky: one color, or two that fade from the top to the horizon
+    (sky_render.py, new);
+  * lane: the color of the dashed lane lines;
+  * night: a pool of light under every car in place of its shadow
+    (car_render.py, traffic_render.py).
+
+- New props and backdrops (assets/, + .pvx in raw/)
+  Drawn with Pivxel and listed in the README gallery:
+  * props/: palm_model_1, bush_model_1, tumbleweed, street_lamp, hydrant,
+    billboard, road_block and tower_model_1, also added to
+    tracks/props.json;
+  * landscapes/: landscape_3 (red mesas), landscape_4 (golden hills by the
+    sea), landscape_5 (city at night) and landscape_6 (harbor city).
+
+- .claude/plans/phase_2_5.md and .claude/reference/top_gear_usa.md
+  The approved plan for phase 2.5: four new tracks and the features they
+  need. The new reference folder holds the study behind it, on how the
+  tracks of the reference game work.
+
 - Curve signs along the whole curve (src/retrogear/ and tracks/)
   The close row of chevrons now runs from just before each sharp curve to
   its end, on both tracks. The track guide, the phase 2 plan and CLAUDE.md

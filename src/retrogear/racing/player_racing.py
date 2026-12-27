@@ -86,7 +86,8 @@ class PlayerRacing():
 
     @property
     def skidding(self) -> bool:
-        return self.skid_timer > 0.0
+        # only a car drawn turning smokes
+        return self.skid_timer > 0.0 and self.turn != 0
 
     @property
     def speed_ratio(self) -> float:
@@ -293,13 +294,14 @@ class PlayerRacing():
 
     def update_skid(self, delta_time: float):
         """
-            The tires smoke while the car turns into a strong curve. The smoke lasts a moment
-            longer, so tapping the key through the curve does not make it blink.
+            The tires smoke while the car turns into a strong curve, and only while it is drawn
+            turning: letting go of the key ends the smoke at once. When the curve itself ends, the
+            last puffs fade.
         """
         side = MathTools.sign(self.segment.racing_curve_factor)
-        if self.offroad:
+        if self.offroad or self.turn == 0 or (side != 0 and self.turn != side):
             self.skid_timer = 0.0
-        elif side != 0 and self.turn == side and self.steering_load() >= SettingsRacing.SKID_LOAD:
+        elif side != 0 and self.steering_load() >= SettingsRacing.SKID_LOAD:
             self.skid_timer = SettingsRacing.SKID_HOLD
         self.skid_time = self.skid_time + delta_time if self.skidding else 0.0
 

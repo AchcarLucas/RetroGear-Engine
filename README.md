@@ -5,7 +5,7 @@ A pseudo-3D racing game and engine in the style of the 16-bit era, written in Py
 ![A race in RetroGear](preview/preview.gif)
 
 - **1 or 2 players** on a split screen, against up to 19 other cars
-- **6 cups and 24 tracks:** deserts, coasts, harbors and cities at night
+- **7 cups and 25 tracks:** deserts, coasts, harbors and cities at night
 - **4 cars**, automatic or manual gearbox, nitro, fuel and pit stops
 - **A song for every track**, all made from text files by a script of the project
 - **Tracks are JSON files:** build your own without touching the code
@@ -38,9 +38,9 @@ In the menus: arrows or WASD, Enter to confirm, Esc to go back. Esc also pauses 
 
 ### How a cup works
 
-Pick a cup and race its four tracks in order. Finish every race in the top 5 without running out of fuel, and the cup in the top 3 on points, to go on to the next one.
+Pick a cup and race its tracks in order: four of them, or a single one in the Solo Cup. Finish every race in the top 5 without running out of fuel, and the cup in the top 3 on points, to go on to the next one.
 
-| Cup | Tracks (the last one has a pit stop) |
+| Cup | Tracks (in the cups of four, the last one has a pit stop) |
 |---|---|
 | Dawn | Clover Vale, Green Hills, Salt Basin, Red Dunes |
 | Compass | Mesa Flats, Palm Coast, Night Avenue, Harbor Loop |
@@ -48,6 +48,7 @@ Pick a cup and race its four tracks in order. Finish every race in the top 5 wit
 | Iron | Dry Creek, Lagoon Pass, Midnight Row, Crane Yard |
 | Sunset | Rust Canyon, Sunset Shore, Moonlit Coast, Anchor Point |
 | Storm | Thunder Mesa, Palm Heights, Blackout, Lighthouse |
+| Solo | Rolling Surf |
 
 ### Make your own track
 

@@ -25,14 +25,14 @@ Say as much or as little as you like. Claude asks about what is missing, and you
 | New sprites, if any | "a beach hut by the road" |
 | Song | a mood or a style, not a real song: "calm, with a guitar", "fast and dark, electronic" |
 | Name | yours (up to 13 characters, no accents), or let Claude suggest some |
-| Where it goes | outside the cups, in place of a track of a cup, or in a new cup of 4 tracks |
+| Where it goes | in a new cup of its own (a cup has 1 to 4 tracks), in place of a track of a cup, or outside the cups |
 
 ## What happens next
 
 Claude works in a copy of the project, and stops for your approval along the way:
 
 1. **Questions**, in up to three short rounds.
-2. **The plan**, with a map of the lap. *You approve it.*
+2. **The plan**, with a map of the lap. *You approve it*, and it is saved in `.claude/plans/track/<id>.md`.
 3. **New sprites**, only if you asked for them, shown in the game. *You approve them.*
 4. **The road and the song**, tested in full races without a window.
 5. **The track in motion**: a GIF, a video with the song, and a command to drive it. *You approve it or ask for changes.*

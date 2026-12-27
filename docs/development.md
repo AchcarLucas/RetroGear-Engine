@@ -88,4 +88,8 @@ The project's plans are in `.claude/plans/`, one file per plan, each in its fina
 - `phase_3.md` — phase 3, championships: six cups of four tracks with points, the standings and winner screens, and two new tracks (Clover Vale and Salt Basin)
 - `phase_4.md` — phase 4, music and sound: a song for each of the 24 tracks, engines, effects and ambiences, the OPTIONS screen, and the script that makes them all
 
+The plans of single tracks, made with `/new-track`, are in `.claude/plans/track/`, one file per track, named after its id:
+
+- `track/rolling_surf.md` — Rolling Surf (stage 25), an easy stormy coast with five waves in a row, its song, and the Solo Cup it is raced in
+
 `.claude/reference/` holds the study behind phase 2.5: notes on how the tracks of the original *Top Gear* work. The tracks here are original.

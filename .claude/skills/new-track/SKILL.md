@@ -146,15 +146,14 @@ With Pivxel, follow the `pixel-art` skill. For each new prop, in the draft: the 
 
 ## 6. The song (unless they reuse one, or want none)
 
-1. **Room:** `du -cb assets/music/*.ogg | tail -1`. The folder stays under 20 MB and a song takes up to 0.8 MB. If it does not fit, tell the user and offer to reuse a song.
-2. **Write** `assets/music/raw/<id>.json` with its own melody, groove and **opening**. The check does not compare how songs begin, so read the first bars of the songs closest in style.
-3. **Render and check:**
+1. **Write** `assets/music/raw/<id>.json` with its own melody, groove and **opening**. The check does not compare how songs begin, so read the first bars of the songs closest in style.
+2. **Render and check:**
    ```
    python3 .claude/scripts/render_audio.py <id>
    python3 .claude/scripts/render_audio.py --check
    ```
-   Run the check **without a name**: with one name, it does not compare the song with the others.
-4. You cannot hear. Say so, and say that nobody has listened to the song yet.
+   Run the check **without a name**: with one name, it does not compare the song with the others. A song is at most 1 MB, which the check enforces; the folder has no limit.
+3. You cannot hear. Say so, and say that nobody has listened to the song yet.
 
 ## 7. Test it like a player
 

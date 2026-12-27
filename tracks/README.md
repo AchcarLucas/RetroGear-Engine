@@ -407,7 +407,7 @@ A new prop needs one image and one line in the catalog. No code changes.
    ```
 
 5. **Test it** with `--tour`, or with the "look at one place" command from "Testing", and adjust `scale` until it looks right next to the car.
-6. List the new image in the galleries of the main `README.md`.
+6. List the new image in the galleries of [`docs/assets.md`](../docs/assets.md).
 
 ## Themes
 
@@ -559,11 +559,11 @@ Render it, check it, and use it in a track with `"music": "my_song"`:
 
 ```
 python3 .claude/scripts/render_audio.py my_song
-python3 .claude/scripts/render_audio.py --check my_song
+python3 .claude/scripts/render_audio.py --check
 ```
 
 - **Loop:** the end joins the beginning by itself, so do not write a fade or a final chord.
-- **`--check`** asks for 60 to 90 seconds, at most 800 KB, the right loudness, no wrong notes, no click where the song loops, and no melody or groove already used by another song.
+- **`--check`** asks for 60 to 90 seconds, at most 800 KB, the right loudness, no wrong notes, no click where the song loops, and no melody or groove already used by another song. Run it with no name, as above: `--check my_song` is quicker, but it does not compare your song with the others.
 - **Write your own melody.** Songs copied from Top Gear, or from any other game or record, do not go in the project.
 - An ambience or an effect is `assets/sounds/raw/<name>.json`, made with the same script. The easiest start is a copy of one that is close.
 

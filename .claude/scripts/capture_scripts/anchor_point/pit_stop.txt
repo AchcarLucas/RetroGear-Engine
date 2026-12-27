@@ -1,0 +1,32 @@
+# track: anchor_point (run with --track anchor_point)
+# the pit on the left, with the gas held down all the way: PIT and an arrow, the car is taken in,
+# leaves when the tank is full, and the lap goes on
+set traffic=0
+set rival_gap=-1000
+wait_until state==1 timeout=5
+wait 1
+hold accelerate
+set lap=3
+wait 1.6
+set z=1690
+set x=0.3
+set speed=58
+set fuel=0.3
+wait 0.2
+capture pit_call
+wait_until z>=1765 timeout=6
+hold left
+wait_until in_pit==2 timeout=5
+release left
+wait_until in_pit==1 timeout=6
+expect pit_stops==1
+expect hits==0
+wait 1
+capture filling
+wait_until in_pit==4 timeout=8
+expect fuel>0.99
+wait_until in_pit==0 timeout=4
+wait_until lap==4 timeout=12
+expect hits==0
+expect offroad==0
+capture next_lap
